@@ -1,0 +1,175 @@
+---
+import type { Fix } from "../data/fixes";
+import { skillBySlug } from "../data/catalog";
+import { highlightLuau } from "../lib/luau";
+
+interface Props {
+  fix: Fix;
+  /** Hide the link back to the skill (used on that skill's own page). */
+  showSkill?: boolean;
+}
+
+const { fix, showSkill = true } = Astro.props;
+const skill = skillBySlug.get(fix.skill);
+const lines = (code: string) => code.split("\n").map((line) => highlightLuau(line) || " ");
+---
+
+<article class="fix" id={`fix-${fix.id}`}>
+  <div class="fix-meta">
+    <h3>{fix.title}</h3>
+    <p>{fix.why}</p>
+    <p class="fix-links">
+      {
+        showSkill && skill && (
+          <a class="fix-skill" href={`/skills/${skill.slug}/`}>
+            {skill.slug}
+          </a>
+        )
+      }
+      <a class="ext" href={fix.source.url} rel="noopener">{fix.source.label}</a>
+    </p>
+  </div>
+  <div class="fix-code">
+    <figure class="side minus">
+      <figcaption>Agent alone</figcaption>
+      <pre><code>{lines(fix.before).map((line) => <span class="ln" set:html={line} />)}</code></pre>
+    </figure>
+    <figure class="side plus">
+      <figcaption>With Roblox Suite</figcaption>
+      <pre><code>{lines(fix.after).map((line) => <span class="ln" set:html={line} />)}</code></pre>
+    </figure>
+  </div>
+</article>
+
+<style>
+  .fix {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: clamp(20px, 4vw, 56px);
+    padding: clamp(28px, 4vw, 44px) 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .fix-meta {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    max-width: 30rem;
+  }
+
+  h3 {
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    font-stretch: 82%;
+    font-weight: 780;
+  }
+
+  .fix-meta > p:not(.fix-links) {
+    color: var(--ink-2);
+  }
+
+  .fix-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    font-size: 0.92rem;
+  }
+
+  .fix-skill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .fix-skill:hover {
+    background: var(--marker);
+    color: var(--on-marker);
+  }
+
+  .fix-code {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  figure {
+    margin: 0;
+    border-radius: var(--radius-m);
+    overflow: hidden;
+  }
+
+  figcaption {
+    padding: 8px 16px 0;
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+
+  .minus {
+    background: var(--minus-bg);
+  }
+
+  .minus figcaption {
+    color: var(--minus);
+  }
+
+  .plus {
+    background: var(--plus-bg);
+  }
+
+  .plus figcaption {
+    color: var(--plus);
+  }
+
+  pre {
+    margin: 0;
+    padding: 8px 16px 14px 0;
+    overflow-x: auto;
+    font-size: clamp(0.8rem, 1.25vw, 0.95rem);
+    line-height: 1.65;
+    tab-size: 4;
+  }
+
+  code {
+    display: grid;
+  }
+
+  .ln {
+    display: block;
+    padding-left: 40px;
+    position: relative;
+    white-space: pre;
+  }
+
+  .ln::before {
+    position: absolute;
+    left: 16px;
+    font-weight: 700;
+  }
+
+  .minus .ln::before {
+    content: "−";
+    color: var(--minus);
+  }
+
+  .plus .ln::before {
+    content: "+";
+    color: var(--plus);
+  }
+
+  .minus .ln {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--minus) 55%, transparent);
+    text-decoration-thickness: 1.5px;
+  }
+
+  @media (max-width: 860px) {
+    .fix {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

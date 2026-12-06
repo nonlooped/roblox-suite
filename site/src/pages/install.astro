@@ -1,254 +1,282 @@
 ---
-import "../styles/install.css";
 import Base from "../layouts/Base.astro";
 import CopyCommand from "../components/CopyCommand.astro";
-import Assistants from "../components/Assistants.astro";
-import Glyph from "../components/Glyph.astro";
-import Icon from "../components/Icon.astro";
-import { faq } from "../data/copy";
-import { glyphs } from "../data/plain";
-import { installCommand, reportUrl, skillInstallCommand } from "../data/catalog";
+import { site, agents } from "../config/site";
+import { shelves, skills, skillInstallCommand, inlineCode } from "../data/catalog";
+import { installPage as copy } from "../data/copy";
 
-const assistantPrompt =
-  "Install Roblox Suite in this project: run npx skills add nonlooped/roblox-suite --skill '*' -y -a <your-agent-name> (e.g. cursor, claude-code), then remind me to restart you.";
-
-const steps = [
-  {
-    title: "Open your project",
-    text: "Open your Roblox project folder in Cursor, VS Code, or Windsurf.",
-  },
-  {
-    title: "Open a terminal",
-    text: "Launch the integrated terminal at the project root.",
-  },
-  {
-    title: "Run the installer",
-    text: "Select your coding agent when prompted.",
-  },
-  {
-    title: "Restart your agent",
-    text: "Reload your agent so it indexes the installed skills.",
-  },
-];
-
-const more = [
-  { label: "Install one skill", command: skillInstallCommand("roblox-datastores") },
-  { label: "List installed", command: "npx skills list" },
-  { label: "Update skills", command: "npx skills update" },
-  { label: "Remove one", command: "npx skills remove roblox-datastores" },
-  { label: "Remove all", command: "npx skills remove --all" },
-];
-
-const tone = (token: string, index: number) =>
-  index === 0 || token.startsWith("-") ? "dim" : token.includes("/") ? "path" : "plain";
-
-const tree = ["src", "client", "server", "shared"];
-const picks = ["Cursor", "Claude Code", "Codex"];
+const firstSpecialist = skills.find((skill) => !skill.hub) ?? skills[0];
 ---
 
-<Base
-  title="Install | Roblox Suite"
-  description="Install Roblox Suite skills for Claude Code, Cursor, Codex, Copilot, and other coding agents."
->
-  <div class="page install">
-    <div class="wrap">
-      <section class="i-hero">
-        <div>
-          <h1>Install</h1>
-          <p class="i-lead">One CLI command per project, or let your coding agent run it.</p>
-        </div>
-        <div class="i-works">
-          <p class="i-label">Supported agents</p>
-          <Assistants layout="tiles" />
-        </div>
-      </section>
+<Base title={copy.meta.title} description={copy.meta.description}>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>{copy.title}</h1>
+      <p class="lede">{copy.lede}</p>
+    </header>
 
-      <section class="walk" aria-labelledby="do-it">
-        <h2 id="do-it">CLI setup</h2>
-        <div class="walk-grid">
-          <ol class="stepper" data-stepper>
-            {
-              steps.map((step, index) => (
-                <li data-step={index + 1} class:list={{ "is-active": index === 0 }}>
-                  <h3>
-                    <button class="step-head" type="button">
-                      <span class="disc">{index + 1}</span>
-                      <span class="step-title">{step.title}</span>
-                    </button>
-                  </h3>
-                  <div class="step-body">
-                    {index === 2 && <CopyCommand command={installCommand} label="Install command" />}
-                    <p>{step.text}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ol>
-
-          <div class="mock" data-mock data-step="1" aria-hidden="true">
-            <div class="mock-win">
-              <div class="mock-bar">
-                <span class="dots"><i></i><i></i><i></i></span>
-                <div class="mock-menu">
-                  <span class="m-file">File</span>
-                  <span>Edit</span>
-                  <span>View</span>
-                  <span class="m-term">Terminal</span>
-                  <span>Help</span>
-                </div>
-                <div class="dd dd-file">
-                  <i>New File</i>
-                  <i class="hl">
-                    Open Folder…
-                    <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4 3 6.5 2.5-1.2-3-6.3H18Z" /></svg>
-                  </i>
-                  <i>Save</i>
-                </div>
-                <div class="dd dd-term">
-                  <i class="hl">
-                    New Terminal
-                    <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4 3 6.5 2.5-1.2-3-6.3H18Z" /></svg>
-                  </i>
-                  <i>Split Terminal</i>
-                </div>
-              </div>
-
-              <div class="mock-body">
-                <div class="mock-side">
-                  <p class="empty">No folder open</p>
-                  <ul class="tree">
-                    <li class="root">my-game</li>
-                    {tree.map((name) => <li class="dir">{name}</li>)}
-                    <li class="file">default.project.json</li>
-                  </ul>
-                </div>
-                <div class="mock-main">
-                  <i style="--w:46%" class="b"></i>
-                  <i style="--w:72%"></i>
-                  <i style="--w:58%"></i>
-                  <i style="--w:30%" class="b"></i>
-                  <i style="--w:66%"></i>
-                  <i style="--w:40%"></i>
-                  <i style="--w:78%"></i>
-                  <i style="--w:52%" class="b"></i>
-                  <i style="--w:34%"></i>
-                </div>
-                <div class="mock-chat">
-                  <p class="chat-title">Agent</p>
-                  <p class="bubble">Save player coins with UpdateAsync on leave</p>
-                  <div class="reply">
-                    <span class="reply-glyph"><Glyph rows={glyphs["roblox-datastores"]} /></span>
-                    <span class="reply-text">Reading roblox-datastores</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mock-term">
-                <p class="term-line">my-game $ <span class="typed"></span><i class="caret"></i></p>
-                <ul class="picks">
-                  {picks.map((name, i) => <li class:list={{ "is-on": i === 0 }}>{i === 0 ? "› " : "\u00A0\u00A0"}{name}</li>)}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" aria-labelledby="by-assistant">
-        <div>
-          <h2 id="by-assistant">Install via agent</h2>
-          <p class="band-text">Paste this into an agent with shell access, then restart it.</p>
-        </div>
-        <div class="composer" data-copy-scope data-glow>
-          <p class="composer-text" data-copy-source>{assistantPrompt}</p>
-          <div class="composer-foot">
-            <button
-              class="button"
-              type="button"
-              data-copy={assistantPrompt}
-              data-copied-label="Copied"
-              data-idle-label="Copy prompt"
-              data-magnetic
-            >
-              <span class="btn-icon"><Icon name="copy" /><Icon name="check" /></span><span data-copy-label aria-live="polite">Copy prompt</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section class="stuck" aria-labelledby="stuck-h">
-        <h2 id="stuck-h">Troubleshooting</h2>
-        <div class="stuck-grid">
-          <article class="help-card" data-glow>
-            <h3>npx not found</h3>
-            <p>
-              Install <a href="https://nodejs.org/">Node.js</a>, reopen your terminal, and run the command again.
-            </p>
-          </article>
-          <article class="help-card" data-glow>
-            <h3>Skills not loading</h3>
-            <p>Restart your agent, then run <code>npx skills list</code> to verify the target and scope.</p>
-          </article>
-          <article class="help-card" data-glow>
-            <h3>Outdated guidance</h3>
-            <p>Run <code>npx skills update</code> to pull the latest revisions.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="more" aria-labelledby="more-h">
-        <h2 id="more-h">Commands</h2>
-        <div class="palette">
-          {
-            more.map((item) => (
-              <div class="pal-row">
-                <div class="pal-label">
-                  <span>{item.label}</span>
-                </div>
-                <code class="pal-cmd">
-                  {item.command.split(" ").map((token, i, all) => (
-                    <><span class={`tok tok--${tone(token, i)}`}>{token}</span>{i < all.length - 1 && " "}</>
+    <ol class="steps">
+      {
+        copy.steps.map((step, index) => (
+          <li>
+            <span class="n" aria-hidden="true">
+              {index + 1}
+            </span>
+            <div class="step-body">
+              <h2>{step.title}</h2>
+              <p>{step.body}</p>
+              {index === 0 && <CopyCommand command={site.installCommand} size="large" />}
+              {index === 1 && (
+                <ul class="agents">
+                  {agents.map((agent) => (
+                    <li>{agent}</li>
                   ))}
-                </code>
-                <button class="icon-btn" type="button" data-copy={item.command} aria-label={`Copy: ${item.label}`}>
-                  <span class="btn-icon"><Icon name="copy" /><Icon name="check" /></span>
-                  <span class="visually-hidden" data-copy-label>Copy</span>
-                </button>
+                </ul>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="grid">
+      <section aria-labelledby="single-title" class="panel">
+        <h2 id="single-title">{copy.single.title}</h2>
+        <p>{copy.single.lede}</p>
+        <label for="skill-pick">{copy.single.label}</label>
+        <select id="skill-pick" data-skill-pick>
+          {
+            shelves.map((shelf) => (
+              <optgroup label={shelf.title}>
+                {shelf.skills.map((skill) => (
+                  <option value={skill.slug} selected={skill.slug === firstSpecialist?.slug}>
+                    {skill.slug}
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+        <div data-skill-command>
+          <CopyCommand command={skillInstallCommand(firstSpecialist?.slug ?? "roblox")} label="Copy single-skill install command" />
+        </div>
+      </section>
+
+      <section aria-labelledby="manage-title" class="panel">
+        <h2 id="manage-title">{copy.manage.title}</h2>
+        <dl class="manage">
+          {
+            copy.manage.commands.map((item) => (
+              <div>
+                <dt>
+                  <code>{item.command}</code>
+                </dt>
+                <dd>{item.note}</dd>
               </div>
             ))
           }
-        </div>
-        <p class="more-note">
-          Pass <code>--global</code> to install across all projects.{" "}
-          <a href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md">CLI reference</a>
-        </p>
-      </section>
-
-      <section class="qs" aria-labelledby="qs-h">
-        <div>
-          <h2 id="qs-h">FAQ</h2>
-          <p class="qs-report">
-            Found an outdated API or error? <a href={reportUrl}>Report an issue</a>.
-          </p>
-        </div>
-        <div class="acc">
-          {
-            faq.map((item, index) => (
-              <details open={index === 0}>
-                <summary>
-                  <span>{item.q}</span>
-                  <span class="acc-plus"><Icon name="plus" /></span>
-                </summary>
-                <p>{item.a}</p>
-              </details>
-            ))
-          }
-        </div>
+        </dl>
       </section>
     </div>
-  </div>
 
-  <script>
-    import "../scripts/install.ts";
-  </script>
+    <section aria-labelledby="trouble-title" class="trouble">
+      <h2 id="trouble-title">{copy.trouble.title}</h2>
+      <ul>
+        {copy.trouble.items.map((item) => <li set:html={inlineCode(item)} />)}
+      </ul>
+    </section>
+  </div>
 </Base>
+
+<script>
+  import { site } from "../config/site";
+  const select = document.querySelector<HTMLSelectElement>("[data-skill-pick]");
+  const target = document.querySelector<HTMLElement>("[data-skill-command] [data-copy-text]");
+  select?.addEventListener("change", () => {
+    if (target) target.textContent = `${site.installCommand} --skill ${select.value}`;
+  });
+</script>
+
+<style>
+  .page {
+    padding-top: clamp(40px, 7vw, 88px);
+  }
+
+  .page-head {
+    display: grid;
+    gap: 18px;
+    max-width: 44rem;
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 6.4rem);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.9;
+  }
+
+  .lede {
+    color: var(--ink-2);
+    font-size: 1.12rem;
+  }
+
+  .steps {
+    list-style: none;
+    display: grid;
+    gap: 0;
+    max-width: 52rem;
+  }
+
+  .steps > li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 20px;
+    padding-bottom: 40px;
+    position: relative;
+  }
+
+  .steps > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 23px;
+    top: 52px;
+    bottom: 8px;
+    border-left: 2px solid var(--rule-strong);
+  }
+
+  .n {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    font-weight: 800;
+    font-size: 1.2rem;
+  }
+
+  .steps > li:first-child .n {
+    background: var(--marker);
+    border-color: var(--marker);
+    color: var(--on-marker);
+  }
+
+  .step-body {
+    display: grid;
+    gap: 12px;
+    padding-top: 8px;
+  }
+
+  .step-body h2 {
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    font-stretch: 82%;
+    font-weight: 780;
+  }
+
+  .step-body > p {
+    color: var(--ink-2);
+  }
+
+  .agents {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .agents li {
+    padding: 4px 12px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    font-size: 0.92rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: clamp(24px, 4vw, 48px);
+  }
+
+  .panel {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-m);
+    background: var(--bg-raised);
+  }
+
+  .panel h2,
+  .trouble h2 {
+    font-size: 1.5rem;
+    font-stretch: 82%;
+    font-weight: 780;
+  }
+
+  .panel > * {
+    min-width: 0;
+  }
+
+  .panel > p {
+    color: var(--ink-2);
+  }
+
+  label {
+    font-weight: 650;
+    font-size: 0.92rem;
+  }
+
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-s);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.95rem;
+  }
+
+  .manage {
+    display: grid;
+    margin: 0;
+  }
+
+  .manage div {
+    display: grid;
+    gap: 4px;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .manage dd {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  .trouble {
+    margin-top: clamp(40px, 6vw, 72px);
+    display: grid;
+    gap: 14px;
+    max-width: 44rem;
+  }
+
+  .trouble ul {
+    display: grid;
+    gap: 8px;
+    padding-left: 1.2em;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

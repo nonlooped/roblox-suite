@@ -1,0 +1,285 @@
+---
+/**
+ * The skill catalog drawn as a Studio-style Explorer tree: groups are
+ * folders, skills are the scripts inside them. Renders whatever groups and
+ * skills catalog.json defines.
+ */
+import { shelves, riskOf, inlineCode, plural, formatDate } from "../data/catalog";
+
+interface Props {
+  /** Show covers and counts for every skill (the /skills/ page). */
+  detail?: boolean;
+  /** Heading level for group names, to keep the outline unbroken. */
+  level?: 2 | 3;
+}
+
+const { detail = false, level = 3 } = Astro.props;
+const GroupHeading = `h${level}` as "h2" | "h3";
+---
+
+<div class:list={["explorer", { detail }]} data-explorer>
+  {
+    shelves.map((shelf) => (
+      <section class="folder" aria-labelledby={`group-${shelf.id}`} data-folder>
+        <div class="folder-head">
+          <svg class="icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h4l2 2h7A1.5 1.5 0 0 1 18 7.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5z" class="folder-shape" />
+          </svg>
+          <GroupHeading id={`group-${shelf.id}`}>{shelf.title}</GroupHeading>
+          <p>{shelf.description}</p>
+        </div>
+        <ul class="children">
+          {shelf.skills.map((skill) => {
+            const risk = riskOf(skill.risk);
+            return (
+              <li class="child" data-skill data-search={`${skill.slug} ${skill.oneLiner} ${skill.covers.join(" ")} ${shelf.title}`.toLowerCase()}>
+                <a class="child-link" href={`/skills/${skill.slug}/`}>
+                  <svg class="icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                    {skill.hub ? (
+                      <>
+                        <rect x="2" y="2" width="16" height="16" rx="4" class="script-shape" />
+                        <circle cx="8" cy="8" r="3" class="script-stud" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="M5 2.5h7l4 4V17a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 5 17z" class="script-shape" />
+                        <circle cx="9.5" cy="11" r="2.4" class="script-stud" />
+                      </>
+                    )}
+                  </svg>
+                  <span class="child-name">{skill.slug}</span>
+                  <span class="child-line">{skill.oneLiner}</span>
+                  <span class="risk" data-risk={skill.risk}>
+                    {risk.label}
+                  </span>
+                </a>
+                {detail && (
+                  <div class="child-detail">
+                    <ul class="covers">
+                      {skill.covers.map((cover) => (
+                        <li set:html={inlineCode(cover)} />
+                      ))}
+                    </ul>
+                    <dl class="counts">
+                      <div>
+                        <dt>Official sources</dt>
+                        <dd>{skill.sources.length}</dd>
+                      </div>
+                      <div>
+                        <dt>Reference files</dt>
+                        <dd>{skill.references.length}</dd>
+                      </div>
+                      <div>
+                        <dt>Example scripts</dt>
+                        <dd>{skill.scripts.length}</dd>
+                      </div>
+                      <div>
+                        <dt>Sources verified</dt>
+                        <dd>
+                          <time datetime={skill.lastVerified}>{formatDate(skill.lastVerified)}</time>
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <p class="visually-hidden">{plural(shelf.skills.length, "skill")} in {shelf.title}</p>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .explorer {
+    display: grid;
+    gap: 6px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-m);
+    background: var(--bg-raised);
+    padding: clamp(10px, 2vw, 18px);
+  }
+
+  .folder + .folder {
+    margin-top: 6px;
+  }
+
+  .folder-head {
+    display: grid;
+    grid-template-columns: 22px auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 8px 10px;
+  }
+
+  .folder-head .icon {
+    align-self: center;
+  }
+
+  .folder-head :is(h2, h3) {
+    font-size: 1.15rem;
+    font-weight: 750;
+    letter-spacing: 0;
+  }
+
+  .folder-head p {
+    color: var(--ink-3);
+    font-size: 0.92rem;
+  }
+
+  .folder-shape {
+    fill: var(--marker);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  .children {
+    list-style: none;
+    margin-left: 20px;
+    border-left: 1px dashed var(--rule-strong);
+  }
+
+  .child {
+    position: relative;
+  }
+
+  .child::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22px;
+    width: 14px;
+    border-top: 1px dashed var(--rule-strong);
+  }
+
+  .child-link {
+    display: grid;
+    grid-template-columns: 20px 13rem minmax(0, 1fr) 8.5rem;
+    align-items: center;
+    gap: 12px;
+    margin-left: 16px;
+    padding: 10px 12px;
+    border-radius: var(--radius-s);
+    text-decoration: none;
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .child-link:hover {
+    background: var(--marker-soft);
+  }
+
+  .child-link:hover .child-name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .script-shape {
+    fill: var(--bg-raised);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+  }
+
+  .script-stud {
+    fill: var(--ink);
+  }
+
+  .child-name {
+    font-family: var(--mono);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .child-line {
+    color: var(--ink-2);
+    min-width: 0;
+  }
+
+  .child-link .risk {
+    justify-self: end;
+  }
+
+  .child-detail {
+    display: grid;
+    gap: 14px;
+    margin: 0 12px 14px 64px;
+  }
+
+  .covers {
+    display: grid;
+    gap: 6px;
+    padding-left: 1.1em;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    max-width: 52rem;
+  }
+
+  .covers li::marker {
+    color: var(--ink-3);
+  }
+
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .counts div {
+    display: flex;
+    gap: 6px;
+  }
+
+  .counts dt {
+    color: var(--ink-3);
+  }
+
+  .counts dd {
+    margin: 0;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detail .child + .child::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .detail .child-link {
+    padding-block: 14px;
+  }
+
+  @media (max-width: 760px) {
+    .child-link {
+      grid-template-columns: 20px minmax(0, 1fr);
+      gap: 4px 10px;
+      align-items: start;
+    }
+    .child-link .risk {
+      justify-self: start;
+      grid-column: 2;
+    }
+    .child-link .icon {
+      grid-row: span 3;
+      margin-top: 2px;
+    }
+    .child-name {
+      overflow-wrap: anywhere;
+    }
+    .folder-head {
+      grid-template-columns: 22px minmax(0, 1fr);
+    }
+    .folder-head p {
+      grid-column: 2;
+    }
+    .child-detail {
+      margin-left: 46px;
+    }
+  }
+</style>

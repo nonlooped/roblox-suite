@@ -1,86 +1,75 @@
 ---
 import Mark from "./Mark.astro";
-import Icon from "./Icon.astro";
-import { repoUrl, reportUrl } from "../data/catalog";
-
-const path = Astro.url.pathname;
-const onInstall = path.startsWith("/install/");
-const onSkills = path.startsWith("/skills/") && path === "/skills/";
-
-const columns = [
-  {
-    title: "Site",
-    links: [
-      { label: "Skills", href: "/skills/" },
-      { label: "Install", href: "/install/" },
-    ],
-  },
-  {
-    title: "Project",
-    links: [
-      { label: "GitHub", href: repoUrl },
-      { label: "Contributing", href: `${repoUrl}/blob/main/CONTRIBUTING.md` },
-      { label: "Report an issue", href: reportUrl },
-      { label: "Privacy", href: `${repoUrl}/blob/main/PRIVACY.md` },
-      { label: "skills.sh", href: "https://www.skills.sh/nonlooped/roblox-suite/roblox" },
-    ],
-  },
-  {
-    title: "Roblox docs",
-    links: [
-      { label: "Creator Hub", href: "https://create.roblox.com/docs" },
-      { label: "Engine API", href: "https://create.roblox.com/docs/reference/engine" },
-      { label: "Luau", href: "https://create.roblox.com/docs/luau" },
-    ],
-  },
-];
+import { site, driftMonitor } from "../config/site";
+import { totals, formatDate } from "../data/catalog";
 ---
 
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div class="footer-lead">
-        <Mark width={56} />
-        <p class="footer-tag">Roblox skills for AI agents.</p>
-        <div class="footer-actions">
-          {!onInstall && <a class="button button--lg" href="/install/">Install skills</a>}
-          {!onSkills && <a class="button button--lg button--ghost" href="/skills/">Browse skills</a>}
-        </div>
-      </div>
-      <div class="footer-cols">
-        {
-          columns.map((column) => (
-            <nav aria-label={column.title}>
-              <p class="footer-title">{column.title}</p>
-              <ul>
-                {column.links.map((link) => {
-                  const external = link.href.startsWith("http");
-                  return (
-                    <li>
-                      <a class="footer-link" href={link.href}>
-                        <span>{link.label}</span>
-                        {external && <Icon name="arrow-up-right" />}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          ))
-        }
-      </div>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <Mark size={36} />
+      <p>
+        Current Roblox guidance for AI coding agents. Sources last verified {formatDate(totals.lastVerified)}.
+        Not affiliated with or endorsed by Roblox Corporation.
+      </p>
     </div>
-
-    <div class="giant" aria-hidden="true" data-glow>
-      <div class="giant-clip">
-        <span class="giant-text giant-base">Roblox Suite</span>
-        <span class="giant-text giant-lit">Roblox Suite</span>
-      </div>
-    </div>
-
-    <div class="footer-bar">
-      <p>MIT license</p>
-      <p>Not affiliated with Roblox Corporation</p>
-    </div>
+    <ul class="foot-links" aria-label="Site">
+      <li><a href="/skills/">Skills</a></li>
+      <li><a href="/install/">Install</a></li>
+      <li><a href={site.repoUrl} rel="noopener">Source on GitHub</a></li>
+    </ul>
+    <ul class="foot-links" aria-label="Accuracy">
+      <li><a href={site.reportUrl} rel="noopener">Report an inaccuracy</a></li>
+      <li><a href={driftMonitor.issuesUrl} rel="noopener">Docs drift issues</a></li>
+      <li><a href={`${site.repoUrl}/blob/main/LICENSE`} rel="noopener">MIT license</a></li>
+    </ul>
   </div>
 </footer>
+
+<style>
+  .foot {
+    margin-top: clamp(64px, 10vw, 120px);
+    padding: 40px 0 48px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  .foot-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .foot-brand {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    max-width: 34rem;
+  }
+
+  .foot-links {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  .foot-links a {
+    text-decoration: none;
+  }
+
+  .foot-links a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 760px) {
+    .foot-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .foot-brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

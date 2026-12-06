@@ -1,15 +1,20 @@
+/*
+ * Everything the site knows about skills comes from ../catalog.json and the
+ * skill directories next to it. Nothing here hardcodes a slug or a count, so
+ * skills and groups can be added or removed without touching the site.
+ */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import catalog from "../../../catalog.json";
-import { groupCopy, skillCopy, type SkillCopy } from "./copy";
+import { site } from "../config/site";
 
-export interface CatalogSource {
+export interface Source {
   label: string;
   url: string;
   verified_at: string;
 }
 
-export interface CatalogSkill {
+export interface Skill {
   slug: string;
   title: string;
   hub?: boolean;
@@ -18,79 +23,41 @@ export interface CatalogSkill {
   overview: string;
   covers: string[];
   cover_sources: number[][];
-  sources: CatalogSource[];
+  sources: Source[];
   risk: string;
   created_at: string;
   last_changed_at: string;
   examples: { status: string; files: { path: string; status: string }[] };
 }
 
-export interface CatalogGroup {
+export interface Group {
   id: string;
   title: string;
   description: string;
   skills: string[];
 }
 
-export interface SkillEntry extends CatalogSkill {
-  copy: SkillCopy;
-}
-
-export interface GroupedSkills {
-  id: string;
-  title: string;
-  description: string;
-  entries: SkillEntry[];
-}
-
-export const repoUrl = "https://github.com/nonlooped/roblox-suite";
-export const installCommand = "npx skills add nonlooped/roblox-suite";
-export const reportUrl = `${repoUrl}/issues/new?template=inaccuracy.yml`;
-
-export const skillInstallCommand = (slug: string) => `${installCommand} --skill ${slug}`;
-export const skillSourceUrl = (slug: string) => `${repoUrl}/tree/main/${slug}`;
-export const fileSourceUrl = (slug: string, file: string) => `${repoUrl}/blob/main/${slug}/${file}`;
-
-export const skills = catalog.skills as CatalogSkill[];
-export const groups = catalog.groups as CatalogGroup[];
-export const skillCount = skills.length;
-
-export const getSkill = (slug: string): CatalogSkill => {
-  const skill = skills.find((s) => s.slug === slug);
-  if (!skill) throw new Error(`Unknown skill "${slug}"`);
-  return skill;
-};
-
-const copyFor = (slug: string): SkillCopy => {
-  const copy = skillCopy[slug];
-  if (!copy) throw new Error(`src/data/copy.ts has no skillCopy entry for "${slug}"`);
-  return copy;
-};
-
-export const getEntry = (slug: string): SkillEntry => ({ ...getSkill(slug), copy: copyFor(slug) });
-
-export const groupedSkills: GroupedSkills[] = groups.map((group) => {
-  const text = groupCopy[group.id];
-  if (!text) throw new Error(`src/data/copy.ts has no groupCopy entry for "${group.id}"`);
-  return {
-    id: group.id,
-    title: text.title,
-    description: text.description,
-    entries: group.skills.map(getEntry),
-  };
-});
-
-for (const skill of skills) copyFor(skill.slug);
-
-const repoRoot = path.resolve(process.cwd(), "..");
-
-export interface SkillReference {
+export interface Reference {
   file: string;
   readWhen: string;
   reviewed: string;
 }
 
-export function skillReferences(slug: string): SkillReference[] {
+export interface SkillDetail extends Skill {
+  /** Short display name without the "roblox-" prefix, e.g. "datastores". */
+  short: string;
+  group?: Group;
+  references: Reference[];
+  scripts: string[];
+  lastVerified: string;
+}
+
+const repoRoot = path.resolve(process.cwd(), "..");
+
+export const groups = (catalog.groups ?? []) as Group[];
+const rawSkills = (catalog.skills ?? []) as Skill[];
+
+function readReferences(slug: string): Reference[] {
   const dir = path.join(repoRoot, slug, "references");
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -98,28 +65,88 @@ export function skillReferences(slug: string): SkillReference[] {
     .sort()
     .map((file) => {
       const text = readFileSync(path.join(dir, file), "utf8");
-      const readWhen = text.match(/^read_when:\s*"(.*)"\s*$/m)?.[1] ?? "";
-      const reviewed = text.match(/^last_reviewed:\s*(\d{4}-\d{2}-\d{2})\s*$/m)?.[1] ?? "";
-      return { file, readWhen, reviewed };
+      return {
+        file,
+        readWhen: text.match(/^read_when:\s*"(.*)"\s*$/m)?.[1] ?? "",
+        reviewed: text.match(/^last_reviewed:\s*(\d{4}-\d{2}-\d{2})\s*$/m)?.[1] ?? "",
+      };
     });
 }
 
-export function skillScripts(slug: string): string[] {
+function readScripts(slug: string): string[] {
   const dir = path.join(repoRoot, slug, "scripts");
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).sort();
+  return readdirSync(dir).filter((file) => !file.startsWith(".")).sort();
 }
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const shortName = (slug: string) => (slug === "roblox" ? "hub" : slug.replace(/^roblox-/, ""));
 
-export const formatDate = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
+export const skills: SkillDetail[] = rawSkills.map((skill) => ({
+  ...skill,
+  short: shortName(skill.slug),
+  group: groups.find((group) => group.skills.includes(skill.slug)),
+  references: readReferences(skill.slug),
+  scripts: readScripts(skill.slug),
+  lastVerified: skill.sources.map((source) => source.verified_at).sort().at(-1) ?? skill.last_changed_at,
+}));
 
-export function withCode(text: string): string {
+export const skillCount = skills.length;
+export const skillBySlug = new Map(skills.map((skill) => [skill.slug, skill]));
+
+/** Groups in catalog order, followed by any skills no group claims. */
+export const shelves: { id: string; title: string; description: string; skills: SkillDetail[] }[] = (() => {
+  const result = groups
+    .map((group) => ({
+      id: group.id,
+      title: group.title,
+      description: group.description,
+      skills: group.skills.map((slug) => skillBySlug.get(slug)).filter((s): s is SkillDetail => Boolean(s)),
+    }))
+    .filter((shelf) => shelf.skills.length > 0);
+  const claimed = new Set(result.flatMap((shelf) => shelf.skills.map((s) => s.slug)));
+  const loose = skills.filter((skill) => !claimed.has(skill.slug));
+  if (loose.length) result.push({ id: "other", title: "Other", description: "Skills not yet filed under a group.", skills: loose });
+  return result;
+})();
+
+export const totals = {
+  skills: skills.length,
+  groups: shelves.length,
+  sources: new Set(skills.flatMap((skill) => skill.sources.map((source) => source.url))).size,
+  citations: skills.reduce((sum, skill) => sum + skill.sources.length, 0),
+  references: skills.reduce((sum, skill) => sum + skill.references.length, 0),
+  scripts: skills.reduce((sum, skill) => sum + skill.scripts.length, 0),
+  lastVerified: skills.map((skill) => skill.lastVerified).sort().at(-1) ?? "",
+};
+
+export const skillInstallCommand = (slug: string) => `${site.installCommand} --skill ${slug}`;
+export const skillTreeUrl = (slug: string) => `${site.repoUrl}/tree/main/${slug}`;
+export const skillFileUrl = (slug: string, file: string) => `${site.repoUrl}/blob/main/${slug}/${file}`;
+
+export const riskInfo: Record<string, { label: string; note: string }> = {
+  critical: {
+    label: "Critical review",
+    note: "Money, player data, security, or cross-server state. Changes need the strictest evidence.",
+  },
+  medium: { label: "Standard review", note: "Engine behavior and tooling where mistakes cost time, not data." },
+  lower: { label: "Light review", note: "Presentation patterns where mistakes are visible and cheap to fix." },
+};
+export const riskOf = (risk: string) => riskInfo[risk] ?? { label: risk, note: "" };
+
+export const exampleStatus: Record<string, string> = {
+  none: "No example scripts",
+  experimental: "Experimental: adapt and test before production",
+  reviewed: "Reviewed against current docs",
+  tested: "Tested in Studio fixtures",
+};
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export const formatDate = (iso: string) => (iso ? dateFormat.format(new Date(`${iso}T00:00:00Z`)) : "");
+
+/** Escape text and turn `backticks` into <code>. */
+export function inlineCode(text: string): string {
   const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   return escaped.replace(/`([^`]+)`/g, "<code>$1</code>");
 }
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

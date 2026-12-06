@@ -110,6 +110,23 @@ for (const asset of ["404.html", "favicon.svg", "robots.txt", "og.png"]) {
   }
 }
 
+// Social cards: one site card plus one per skill, all real PNGs.
+const PNG_SIGNATURE = "89504e470d0a1a0a";
+for (const card of ["og.png", ...catalog.skills.map((skill) => `og/${skill.slug}.png`)]) {
+  try {
+    const bytes = await readFile(path.join(root, card));
+    if (bytes.subarray(0, 8).toString("hex") !== PNG_SIGNATURE) fail(`${card} is not a PNG`);
+  } catch {
+    fail(`missing social card: ${card}`);
+  }
+}
+for (const skill of catalog.skills) {
+  const html = await page("skills", skill.slug);
+  if (html && !html.includes(`/og/${skill.slug}.png`)) {
+    fail(`skills/${skill.slug}/ does not point og:image at its own card`);
+  }
+}
+
 let sitemapContent = null;
 try {
   sitemapContent = await readFile(path.join(root, "sitemap.xml"), "utf8");

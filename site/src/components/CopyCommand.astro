@@ -1,24 +1,108 @@
 ---
-import Icon from "./Icon.astro";
-
 interface Props {
   command: string;
   label?: string;
-  large?: boolean;
+  size?: "large" | "normal";
 }
-
-const { command, label, large = false } = Astro.props;
-const tokens = command.split(" ").map((token, index) => ({
-  token,
-  tone: index === 0 || token.startsWith("-") ? "dim" : token.includes("/") ? "path" : "plain",
-}));
+const { command, label = "Copy install command", size = "normal" } = Astro.props;
 ---
 
-<div class:list={["cmd", { "cmd--large": large }]} data-glow>
-  <span class="cmd-glow" aria-hidden="true"></span>
-  <span class="cmd-burst" aria-hidden="true"></span>
-  <code>{tokens.map((t, index) => (<><span class={`tok tok--${t.tone}`}>{t.token}</span>{index < tokens.length - 1 && " "}</>))}</code>
-  <button class="button" type="button" data-copy={command} data-magnetic>
-    {label && <span class="visually-hidden">{label}: </span>}<span class="btn-icon"><Icon name="copy" /><Icon name="check" /></span><span data-copy-label aria-live="polite">Copy</span>
+<div class:list={["cmd", size]} data-copy-root>
+  <code><span class="cmd-prompt" aria-hidden="true">$</span><span data-copy-text>{command}</span></code>
+  <button type="button" data-copy aria-label={label}>
+    <span data-copy-label>Copy</span>
   </button>
+  <span class="visually-hidden" role="status" data-copy-status></span>
 </div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-copy-root]").forEach((root) => {
+    const button = root.querySelector<HTMLButtonElement>("[data-copy]");
+    const text = root.querySelector<HTMLElement>("[data-copy-text]");
+    const label = root.querySelector<HTMLElement>("[data-copy-label]");
+    const status = root.querySelector<HTMLElement>("[data-copy-status]");
+    if (!button || !text || !label || !status) return;
+    let timer: number | undefined;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text.textContent ?? "");
+        label.textContent = "Copied";
+        status.textContent = "Command copied to clipboard";
+        root.dataset.copied = "";
+      } catch {
+        label.textContent = "Select it";
+        status.textContent = "Copy failed. Select the command and copy it manually.";
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = "Copy";
+        status.textContent = "";
+        delete root.dataset.copied;
+      }, 1800);
+    });
+  });
+</script>
+
+<style>
+  .cmd {
+    display: flex;
+    align-items: stretch;
+    max-width: 100%;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-m);
+    background: var(--bg-raised);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  code {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
+
+  .large code {
+    font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+    padding: 16px 18px;
+  }
+
+  .cmd-prompt {
+    color: var(--ink-3);
+    user-select: none;
+  }
+
+  button {
+    flex: none;
+    min-width: 84px;
+    padding: 0 18px;
+    border: 0;
+    border-left: 1.5px solid var(--ink);
+    background: var(--marker);
+    color: var(--on-marker);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out);
+  }
+
+  button:hover {
+    background: color-mix(in srgb, var(--marker) 80%, var(--ink));
+  }
+
+  [data-copied] button {
+    background: var(--plus);
+    color: var(--bg);
+  }
+</style>

@@ -1,79 +1,175 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Glyph from "../../components/Glyph.astro";
-import { groupedSkills, skillCount } from "../../data/catalog";
-import { glyphs } from "../../data/plain";
-
-const searchText = (entry: (typeof groupedSkills)[number]["entries"][number]) =>
-  [entry.copy.name, entry.copy.does, ...entry.copy.asks, entry.slug].join(" ").toLowerCase();
+import Explorer from "../../components/Explorer.astro";
+import CopyCommand from "../../components/CopyCommand.astro";
+import { site } from "../../config/site";
+import { totals, riskInfo } from "../../data/catalog";
+import { skillsPage as copy } from "../../data/copy";
 ---
 
-<Base
-  title="Skills | Roblox Suite"
-  description={`Browse all ${skillCount} Roblox Suite skills by domain.`}
->
-  <div class="page">
-    <div class="wrap">
-      <div class="page-head">
-        <h1>{skillCount} skills</h1>
-        <p class="page-lead">Install the full suite for automatic routing, or pick individual skills.</p>
+<Base title={copy.meta.title} description={copy.meta.description(totals.skills, totals.sources)}>
+  <div class="wrap page">
+    <header class="page-head">
+      <h1>{copy.title(totals.skills)}</h1>
+      <p class="lede">{copy.lede}</p>
+      <CopyCommand command={site.installCommand} />
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        <div class="filter">
+          <label for="skill-filter">{copy.filterLabel}</label>
+          <input id="skill-filter" type="search" placeholder={copy.filterPlaceholder} autocomplete="off" data-filter />
+        </div>
+        <Explorer detail level={2} />
+        <p class="empty" data-empty hidden>{copy.empty}</p>
       </div>
 
-      <div class="search">
-        <label for="skill-search">Filter</label>
-        <input id="skill-search" type="search" placeholder="DataStore, Rojo, UI, NPC..." autocomplete="off" />
-      </div>
-
-      {
-        groupedSkills.map((group) => (
-          <section class="list-group" data-group>
-            <div class="group-head">
-              <h2>{group.title}</h2>
-              <p class="group-note">{group.description}</p>
-            </div>
-            <ul class="cards">
-              {group.entries.map((entry) => (
-                <li data-search={searchText(entry)}>
-                  <a class="card" href={`/skills/${entry.slug}/`} data-glow>
-                    <span class="glyph-tile"><Glyph rows={glyphs[entry.slug]} /></span>
-                    <span class="card-body">
-                      <span class="skill-name">{entry.copy.name}</span>
-                      <span class="skill-does">{entry.copy.does}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
-
-      <p class="no-match" role="status" hidden>No matching skills.</p>
+      <aside class="tiers" aria-labelledby="tiers-title">
+        <h2 id="tiers-title">{copy.riskTitle}</h2>
+        <dl>
+          {
+            Object.entries(riskInfo).map(([key, info]) => (
+              <div>
+                <dt>
+                  <span class="risk" data-risk={key}>
+                    {info.label}
+                  </span>
+                </dt>
+                <dd>{info.note}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </aside>
     </div>
   </div>
-
-  <script>
-    const input = document.querySelector<HTMLInputElement>("#skill-search")!;
-    const groups = [...document.querySelectorAll<HTMLElement>("[data-group]")];
-    const empty = document.querySelector<HTMLElement>(".no-match")!;
-
-    const filter = () => {
-      const query = input.value.trim().toLowerCase();
-      let total = 0;
-      for (const group of groups) {
-        let shown = 0;
-        for (const row of group.querySelectorAll<HTMLElement>("li[data-search]")) {
-          const match = !query || row.dataset.search!.includes(query);
-          row.hidden = !match;
-          if (match) shown++;
-        }
-        group.hidden = shown === 0;
-        total += shown;
-      }
-      empty.hidden = total > 0;
-    };
-
-    input.addEventListener("input", filter);
-    filter();
-  </script>
 </Base>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("[data-filter]");
+  const empty = document.querySelector<HTMLElement>("[data-empty]");
+  const folders = [...document.querySelectorAll<HTMLElement>("[data-folder]")];
+  const run = () => {
+    const terms = (input?.value ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const folder of folders) {
+      let inFolder = 0;
+      for (const skill of folder.querySelectorAll<HTMLElement>("[data-skill]")) {
+        const text = skill.dataset.search ?? "";
+        const match = terms.every((term) => text.includes(term));
+        skill.hidden = !match;
+        if (match) inFolder++;
+      }
+      folder.hidden = inFolder === 0;
+      shown += inFolder;
+    }
+    if (empty) empty.hidden = shown > 0;
+  };
+  input?.addEventListener("input", run);
+  if (input?.value) run();
+</script>
+
+<style>
+  .page {
+    padding-top: clamp(40px, 7vw, 88px);
+  }
+
+  .page-head {
+    display: grid;
+    gap: 18px;
+    max-width: 44rem;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 6.4rem);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.9;
+  }
+
+  .lede {
+    color: var(--ink-2);
+    font-size: 1.12rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+  }
+
+  .filter {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 16px;
+    max-width: 28rem;
+  }
+
+  .filter label {
+    font-weight: 650;
+    font-size: 0.92rem;
+  }
+
+  .filter input {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-s);
+    background: var(--bg-raised);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .filter input:focus-visible {
+    border-color: var(--focus);
+    outline-offset: 1px;
+  }
+
+  .empty {
+    margin-top: 16px;
+    color: var(--ink-2);
+  }
+
+  .tiers {
+    position: sticky;
+    top: 88px;
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    border-left: 3px solid var(--marker);
+  }
+
+  .tiers h2 {
+    font-size: 1.05rem;
+    letter-spacing: 0;
+  }
+
+  .tiers dl {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+  }
+
+  .tiers dd {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .tiers {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

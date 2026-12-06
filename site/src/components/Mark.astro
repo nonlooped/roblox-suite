@@ -1,14 +1,33 @@
 ---
+/**
+ * The brand mark: one stud (a Roblox building block) and one cursor (code).
+ * Colors follow the theme tokens so it reads in both modes.
+ */
 interface Props {
-  width?: number;
+  size?: number;
+  class?: string;
 }
-
-const { width = 44 } = Astro.props;
+const { size = 28, class: className } = Astro.props;
 ---
 
-<svg class="mark" viewBox="0 0 40 28" width={width} height={(width * 28) / 40} aria-hidden="true" focusable="false">
-  <path class="wing wing-l" d="M3 4.5 16 10.5V17.5L3 23.5Z" fill="#00A2FF" stroke="#00A2FF" stroke-width="3" stroke-linejoin="round"></path>
-  <path class="wing wing-r" d="M37 4.5 24 10.5V17.5L37 23.5Z" fill="#00A2FF" stroke="#00A2FF" stroke-width="3" stroke-linejoin="round"></path>
-  <rect class="knot" x="14.5" y="8" width="11" height="12" rx="3" fill="#fff"></rect>
-  <circle cx="20" cy="14" r="2.3" fill="#05060A"></circle>
+<svg class:list={["mark", className]} width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <rect width="32" height="32" rx="7" class="mark-tile"></rect>
+  <circle cx="12" cy="12" r="6" class="mark-stud"></circle>
+  <rect x="17" y="22" width="9" height="3.5" rx="1" class="mark-cursor"></rect>
 </svg>
+
+<style>
+  .mark {
+    flex: none;
+    display: block;
+  }
+  .mark-tile {
+    fill: var(--ink);
+  }
+  .mark-stud {
+    fill: var(--marker);
+  }
+  .mark-cursor {
+    fill: var(--bg);
+  }
+</style>

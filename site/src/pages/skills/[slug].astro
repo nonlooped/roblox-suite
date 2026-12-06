@@ -1,219 +1,580 @@
 ---
+import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import CopyCommand from "../../components/CopyCommand.astro";
-import Glyph from "../../components/Glyph.astro";
-import GlyphTile from "../../components/GlyphTile.astro";
-import Icon from "../../components/Icon.astro";
-import { exampleStatusCopy } from "../../data/copy";
-import { glyphs, skillStory } from "../../data/plain";
+import FixRow from "../../components/FixRow.astro";
+import { site } from "../../config/site";
 import {
-  fileSourceUrl,
-  formatDate,
-  getEntry,
-  groupedSkills,
-  reportUrl,
-  skillCount,
-  skillInstallCommand,
-  skillReferences,
-  skillSourceUrl,
   skills,
-  withCode,
+  skillInstallCommand,
+  skillTreeUrl,
+  skillFileUrl,
+  riskOf,
+  exampleStatus,
+  formatDate,
+  inlineCode,
+  type SkillDetail,
 } from "../../data/catalog";
+import { fixesFor } from "../../data/fixes";
+import { prompts } from "../../data/prompts";
+import { skillPage as copy } from "../../data/copy";
 
-export function getStaticPaths() {
-  return skills.map((skill) => ({ params: { slug: skill.slug } }));
+export const getStaticPaths = (() =>
+  skills.map((skill, index) => ({
+    params: { slug: skill.slug },
+    props: {
+      skill,
+      previous: skills[index - 1],
+      next: skills[index + 1],
+    },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  skill: SkillDetail;
+  previous?: SkillDetail;
+  next?: SkillDetail;
 }
 
-const { slug } = Astro.params;
-const skill = getEntry(slug!);
-const { copy } = skill;
-const story = skillStory[skill.slug];
-const group = groupedSkills.find((g) => g.entries.some((e) => e.slug === skill.slug))!;
-const others = group.entries.filter((e) => e.slug !== skill.slug);
-const references = skillReferences(skill.slug);
-const exampleFiles = skill.examples.files;
+const { skill, previous, next } = Astro.props;
+const risk = riskOf(skill.risk);
+const fixes = fixesFor(skill.slug);
+const asks = prompts[skill.slug] ?? [];
+const scriptStatus = new Map(skill.examples.files.map((file) => [file.path.replace(/^scripts\//, ""), file.status]));
+
+const properties = [
+  { label: "Group", value: skill.group?.title ?? "Other" },
+  { label: "Review tier", value: risk.label },
+  { label: "Official sources", value: String(skill.sources.length) },
+  { label: "Reference files", value: String(skill.references.length) },
+  { label: "Example scripts", value: String(skill.scripts.length) },
+  { label: "Sources verified", value: formatDate(skill.lastVerified) },
+  { label: "Last changed", value: formatDate(skill.last_changed_at) },
+  { label: "Added", value: formatDate(skill.created_at) },
+];
 ---
 
-<Base title={`${copy.name} (${skill.slug}) | Roblox Suite`} description={`${copy.does}. ${skill.overview}`}>
-  <article class="page">
-    <div class="wrap wrap--narrow">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/skills/">Skills</a></li>
-          <li aria-current="page">{copy.name}</li>
-        </ol>
-      </nav>
+<Base
+  title={skill.displayTitle}
+  description={`${skill.oneLiner}. ${skill.overview}`}
+  image={`/og/${skill.slug}.png`}
+  imageAlt={`${skill.slug}: ${skill.oneLiner}`}
+>
+  <article class="wrap skill">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/skills/">Skills</a>
+      <span aria-hidden="true">/</span>
+      <span>{skill.group?.title ?? "Other"}</span>
+    </nav>
 
-      <div class="skill-head">
-        <GlyphTile slug={skill.slug} large />
-        <div class="page-head">
-          <h1>{copy.name}</h1>
-          <p class="page-lead">{copy.does}.</p>
-        </div>
+    <header class="skill-head">
+      <h1>{skill.slug}</h1>
+      <p class="one-liner">{skill.oneLiner}.</p>
+      <p class="overview">{skill.overview}</p>
+      <div class="install">
+        <p class="install-label">{copy.install}</p>
+        <CopyCommand command={skillInstallCommand(skill.slug)} label={`Copy install command for ${skill.slug}`} />
       </div>
+    </header>
 
-      {skill.hub && <p class="note">Entry-point skill. Routes multi-system tasks to specialist skills automatically.</p>}
-
-      <div class="story">
-        <section class="story-panel story-panel--without">
-          <h2>Default agent</h2>
-          <p>{story.without}</p>
-        </section>
-        <section class="story-panel story-panel--with">
-          <h2><Icon name="check" />With skill</h2>
-          <p>{story.with}</p>
-        </section>
-      </div>
-
-      <h2>Example prompts</h2>
-      <ul class="asks">
-        {
-          copy.asks.map((ask) => (
-            <li>
-              <button
-                class="ask"
-                type="button"
-                data-copy={ask}
-                data-copied-label="Copied"
-                data-idle-label="Copy"
-              >
-                <span class="ask-text" data-copy-source>{`\u201C${ask}\u201D`}</span>
-                <span class="ask-hint" data-copy-label aria-live="polite">Copy</span>
-              </button>
-            </li>
-          ))
-        }
-      </ul>
-
-      <h2>Install</h2>
-      <CopyCommand command={skillInstallCommand(skill.slug)} label="Install command" />
-      <p class="get-line">Or <a href="/install/">install all {skillCount} skills</a>.</p>
-
-      {
-        skill.risk === "critical" && (
-          <p class="note note--risk">
-            <strong>High-impact domain.</strong> Bugs here can lose player data, break purchases, or open exploits. Review and playtest generated code.
-          </p>
-        )
-      }
-
-      <details class="tech">
-        <summary>
-          <span class="sum-text">
-            <span class="sum-main">Technical details</span>
-            <span class="sum-sub">Coverage, examples, and verified sources.</span>
-          </span>
-        </summary>
-        <div class="tech-body">
-          <h3>Coverage</h3>
-          <ul class="covers">
+    <div class="layout">
+      <div class="main">
+        <section aria-labelledby="covers-title">
+          <h2 id="covers-title">{copy.covers}</h2>
+          <p class="note">{copy.coversNote}</p>
+          <ol class="claims">
             {
-              skill.covers.map((cover, index) => (
+              skill.covers.map((cover, coverIndex) => (
                 <li>
-                  <Fragment set:html={withCode(cover)} />
-                  <sup class="cite">
-                    {skill.cover_sources[index].map((source) => (
-                      <a href={`#source-${source}`} data-claim-citation={`${index + 1}:${source}`} aria-label={`Source ${source}`}>
-                        {source}
+                  <span set:html={inlineCode(cover)} />
+                  <span class="cites">
+                    {(skill.cover_sources[coverIndex] ?? []).map((sourceIndex) => (
+                      <a
+                        href={`#source-${sourceIndex}`}
+                        class="cite"
+                        data-claim-citation={`${coverIndex + 1}:${sourceIndex}`}
+                        aria-label={`Source ${sourceIndex}: ${skill.sources[sourceIndex - 1]?.label ?? ""}`}
+                      >
+                        {sourceIndex}
                       </a>
                     ))}
-                  </sup>
-                </li>
-              ))
-            }
-          </ul>
-
-          {
-            references.length > 0 && (
-              <>
-                <h3>References</h3>
-                <ul class="rows">
-                  {references.map((ref) => (
-                    <li>
-                      <a class="row-link row-link--single" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
-                        {ref.readWhen || ref.file}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )
-          }
-
-          {
-            exampleFiles.length > 0 && (
-              <>
-                <h3>Example scripts</h3>
-                <ul class="rows script-rows">
-                  {exampleFiles.map((file) => {
-                    const status = exampleStatusCopy[file.status];
-                    return (
-                      <li>
-                        <div class="script-line">
-                          <a href={fileSourceUrl(skill.slug, file.path)}>
-                            <code>{file.path.split("/").pop()}</code>
-                          </a>
-                          {status && <span class="pill">{status.label}</span>}
-                        </div>
-                        {status && <p class="inside-note">{status.explain}</p>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )
-          }
-
-          <h3>Sources</h3>
-          <ol class="source-list">
-            {
-              skill.sources.map((source, index) => (
-                <li id={`source-${index + 1}`}>
-                  <a href={source.url}>{source.label}</a>
-                  <span>Verified {formatDate(source.verified_at)}</span>
+                  </span>
                 </li>
               ))
             }
           </ol>
+        </section>
 
-          <p class="tech-meta">
-            <code>{skill.slug}</code>
-            <span>Updated {formatDate(skill.last_changed_at)}</span>
-          </p>
-          <p class="tech-links">
-            <a href={skillSourceUrl(skill.slug)}>View on GitHub</a>
-            <a href={reportUrl}>Report an issue</a>
-          </p>
-        </div>
-      </details>
-
-      {
-        others.length > 0 && (
-          <>
-            <h2>More in {group.title}</h2>
-            <ul class="cards">
-              {others.map((entry) => (
-                <li>
-                  <a class="card" href={`/skills/${entry.slug}/`} data-glow>
-                    <span class="glyph-tile"><Glyph rows={glyphs[entry.slug]} /></span>
-                    <span class="card-body">
-                      <span class="skill-name">{entry.copy.name}</span>
-                      <span class="skill-does">{entry.copy.does}</span>
-                    </span>
-                  </a>
-                </li>
+        {
+          fixes.length > 0 && (
+            <section aria-labelledby="fixes-title" class="fixes">
+              <h2 id="fixes-title">{copy.fixes}</h2>
+              {fixes.map((fix) => (
+                <FixRow fix={fix} showSkill={false} />
               ))}
-            </ul>
-          </>
+            </section>
+          )
+        }
+
+        <section aria-labelledby="sources-title">
+          <h2 id="sources-title">{copy.sources}</h2>
+          <p class="note">{copy.sourcesNote}</p>
+          <ol class="sources">
+            {
+              skill.sources.map((source, index) => (
+                <li id={`source-${index + 1}`}>
+                  <span class="source-n">{index + 1}</span>
+                  <a class="ext" href={source.url} rel="noopener">
+                    {source.label}
+                  </a>
+                  <span class="source-url">{source.url.replace(/^https:\/\//, "")}</span>
+                  <time datetime={source.verified_at}>Verified {formatDate(source.verified_at)}</time>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        {
+          skill.references.length > 0 && (
+            <section aria-labelledby="refs-title">
+              <h2 id="refs-title">{copy.references}</h2>
+              <p class="note">{copy.referencesNote}</p>
+              <ul class="files">
+                {skill.references.map((ref) => (
+                  <li>
+                    <a href={skillFileUrl(skill.slug, `references/${ref.file}`)} rel="noopener" class="file-name">
+                      {ref.file}
+                    </a>
+                    {ref.readWhen && <p>{ref.readWhen}</p>}
+                    {ref.reviewed && <time datetime={ref.reviewed}>Reviewed {formatDate(ref.reviewed)}</time>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <section aria-labelledby="scripts-title">
+          <h2 id="scripts-title">{copy.scripts}</h2>
+          {
+            skill.scripts.length > 0 ? (
+              <>
+                <p class="note">{exampleStatus[skill.examples.status] ?? skill.examples.status}</p>
+                <ul class="files">
+                  {skill.scripts.map((file) => (
+                    <li>
+                      <a href={skillFileUrl(skill.slug, `scripts/${file}`)} rel="noopener" class="file-name">
+                        {file}
+                      </a>
+                      {scriptStatus.get(file) && <p class="status">{scriptStatus.get(file)}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p class="note">{copy.noScripts}</p>
+            )
+          }
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="props" aria-labelledby="props-title">
+          <h2 id="props-title">{copy.properties}</h2>
+          <dl>
+            {
+              properties.map((row) => (
+                <div>
+                  <dt>{row.label}</dt>
+                  <dd>{row.label === "Review tier" ? <span class="risk" data-risk={skill.risk}>{row.value}</span> : row.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="risk-note">{risk.note}</p>
+        </section>
+
+        {
+          asks.length > 0 && (
+            <section class="asks" aria-labelledby="asks-title">
+              <h2 id="asks-title">{copy.prompts}</h2>
+              <ul>
+                {asks.map((ask) => (
+                  <li>{ask}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <p class="side-links">
+          <a class="text-link ext" href={skillTreeUrl(skill.slug)} rel="noopener">{copy.source}</a>
+          <a class="text-link ext" href={site.reportUrl} rel="noopener">{copy.report}</a>
+        </p>
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label="More skills">
+      {
+        previous ? (
+          <a href={`/skills/${previous.slug}/`} rel="prev">
+            <span>{copy.previous}</span>
+            <strong>{previous.slug}</strong>
+          </a>
+        ) : (
+          <span />
         )
       }
-    </div>
+      {
+        next && (
+          <a href={`/skills/${next.slug}/`} rel="next" class="pager-next">
+            <span>{copy.next}</span>
+            <strong>{next.slug}</strong>
+          </a>
+        )
+      }
+    </nav>
   </article>
-
-  <script>
-    const details = document.querySelector<HTMLDetailsElement>(".tech");
-    document.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("[data-claim-citation]") && details) details.open = true;
-    });
-  </script>
 </Base>
+
+<style>
+  .skill {
+    padding-top: clamp(28px, 5vw, 56px);
+  }
+
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    color: var(--ink-3);
+    font-size: 0.92rem;
+    margin-bottom: 20px;
+  }
+
+  .skill-head {
+    display: grid;
+    gap: 16px;
+    max-width: 50rem;
+    padding-bottom: clamp(32px, 5vw, 56px);
+    border-bottom: 1px solid var(--rule-strong);
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(2rem, 6.4vw, 4.4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .one-liner {
+    font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+    font-stretch: 80%;
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+
+  .overview {
+    color: var(--ink-2);
+    font-size: 1.1rem;
+    max-width: 40rem;
+  }
+
+  .install {
+    display: grid;
+    gap: 8px;
+    max-width: 42rem;
+    margin-top: 6px;
+  }
+
+  .install-label {
+    font-weight: 650;
+    font-size: 0.92rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(28px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .main {
+    display: grid;
+    gap: clamp(44px, 6vw, 72px);
+    min-width: 0;
+  }
+
+  .main h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-stretch: 80%;
+    font-weight: 780;
+    margin-bottom: 8px;
+  }
+
+  .note {
+    color: var(--ink-3);
+    font-size: 0.95rem;
+    margin-bottom: 18px;
+  }
+
+  .claims {
+    list-style: none;
+    display: grid;
+    counter-reset: claim;
+  }
+
+  .claims li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 1.08rem;
+  }
+
+  .claims li > span:first-child {
+    flex: 1 1 24rem;
+  }
+
+  .cites {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .cite {
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--marker);
+    color: var(--on-marker);
+    font-size: 0.8rem;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  .cite:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .fixes :global(.fix) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .sources {
+    list-style: none;
+    display: grid;
+  }
+
+  .sources li {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 90px;
+  }
+
+  .sources li:target {
+    background: var(--marker-soft);
+    box-shadow: -12px 0 0 var(--marker-soft), 12px 0 0 var(--marker-soft);
+  }
+
+  .source-n {
+    grid-row: span 2;
+    font-weight: 800;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sources a {
+    font-weight: 650;
+  }
+
+  .source-url {
+    grid-column: 2;
+    color: var(--ink-3);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .sources time {
+    grid-row: 1;
+    grid-column: 3;
+    color: var(--plus);
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .files {
+    list-style: none;
+    display: grid;
+  }
+
+  .files li {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .file-name {
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .files p {
+    color: var(--ink-2);
+  }
+
+  .files time,
+  .status {
+    color: var(--ink-3);
+    font-size: 0.86rem;
+  }
+
+  .side {
+    position: sticky;
+    top: 88px;
+    display: grid;
+    gap: 28px;
+  }
+
+  .props {
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-m);
+    background: var(--bg-raised);
+    overflow: hidden;
+  }
+
+  .props h2,
+  .asks h2 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .props h2 {
+    padding: 10px 14px;
+    background: var(--bg-sunk);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .props dl {
+    margin: 0;
+  }
+
+  .props dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+  }
+
+  .props dl div + div {
+    border-top: 1px solid var(--rule);
+  }
+
+  .props dt {
+    color: var(--ink-2);
+  }
+
+  .props dd {
+    margin: 0;
+    font-weight: 650;
+    text-align: right;
+  }
+
+  .risk-note {
+    padding: 10px 14px 14px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-3);
+    font-size: 0.86rem;
+  }
+
+  .asks ul {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .asks li {
+    padding: 10px 14px;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--bg-sunk);
+    font-size: 0.95rem;
+  }
+
+  .side-links {
+    display: grid;
+    gap: 8px;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: clamp(56px, 8vw, 96px);
+    padding-top: 24px;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .pager a {
+    display: grid;
+    gap: 2px;
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .pager span {
+    color: var(--ink-3);
+    font-size: 0.88rem;
+  }
+
+  .pager strong {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .pager a:hover strong {
+    text-decoration: underline;
+  }
+
+  .pager-next {
+    text-align: right;
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .sources li {
+      grid-template-columns: 30px minmax(0, 1fr);
+    }
+    .sources time {
+      grid-row: auto;
+      grid-column: 2;
+    }
+  }
+</style>

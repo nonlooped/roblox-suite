@@ -9,6 +9,12 @@ export default defineConfig({
   build: {
     format: "directory",
   },
+  vite: {
+    ssr: {
+      // Native module used to render social cards at build time.
+      external: ["@resvg/resvg-js"],
+    },
+  },
   devToolbar: {
     enabled: false,
   },

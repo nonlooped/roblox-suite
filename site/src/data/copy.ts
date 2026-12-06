@@ -1,211 +1,166 @@
 /*
- * The plain-language layer over catalog.json. The catalog names things the way
- * the skill files do; this file names them the way a builder would ask for them.
- * Every catalog skill and group needs an entry here (validate-content checks it).
+ * Page copy, kept apart from layout so it can be rewritten without touching
+ * components. Functions receive live numbers from catalog.json and config,
+ * so keep counts as parameters instead of typing them into sentences.
+ *
+ * Note: the home and /skills/ pages must render the literal string
+ * "<count> skills" (checked by scripts/check-built-site.mjs).
  */
 
-export interface SkillCopy {
-  /** What a builder would call this area of their game. */
-  name: string;
-  /** What the skill helps the assistant do, in one short line. */
-  does: string;
-  /** Three things a builder might type to their assistant. */
-  asks: [string, string, string];
-}
-
-export const groupCopy: Record<string, { title: string; description: string }> = {
-  "core": { title: "Core", description: "Architecture, Luau, and server authority." },
-  "gameplay": { title: "Gameplay", description: "Physics, NPCs, and cross-place transfers." },
-  "presentation": { title: "Presentation", description: "UI, animation, VFX, and audio." },
-  "systems": { title: "Systems", description: "DataStores, monetization, and Open Cloud." },
-  "quality": { title: "Testing", description: "Debugging and performance profiling." },
-  "agent-workflows": { title: "Tooling", description: "Rojo sync and Studio MCP." },
+export const home = {
+  meta: {
+    title: "Roblox Suite",
+    description: (skills: number) =>
+      `${skills} skills that teach Claude Code, Codex, Cursor, and other AI agents current Roblox Luau: modern APIs, server authority, and safe DataStores, each tied to official Creator Docs.`,
+  },
+  hero: {
+    headline: "Your agent learned Roblox from old forum posts.",
+    specimen: {
+      before: "humanoid:LoadAnimation(anim)",
+      after: "animator:LoadAnimation(anim)",
+      caption: "Deprecated call out, current API in. One of the fixes below.",
+    },
+    lede: (skills: number) =>
+      `Roblox Suite is ${skills} skills that teach Claude Code, Codex, Cursor, and other coding agents the engine you ship on today: current APIs, server-authoritative remotes, and saves that survive two servers writing at once. Every claim links to the Creator Docs page it was checked against.`,
+    installNote: "Runs in your project. The installer asks which agents to set up.",
+  },
+  ledger: {
+    title: "Properties",
+    installs: "Installs on skills.sh",
+    stars: "GitHub stars",
+    skills: "Skills",
+    sources: "Official pages cited",
+    references: "Reference files",
+    scripts: "Example scripts",
+    drift: "Creator Docs drift check",
+    driftValue: "Weekly",
+  },
+  fixes: {
+    title: (count: number) => `${count} mistakes your agent stops making`,
+    lede: "Each pair is something agents write today, next to what the skill teaches instead. Follow the link to the official page and check it yourself.",
+  },
+  evaluation: {
+    title: "Same model. Same prompts. Different answers.",
+    lede: (tasks: number) =>
+      `${tasks} Roblox tasks went to two identical Codex agents. Only one could read Roblox Suite.`,
+    baseline: "Prompt only",
+    withSuite: "With Roblox Suite",
+    passed: "tasks passed",
+    missed:
+      "Without the suite, the agent missed server identity handling, explicit states for ambiguous writes, a single winner when servers race for a reserved server, and Open Cloud rate-limit reset handling.",
+    caveat:
+      "One model, one run, and regex checks as the first gate. The report has every prompt, output, and limitation.",
+    link: "Read the evaluation report",
+  },
+  catalog: {
+    title: (skills: number) => `${skills} skills, one for each part of your game`,
+    lede: "Start with the roblox hub for anything broad. It routes your agent to the specialist that fits the task.",
+    link: "Browse every skill with sources",
+  },
+  loop: {
+    title: "How the guidance stays current",
+    lede: "Roblox changes the engine every week. A guide that was right in June can be wrong by August, so checking is part of the product.",
+    steps: [
+      {
+        title: "Roblox updates the Creator Docs",
+        body: "Changes land in the public creator-docs repository on GitHub.",
+      },
+      {
+        title: "A monitor checks every Monday",
+        body: "A scheduled workflow scans the past week of commits for areas the skills cover: engine reference, data stores, monetization, physics, and more.",
+      },
+      {
+        title: "A person reviews the claim",
+        body: "The monitor opens a source-drift issue. It never rewrites guidance on its own.",
+      },
+      {
+        title: "The verified date moves",
+        body: "Only after the content is checked does a source get a new date. You see that date on every skill page.",
+      },
+    ],
+    links: { workflow: "See the workflow", issues: "Open drift issues" },
+  },
+  install: {
+    title: "Give your agent the current engine",
+    lede: "One command installs every skill. Your agent loads only the ones a task needs.",
+    worksWith: "Works with",
+    more: "Single skills, updates, and troubleshooting",
+  },
 };
 
-export const skillCopy: Record<string, SkillCopy> = {
-  "roblox": {
-    name: "Architecture",
-    does: "Plan architecture and route tasks across skills",
-    asks: [
-      "Architect a round-based obby with server authority",
-      "Split this shop system between server and client",
-      "Design a daily reward system with DataStores and UI",
+export const skillsPage = {
+  meta: {
+    title: "Skills",
+    description: (skills: number, sources: number) =>
+      `All ${skills} Roblox Suite skills with what each covers, ${sources} official sources with verification dates, reference files, and example scripts.`,
+  },
+  title: (skills: number) => `${skills} skills`,
+  lede: "Every skill, what it covers, and how much evidence stands behind it. Open one for its sources, reference files, and example scripts.",
+  filterLabel: "Filter skills",
+  filterPlaceholder: "Try datastore, remote, or physics",
+  empty: "No skills match that filter. Clear it to see them all.",
+  riskTitle: "Review tiers",
+};
+
+export const skillPage = {
+  install: "Install only this skill",
+  covers: "What it covers",
+  coversNote: "Numbers link to the official source behind each claim.",
+  fixes: "Mistakes it corrects",
+  prompts: "Try asking",
+  sources: "Official sources",
+  sourcesNote: "Checked against the live page on the date shown.",
+  references: "Reference files",
+  referencesNote: "Your agent opens these only when the task needs them.",
+  scripts: "Example scripts",
+  noScripts: "This skill ships guidance only, without example scripts.",
+  properties: "Properties",
+  report: "Report an inaccuracy",
+  source: "Read SKILL.md on GitHub",
+  previous: "Previous skill",
+  next: "Next skill",
+};
+
+export const installPage = {
+  meta: {
+    title: "Install",
+    description: "Install Roblox Suite into Claude Code, Codex, Cursor, GitHub Copilot, and other agents with one command, or add a single skill.",
+  },
+  title: "Install Roblox Suite",
+  lede: "The skills CLI copies the skill files into your project, where your agent can read them. Nothing runs inside your game.",
+  steps: [
+    { title: "Run the installer in your project", body: "Use the folder that holds your Rojo project or scripts." },
+    { title: "Pick your agents", body: "The installer lists the agents it found. Choose one or several." },
+    {
+      title: "Ask for something real",
+      body: "Start with a broad task. The roblox hub skill routes your agent to the right specialist.",
+    },
+  ],
+  single: {
+    title: "Add a single skill",
+    lede: "Pick a skill to get its install command.",
+    label: "Skill",
+  },
+  manage: {
+    title: "Keep it current",
+    commands: [
+      { command: "npx skills list", note: "See what is installed and where." },
+      { command: "npx skills update", note: "Pull the latest guidance. Run this before reporting stale advice." },
+      { command: "npx skills remove roblox-datastores", note: "Remove one skill." },
+      { command: "npx skills remove --all", note: "Remove every installed skill after a confirmation prompt." },
     ],
   },
-  "roblox-core": {
-    name: "Luau & core",
-    does: "Modern Luau types and script RunContext",
-    asks: [
-      "Pick the right RunContext and folder for this script",
-      "Add strict Luau types to my inventory module",
-      "Migrate wait() and spawn() calls to task",
-    ],
-  },
-  "roblox-networking": {
-    name: "Networking",
-    does: "Server-authoritative remotes and rate limiting",
-    asks: [
-      "Validate shop prices and ownership on the server",
-      "Audit this RemoteEvent for client-trust exploits",
-      "Add per-player rate limiting to my attack remote",
-    ],
-  },
-  "roblox-physics": {
-    name: "Physics",
-    does: "Mechanical constraints and network ownership",
-    asks: [
-      "Build a vehicle chassis with spring suspension",
-      "Rig a hinged door with mechanical constraints",
-      "Replace BodyVelocity with LinearVelocity",
-    ],
-  },
-  "roblox-npcs": {
-    name: "NPCs",
-    does: "PathfindingService navigation and patrol/chase AI",
-    asks: [
-      "Make an NPC chase the nearest player cleanly",
-      "Build a waypoint patrol loop for guards",
-      "Fix pathfinding when NPCs stall on doorways",
-    ],
-  },
-  "roblox-teleport": {
-    name: "Teleporting",
-    does: "Cross-place transfers with TeleportAsync",
-    asks: [
-      "Teleport a lobby party into a reserved match server",
-      "Add retry handling for failed TeleportAsync calls",
-      "Hand off player data safely across places",
-    ],
-  },
-  "roblox-user-interfaces": {
-    name: "UI & HUDs",
-    does: "Responsive ScreenGuis and cross-device input",
-    asks: [
-      "Build a shop ScreenGui that scales to mobile",
-      "Add a BillboardGui health bar above characters",
-      "Wire button focus for touch, mouse, and gamepad",
-    ],
-  },
-  "roblox-animation": {
-    name: "Animation",
-    does: "Animator tracks, IKControl, and TweenService",
-    asks: [
-      "Play a sword swing via Animator and keyframe markers",
-      "Set up IKControl so hands grip a door handle",
-      "Tween a modal menu in with TweenService",
-    ],
-  },
-  "roblox-vfx": {
-    name: "VFX",
-    does: "Particles, beams, and trails tuned for mobile",
-    asks: [
-      "Emit a one-shot spark burst on coin pickup",
-      "Attach a blade Trail that activates during swings",
-      "Cap particle overdraw for low-end mobile devices",
-    ],
-  },
-  "roblox-audio": {
-    name: "Audio",
-    does: "Modular audio graphs and legacy Sound migration",
-    asks: [
-      "Crossfade background music between map zones",
-      "Route 3D footsteps through AudioEmitter",
-      "Migrate legacy Sound objects to the audio graph",
-    ],
-  },
-  "roblox-datastores": {
-    name: "DataStores",
-    does: "Contention-safe saves with UpdateAsync",
-    asks: [
-      "Save player coins with UpdateAsync on leave",
-      "Build a global wins leaderboard with OrderedDataStore",
-      "Roll back a player's save to an earlier version",
-    ],
-  },
-  "roblox-gamepasses": {
-    name: "Monetization",
-    does: "Server-verified passes, ProcessReceipt, and subscriptions",
-    asks: [
-      "Verify VIP game pass ownership on the server",
-      "Handle repeatable coin packs with ProcessReceipt",
-      "Check pass ownership on join and grant perks",
-    ],
-  },
-  "roblox-open-cloud": {
-    name: "Open Cloud",
-    does: "REST automation with Secrets Store and OAuth2",
-    asks: [
-      "Read a player's DataStore entry from my web backend",
-      "Upload assets from a CI script via Open Cloud",
-      "Load my API key via HttpService:GetSecret",
-    ],
-  },
-  "roblox-testing": {
-    name: "Testing",
-    does: "MicroProfiler, debugging, and TestEZ",
-    asks: [
-      "Profile a server lag spike with MicroProfiler",
-      "Write TestEZ specs for my inventory module",
-      "Isolate a bug that only reproduces in live servers",
-    ],
-  },
-  "roblox-rojo": {
-    name: "Rojo",
-    does: "Rojo 7 live sync and project mappings",
-    asks: [
-      "Create a Rojo 7 default.project.json for my game",
-      "Map src/server into ServerScriptService",
-      "Export my Studio place to disk with rojo syncback",
-    ],
-  },
-  "roblox-mcp": {
-    name: "Studio MCP",
-    does: "Direct Studio inspection and playtests via MCP",
-    asks: [
-      "Connect my coding agent to Roblox Studio MCP",
-      "Inspect the DataModel and list every script",
-      "Run a Studio playtest and capture errors",
+  trouble: {
+    title: "If your agent cannot find the skills",
+    items: [
+      "Run `npx skills list` and check the install scope and agent target.",
+      "Use `--agent` to target a specific agent and `--global` for a global install.",
+      "Restart the agent so it reloads its skill files.",
     ],
   },
 };
 
-/** How to say an example script's maturity (REVIEW_POLICY.md) in plain words. */
-export const exampleStatusCopy: Record<string, { label: string; explain: string }> = {
-  experimental: { label: "Experimental", explain: "Unverified in live servers. Adapt and test before shipping." },
-  reviewed: { label: "Reviewed", explain: "Reviewed with focused tests. Verify in your place." },
-  tested: { label: "Tested", explain: "Covered by automated tests, including Studio fixtures." },
+export const notFound = {
+  title: "Nothing spawned here",
+  lede: "This page is not in the place. It may have moved when the site was rebuilt.",
 };
-
-export const assistants = [
-  { name: "Claude Code", icon: "claude-code.svg" },
-  { name: "Cursor", icon: "cursor.svg" },
-  { name: "Codex", icon: "openai.svg" },
-  { name: "GitHub Copilot", icon: "github-copilot.svg" },
-  { name: "Windsurf", icon: "windsurf.svg" },
-  { name: "Gemini CLI", icon: "gemini.svg" },
-  { name: "Cline", icon: "cline.svg" },
-  { name: "OpenCode", icon: "opencode-icon.svg" },
-];
-
-export const faq: { q: string; a: string }[] = [
-  {
-    q: "What is a skill?",
-    a: "Markdown guidance and Luau examples your agent loads on demand, grounded in official Roblox docs.",
-  },
-  {
-    q: "Which agents are supported?",
-    a: "Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Gemini CLI, Cline, OpenCode, and any target supported by the skills CLI.",
-  },
-  {
-    q: "Do I need to install all 16 skills?",
-    a: "Install the full suite so the root roblox skill can route tasks automatically, or pick individual skills with --skill.",
-  },
-  {
-    q: "Is generated code guaranteed safe?",
-    a: "No. Skills reduce deprecated APIs and common security mistakes, but you still need to review and playtest output, especially for DataStores, remotes, and purchases.",
-  },
-  {
-    q: "What is the license?",
-    a: "MIT. Free, open source, and not affiliated with Roblox Corporation.",
-  },
-];

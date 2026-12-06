@@ -14,9 +14,13 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.5",
-    "@fontsource-variable/archivo": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
-    "astro": "^7.4.12"
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.4.12",
+    "satori": "^0.64.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

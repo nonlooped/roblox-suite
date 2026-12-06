@@ -1,17 +1,59 @@
 ---
 import Base from "../layouts/Base.astro";
-import Mark from "../components/Mark.astro";
+import { notFound as copy } from "../data/copy";
 ---
 
-<Base title="Page not found | Roblox Suite" description="This page does not exist." noindex>
-  <div class="page">
-    <div class="wrap">
-      <div class="lost">
-        <div class="lost-glyph"><Mark width={132} /></div>
-        <h1>Page not found</h1>
-        <p class="page-lead">That route doesn't exist. Browse the skill catalog instead.</p>
-        <a class="button" href="/skills/">Browse skills</a>
-      </div>
-    </div>
+<Base title="Page not found" description={copy.lede} noindex>
+  <div class="wrap lost">
+    <p class="code" aria-hidden="true">
+      <span>workspace:FindFirstChild("this-page")</span>
+      <span class="nil">--&gt; nil</span>
+    </p>
+    <h1>{copy.title}</h1>
+    <p class="lede">{copy.lede}</p>
+    <p class="actions">
+      <a class="button primary" href="/">Go to the home page</a>
+      <a class="button" href="/skills/">Browse skills</a>
+    </p>
   </div>
 </Base>
+
+<style>
+  .lost {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    padding-top: clamp(64px, 12vw, 160px);
+  }
+
+  .code {
+    display: grid;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: clamp(1rem, 2.4vw, 1.4rem);
+  }
+
+  .nil {
+    color: var(--t-c);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 9vw, 6.4rem);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.9;
+    max-width: 12ch;
+  }
+
+  .lede {
+    color: var(--ink-2);
+    font-size: 1.12rem;
+    max-width: 34rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
