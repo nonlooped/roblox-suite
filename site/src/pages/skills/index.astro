@@ -1,79 +1,57 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Glyph from "../../components/Glyph.astro";
-import { groupedSkills, skillCount } from "../../data/catalog";
-import { glyphs } from "../../data/plain";
+import CopyCommand from "../../components/CopyCommand.astro";
+import Icon from "../../components/Icon.astro";
+import { skillsPage } from "../../data/copy";
+import { fill, glowParts, groups, installCommand, skills, skillsIn } from "../../data/catalog";
 
-const searchText = (entry: (typeof groupedSkills)[number]["entries"][number]) =>
-  [entry.copy.name, entry.copy.does, ...entry.copy.asks, entry.slug].join(" ").toLowerCase();
+const ungrouped = skills.filter((skill) => !skill.group);
+const sections = [
+  ...groups.map((group) => ({ id: group.id, title: group.title, blurb: group.blurb, entries: skillsIn(group) })),
+  ...(ungrouped.length ? [{ id: "more", title: "More", blurb: "", entries: ungrouped }] : []),
+].filter((section) => section.entries.length > 0);
 ---
-
-<Base
-  title="Skills | Roblox Suite"
-  description={`Browse all ${skillCount} Roblox Suite skills by domain.`}
->
-  <div class="page">
+<Base title={skillsPage.title} description={skillsPage.description}>
+  <section class="page-hero">
     <div class="wrap">
-      <div class="page-head">
-        <h1>{skillCount} skills</h1>
-        <p class="page-lead">Install the full suite for automatic routing, or pick individual skills.</p>
+      <p class="label">{skillsPage.kicker}</p>
+      <h1 class="display">
+        {glowParts(skillsPage.headline).map((part) =>
+          part.glow ? <span class="glow-word">{part.text}</span> : part.text,
+        )}
+      </h1>
+      <p class="lede">{fill(skillsPage.lede)}</p>
+      <div class="actions">
+        <CopyCommand command={installCommand} />
       </div>
-
-      <div class="search">
-        <label for="skill-search">Filter</label>
-        <input id="skill-search" type="search" placeholder="DataStore, Rojo, UI, NPC..." autocomplete="off" />
-      </div>
-
-      {
-        groupedSkills.map((group) => (
-          <section class="list-group" data-group>
-            <div class="group-head">
-              <h2>{group.title}</h2>
-              <p class="group-note">{group.description}</p>
-            </div>
-            <ul class="cards">
-              {group.entries.map((entry) => (
-                <li data-search={searchText(entry)}>
-                  <a class="card" href={`/skills/${entry.slug}/`} data-glow>
-                    <span class="glyph-tile"><Glyph rows={glyphs[entry.slug]} /></span>
-                    <span class="card-body">
-                      <span class="skill-name">{entry.copy.name}</span>
-                      <span class="skill-does">{entry.copy.does}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
-
-      <p class="no-match" role="status" hidden>No matching skills.</p>
     </div>
+  </section>
+
+  <div class="wrap">
+    {sections.map((section, groupIndex) => (
+      <section class="group" id={section.id} aria-labelledby={`group-${section.id}`}>
+        <header class="group-head">
+          <p class="label">{String(groupIndex + 1).padStart(2, "0")}</p>
+          <h2 id={`group-${section.id}`} class="section-title">{section.title}</h2>
+          {section.blurb && <p>{section.blurb}</p>}
+        </header>
+        <ul class="skill-rows">
+          {section.entries.map((skill) => (
+            <li>
+              <a class="skill-row" href={`/skills/${skill.slug}/`}>
+                <span class="num label">{String(skill.number).padStart(2, "0")}</span>
+                <h3>
+                  {skill.name}
+                  {skill.hub && <span class="tag">{skillsPage.start}</span>}
+                </h3>
+                <Icon name="arrow" class="go" />
+                <p>{skill.does}</p>
+                <span class="slug label">{skill.slug}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </div>
-
-  <script>
-    const input = document.querySelector<HTMLInputElement>("#skill-search")!;
-    const groups = [...document.querySelectorAll<HTMLElement>("[data-group]")];
-    const empty = document.querySelector<HTMLElement>(".no-match")!;
-
-    const filter = () => {
-      const query = input.value.trim().toLowerCase();
-      let total = 0;
-      for (const group of groups) {
-        let shown = 0;
-        for (const row of group.querySelectorAll<HTMLElement>("li[data-search]")) {
-          const match = !query || row.dataset.search!.includes(query);
-          row.hidden = !match;
-          if (match) shown++;
-        }
-        group.hidden = shown === 0;
-        total += shown;
-      }
-      empty.hidden = total > 0;
-    };
-
-    input.addEventListener("input", filter);
-    filter();
-  </script>
 </Base>

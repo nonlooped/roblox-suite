@@ -61,7 +61,8 @@ for (const skill of catalog.skills) {
   if (!html.includes(skill.slug)) {
     fail(`skills/${skill.slug}/ does not mention its own slug`);
   }
-  if (!/<h1[^>]*>[^<]+<\/h1>/.test(html)) {
+  const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
+  if (!heading || heading[1].replace(/<[^>]+>/g, "").trim() === "") {
     fail(`skills/${skill.slug}/ has no page heading`);
   }
   for (const [coverIndex, sourceIndexes] of skill.cover_sources.entries()) {

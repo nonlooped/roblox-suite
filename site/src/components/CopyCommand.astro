@@ -1,24 +1,24 @@
 ---
 import Icon from "./Icon.astro";
-
+import { ui } from "../data/copy";
 interface Props {
   command: string;
-  label?: string;
-  large?: boolean;
+  size?: "big" | "small";
+  block?: boolean;
+  id?: string;
 }
-
-const { command, label, large = false } = Astro.props;
-const tokens = command.split(" ").map((token, index) => ({
-  token,
-  tone: index === 0 || token.startsWith("-") ? "dim" : token.includes("/") ? "path" : "plain",
-}));
+const { command, size = "big", block = false, id } = Astro.props;
 ---
-
-<div class:list={["cmd", { "cmd--large": large }]} data-glow>
-  <span class="cmd-glow" aria-hidden="true"></span>
-  <span class="cmd-burst" aria-hidden="true"></span>
-  <code>{tokens.map((t, index) => (<><span class={`tok tok--${t.tone}`}>{t.token}</span>{index < tokens.length - 1 && " "}</>))}</code>
-  <button class="button" type="button" data-copy={command} data-magnetic>
-    {label && <span class="visually-hidden">{label}: </span>}<span class="btn-icon"><Icon name="copy" /><Icon name="check" /></span><span data-copy-label aria-live="polite">Copy</span>
-  </button>
-</div>
+<button
+  type="button"
+  class:list={["command", size === "small" && "small", block && "block"]}
+  data-copy={command}
+  id={id}
+  aria-label={`${ui.copyCommand}: ${command}`}
+>
+  <code><span class="prompt">$</span><span data-copy-text>{command.split(" ").map((token, index) => <>{index > 0 && " "}<span class="tok">{token}</span></>)}</span></code>
+  <span class="copy-state">
+    <span class="when-idle"><Icon name="copy" /></span><span class="when-idle">{ui.copy}</span>
+    <span class="when-done"><Icon name="check" /></span><span class="when-done">{ui.copied}</span>
+  </span>
+</button>

@@ -1,0 +1,21 @@
+---
+import { litBlockSvg } from "../lib/art";
+interface Props {
+  id?: string;
+  motes?: boolean;
+  title?: string;
+}
+const { id = "lb", motes = true, title } = Astro.props;
+const svg = litBlockSvg(
+  {
+    left: "var(--art-left)",
+    right: "var(--art-right)",
+    cherry: "var(--flare)",
+    hot: "var(--hot)",
+    deep: "var(--deep)",
+    shadow: "var(--art-shadow)",
+  },
+  { id, motes, title, beam: 1 },
+);
+---
+<div class="lit-block"><Fragment set:html={svg} /></div>

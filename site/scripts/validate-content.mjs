@@ -129,7 +129,10 @@ for (const slug of slugs) {
   if (!grouped.has(slug)) fail(`skill "${slug}" is not in any group`);
 }
 
-// The plain-language layer must name every skill and group.
+// The plain-language layer should name every skill and group. A missing entry
+// falls back to catalog wording on the site, so it warns instead of failing:
+// adding a skill to catalog.json never blocks a build.
+const warnings = [];
 const copySource = await readFile(path.join(siteRoot, "src", "data", "copy.ts"), "utf8");
 const blockOf = (name) => {
   const start = copySource.indexOf(`export const ${name}`);
@@ -140,38 +143,27 @@ const blockOf = (name) => {
 };
 const skillBlock = blockOf("skillCopy");
 const groupBlock = blockOf("groupCopy");
+if (!skillBlock) fail("src/data/copy.ts must export skillCopy");
+if (!groupBlock) fail("src/data/copy.ts must export groupCopy");
 for (const slug of slugs) {
   if (!new RegExp(`^\\s*"${slug}":\\s*\\{`, "m").test(skillBlock)) {
-    fail(`src/data/copy.ts has no skillCopy entry for "${slug}"`);
+    warnings.push(`src/data/copy.ts has no skillCopy entry for "${slug}" (using catalog wording)`);
   }
 }
 for (const group of catalog.groups ?? []) {
   if (!new RegExp(`^\\s*"${group.id}":\\s*\\{`, "m").test(groupBlock)) {
-    fail(`src/data/copy.ts has no groupCopy entry for group "${group.id}"`);
+    warnings.push(`src/data/copy.ts has no groupCopy entry for group "${group.id}" (using catalog wording)`);
   }
 }
 
-// Every skill needs a dot-matrix glyph and a plain-language story.
-const plainSource = await readFile(path.join(siteRoot, "src", "data", "plain.ts"), "utf8");
-const plainBlock = (name) => {
-  const start = plainSource.indexOf(`export const ${name}`);
-  if (start === -1) return "";
-  const rest = plainSource.slice(start + 1);
-  const next = rest.search(/\nexport /);
-  return next === -1 ? rest : rest.slice(0, next);
-};
-const storyBlock = plainBlock("skillStory");
-const glyphBlock = plainBlock("glyphs");
-for (const slug of slugs) {
-  if (!new RegExp(`^\\s*"${slug}":\\s*\\{`, "m").test(storyBlock)) {
-    fail(`src/data/plain.ts has no skillStory entry for "${slug}"`);
-  }
-  const glyph = glyphBlock.match(new RegExp(`^\\s*"${slug}":\\s*\\[([^\\]]*)\\]`, "m"));
-  const rows = glyph ? [...glyph[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]) : [];
-  if (rows.length !== 9 || rows.some((row) => !/^[.#]{9}$/.test(row))) {
-    fail(`src/data/plain.ts needs a glyph for "${slug}": 9 rows of 9 characters, "." or "#"`);
+// House style: visitor-facing copy uses no em or en dashes.
+for (const [index, line] of copySource.split("\n").entries()) {
+  if (/[\u2013\u2014]/.test(line)) {
+    fail(`src/data/copy.ts:${index + 1} uses an em or en dash`);
   }
 }
+
+for (const warning of warnings) console.warn(`  ! ${warning}`);
 
 if (errors.length > 0) {
   console.error(`Content validation failed with ${errors.length} problem(s):\n`);

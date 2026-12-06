@@ -1,63 +1,72 @@
 ---
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/geist-mono";
-import "../styles/base.css";
-import "../styles/pages.css";
+import "@fontsource-variable/unbounded";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/martian-mono/wdth.css";
+import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { site } from "../data/copy";
 
 interface Props {
   title: string;
-  description: string;
-  noindex?: boolean;
-  landing?: boolean;
+  description?: string;
+  /** Path of the social card, relative to the site root. */
+  ogImage?: string;
+  ogAlt?: string;
+  footer?: boolean;
 }
 
-const { title, description, noindex = false, landing = false } = Astro.props;
+const { title, description = site.description, ogImage = "/og.png", ogAlt = site.tagline, footer = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(ogImage, Astro.site).href;
 // Google Search Console HTML-tag verification for roblox.nonlooped.xyz.
 const googleSiteVerification = "d5maEtSw1GYOz8UJ1bQmUxojH-Pk34YWDovb2u_cR_Q";
-const ogImage = new URL("/og.png", Astro.site).href;
 ---
-
 <!doctype html>
-<html lang="en" class:list={[{ "is-landing": landing }]}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="google-site-verification" content={googleSiteVerification} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta name="google-site-verification" content={googleSiteVerification} />
+    <meta name="theme-color" content="#eee7d9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#11167a" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="Roblox Suite" />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={ogImage} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#05060A" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
   </head>
   <body>
-    <div class="bg" aria-hidden="true">
-      <div class="bg-wash"></div>
-      <slot name="aurora" />
-      <div class="bg-dots"></div>
-      <div class="bg-light"></div>
-    </div>
-    <div class="grain" aria-hidden="true"></div>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip label" href="#main">Skip to content</a>
     <Header />
     <main id="main">
       <slot />
     </main>
-    {!landing && <Footer />}
-    <slot name="after" />
+    {footer && <Footer />}
     <script>
-      import "../scripts/ui.ts";
+      import "../scripts/site.ts";
     </script>
   </body>
 </html>

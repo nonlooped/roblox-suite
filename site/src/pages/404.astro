@@ -1,17 +1,27 @@
 ---
 import Base from "../layouts/Base.astro";
-import Mark from "../components/Mark.astro";
+import LitBlock from "../components/LitBlock.astro";
+import Icon from "../components/Icon.astro";
+import { notFound } from "../data/copy";
+import { glowParts } from "../data/catalog";
 ---
-
-<Base title="Page not found | Roblox Suite" description="This page does not exist." noindex>
-  <div class="page">
+<Base title={notFound.title} footer={false}>
+  <section class="lost">
     <div class="wrap">
-      <div class="lost">
-        <div class="lost-glyph"><Mark width={132} /></div>
-        <h1>Page not found</h1>
-        <p class="page-lead">That route doesn't exist. Browse the skill catalog instead.</p>
-        <a class="button" href="/skills/">Browse skills</a>
+      <div>
+        <p class="label code-404">404</p>
+        <h1 class="display">
+          {glowParts(notFound.headline).map((part) =>
+            part.glow ? <span class="glow-word">{part.text}</span> : part.text,
+          )}
+        </h1>
+        <p class="lede">{notFound.text}</p>
+        <div class="poster-actions">
+          <a class="arrow-link" href="/">{notFound.home}<Icon name="arrow" /></a>
+          <a class="arrow-link" href="/skills/">{notFound.skills}<Icon name="arrow" /></a>
+        </div>
       </div>
+      <LitBlock id="lost" motes={false} />
     </div>
-  </div>
+  </section>
 </Base>

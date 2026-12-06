@@ -1,219 +1,140 @@
 ---
 import Base from "../../layouts/Base.astro";
 import CopyCommand from "../../components/CopyCommand.astro";
-import Glyph from "../../components/Glyph.astro";
-import GlyphTile from "../../components/GlyphTile.astro";
 import Icon from "../../components/Icon.astro";
-import { exampleStatusCopy } from "../../data/copy";
-import { glyphs, skillStory } from "../../data/plain";
+import LitBlock from "../../components/LitBlock.astro";
+import { skillPage } from "../../data/copy";
 import {
-  fileSourceUrl,
   formatDate,
-  getEntry,
-  groupedSkills,
   reportUrl,
   skillCount,
-  skillInstallCommand,
-  skillReferences,
+  skillInstall,
   skillSourceUrl,
   skills,
-  withCode,
+  type Skill,
 } from "../../data/catalog";
 
 export function getStaticPaths() {
-  return skills.map((skill) => ({ params: { slug: skill.slug } }));
+  return skills.map((skill) => ({ params: { slug: skill.slug }, props: { skill } }));
 }
 
-const { slug } = Astro.params;
-const skill = getEntry(slug!);
-const { copy } = skill;
-const story = skillStory[skill.slug];
-const group = groupedSkills.find((g) => g.entries.some((e) => e.slug === skill.slug))!;
-const others = group.entries.filter((e) => e.slug !== skill.slug);
-const references = skillReferences(skill.slug);
-const exampleFiles = skill.examples.files;
+const { skill } = Astro.props as { skill: Skill };
+const index = skills.findIndex((entry) => entry.slug === skill.slug);
+const prev = skills[(index - 1 + skills.length) % skills.length];
+const next = skills[(index + 1) % skills.length];
+
+const escape = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/** Catalog text uses `backticks` for API names. */
+const inlineCode = (text: string) =>
+  escape(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+const host = (url: string) => {
+  const parsed = new URL(url);
+  return `${parsed.hostname.replace(/^www\./, "")}${parsed.pathname.replace(/\/$/, "")}`;
+};
+
+const words = skill.name.split(" ");
+const head = words.slice(0, -1).join(" ");
+const tail = words.at(-1);
 ---
-
-<Base title={`${copy.name} (${skill.slug}) | Roblox Suite`} description={`${copy.does}. ${skill.overview}`}>
-  <article class="page">
-    <div class="wrap wrap--narrow">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/skills/">Skills</a></li>
-          <li aria-current="page">{copy.name}</li>
-        </ol>
-      </nav>
-
-      <div class="skill-head">
-        <GlyphTile slug={skill.slug} large />
-        <div class="page-head">
-          <h1>{copy.name}</h1>
-          <p class="page-lead">{copy.does}.</p>
-        </div>
+<Base
+  title={`${skill.name} · Roblox Suite skill`}
+  description={`${skill.does} An AI skill for Roblox developers: ${skill.slug}.`}
+  ogImage={`/og/${skill.slug}.png`}
+  ogAlt={`${skill.name}, a Roblox Suite skill`}
+>
+  <section class="page-hero skill-hero">
+    <div class="wrap">
+      <p class="label">
+        <a href="/skills/">{skillPage.back}</a>
+        <span aria-hidden="true">/</span>
+        {skill.group && <a href={`/skills/#${skill.group.id}`}>{skill.group.title}</a>}
+        <span aria-hidden="true">/</span>
+        <span>{String(skill.number).padStart(2, "0")} of {skillCount}</span>
+      </p>
+      <h1 class="display">{head && `${head} `}<span class="glow-word">{tail}</span></h1>
+      <p class="slug-line">{skill.slug}</p>
+      <p class="lede">{skill.does}</p>
+      <div class="actions">
+        <CopyCommand command={skillInstall(skill.slug)} />
       </div>
-
-      {skill.hub && <p class="note">Entry-point skill. Routes multi-system tasks to specialist skills automatically.</p>}
-
-      <div class="story">
-        <section class="story-panel story-panel--without">
-          <h2>Default agent</h2>
-          <p>{story.without}</p>
-        </section>
-        <section class="story-panel story-panel--with">
-          <h2><Icon name="check" />With skill</h2>
-          <p>{story.with}</p>
-        </section>
-      </div>
-
-      <h2>Example prompts</h2>
-      <ul class="asks">
-        {
-          copy.asks.map((ask) => (
-            <li>
-              <button
-                class="ask"
-                type="button"
-                data-copy={ask}
-                data-copied-label="Copied"
-                data-idle-label="Copy"
-              >
-                <span class="ask-text" data-copy-source>{`\u201C${ask}\u201D`}</span>
-                <span class="ask-hint" data-copy-label aria-live="polite">Copy</span>
-              </button>
-            </li>
-          ))
-        }
-      </ul>
-
-      <h2>Install</h2>
-      <CopyCommand command={skillInstallCommand(skill.slug)} label="Install command" />
-      <p class="get-line">Or <a href="/install/">install all {skillCount} skills</a>.</p>
-
-      {
-        skill.risk === "critical" && (
-          <p class="note note--risk">
-            <strong>High-impact domain.</strong> Bugs here can lose player data, break purchases, or open exploits. Review and playtest generated code.
-          </p>
-        )
-      }
-
-      <details class="tech">
-        <summary>
-          <span class="sum-text">
-            <span class="sum-main">Technical details</span>
-            <span class="sum-sub">Coverage, examples, and verified sources.</span>
-          </span>
-        </summary>
-        <div class="tech-body">
-          <h3>Coverage</h3>
-          <ul class="covers">
-            {
-              skill.covers.map((cover, index) => (
-                <li>
-                  <Fragment set:html={withCode(cover)} />
-                  <sup class="cite">
-                    {skill.cover_sources[index].map((source) => (
-                      <a href={`#source-${source}`} data-claim-citation={`${index + 1}:${source}`} aria-label={`Source ${source}`}>
-                        {source}
-                      </a>
-                    ))}
-                  </sup>
-                </li>
-              ))
-            }
-          </ul>
-
-          {
-            references.length > 0 && (
-              <>
-                <h3>References</h3>
-                <ul class="rows">
-                  {references.map((ref) => (
-                    <li>
-                      <a class="row-link row-link--single" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
-                        {ref.readWhen || ref.file}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )
-          }
-
-          {
-            exampleFiles.length > 0 && (
-              <>
-                <h3>Example scripts</h3>
-                <ul class="rows script-rows">
-                  {exampleFiles.map((file) => {
-                    const status = exampleStatusCopy[file.status];
-                    return (
-                      <li>
-                        <div class="script-line">
-                          <a href={fileSourceUrl(skill.slug, file.path)}>
-                            <code>{file.path.split("/").pop()}</code>
-                          </a>
-                          {status && <span class="pill">{status.label}</span>}
-                        </div>
-                        {status && <p class="inside-note">{status.explain}</p>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )
-          }
-
-          <h3>Sources</h3>
-          <ol class="source-list">
-            {
-              skill.sources.map((source, index) => (
-                <li id={`source-${index + 1}`}>
-                  <a href={source.url}>{source.label}</a>
-                  <span>Verified {formatDate(source.verified_at)}</span>
-                </li>
-              ))
-            }
-          </ol>
-
-          <p class="tech-meta">
-            <code>{skill.slug}</code>
-            <span>Updated {formatDate(skill.last_changed_at)}</span>
-          </p>
-          <p class="tech-links">
-            <a href={skillSourceUrl(skill.slug)}>View on GitHub</a>
-            <a href={reportUrl}>Report an issue</a>
-          </p>
-        </div>
-      </details>
-
-      {
-        others.length > 0 && (
-          <>
-            <h2>More in {group.title}</h2>
-            <ul class="cards">
-              {others.map((entry) => (
-                <li>
-                  <a class="card" href={`/skills/${entry.slug}/`} data-glow>
-                    <span class="glyph-tile"><Glyph rows={glyphs[entry.slug]} /></span>
-                    <span class="card-body">
-                      <span class="skill-name">{entry.copy.name}</span>
-                      <span class="skill-does">{entry.copy.does}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      }
     </div>
-  </article>
+    <div class="hero-art" aria-hidden="true"><LitBlock id="skill" /></div>
+  </section>
 
-  <script>
-    const details = document.querySelector<HTMLDetailsElement>(".tech");
-    document.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("[data-claim-citation]") && details) details.open = true;
-    });
-  </script>
+  <div class="wrap detail">
+    {skill.asks.length > 0 && (
+      <section class="detail-block" aria-labelledby="asks">
+        <header>
+          <h2 id="asks" class="section-title">{skillPage.asksTitle}</h2>
+        </header>
+        <ul class="chat">
+          {skill.asks.map((ask) => <li>{ask}</li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="detail-block" aria-labelledby="covers">
+      <header>
+        <h2 id="covers" class="section-title">{skillPage.coversTitle}</h2>
+        <p>{skill.overview}</p>
+      </header>
+      <ol class="covers">
+        {skill.covers.map((cover, coverIndex) => (
+          <li>
+            <span>
+              <Fragment set:html={inlineCode(cover)} />
+              <span class="cite">
+                {(skill.cover_sources[coverIndex] ?? []).map((sourceIndex) => (
+                  <a
+                    href={`#source-${sourceIndex}`}
+                    data-claim-citation={`${coverIndex + 1}:${sourceIndex}`}
+                    aria-label={`${skillPage.source} ${sourceIndex}: ${skill.sources[sourceIndex - 1]?.label ?? ""}`}
+                  >{sourceIndex}</a>
+                ))}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="detail-block" aria-labelledby="sources">
+      <header>
+        <h2 id="sources" class="section-title">{skillPage.sourcesTitle}</h2>
+        <p>{skillPage.sourcesLede}</p>
+      </header>
+      <div>
+        <ol class="sources">
+          {skill.sources.map((source, sourceIndex) => (
+            <li id={`source-${sourceIndex + 1}`}>
+              <a href={source.url} rel="noopener">
+                <span class="n">{String(sourceIndex + 1).padStart(2, "0")}</span>
+                <strong>{source.label}</strong>
+                <span class="when label">{skillPage.checked} {formatDate(source.verified_at)}</span>
+                <span class="host">{host(source.url)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="skill-links">
+          <a class="arrow-link" href={skillSourceUrl(skill.slug)} rel="noopener">{skillPage.readOnGitHub}<Icon name="arrow-up-right" /></a>
+          <a class="arrow-link" href={reportUrl} rel="noopener">{skillPage.report}<Icon name="arrow-up-right" /></a>
+          <span class="label updated">{skillPage.updated} {formatDate(skill.last_changed_at)}</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="More skills">
+      <a href={`/skills/${prev.slug}/`}>
+        <span class="label">← {skillPage.prev}</span>
+        <strong>{prev.name}</strong>
+      </a>
+      <a href={`/skills/${next.slug}/`}>
+        <span class="label">{skillPage.next} →</span>
+        <strong>{next.name}</strong>
+      </a>
+    </nav>
+  </div>
 </Base>

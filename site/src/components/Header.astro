@@ -1,29 +1,29 @@
 ---
 import Mark from "./Mark.astro";
 import Icon from "./Icon.astro";
-import { repoUrl } from "../data/catalog";
+import { nav, site } from "../data/copy";
+import { githubStars, repoUrl } from "../data/catalog";
 
 const path = Astro.url.pathname;
-const onSkills = path.startsWith("/skills/");
-const onInstall = path.startsWith("/install/");
+const stars = await githubStars();
+const current = (prefix: string) => (path.startsWith(prefix) ? "page" : undefined);
 ---
-
 <header class="site-header">
-  <div class="island">
-    <a class="brand" href="/" aria-label="Roblox Suite">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label={nav.home}>
       <Mark />
-      <span class="wordmark" aria-hidden="true"><span class="wm-a">Roblox</span> <span class="wm-b">Suite</span></span>
+      <span>{site.name}</span>
     </a>
-    <div class="island-right">
-      <nav class="nav" aria-label="Main">
-        <span class="nav-pill" aria-hidden="true"></span>
-        <a href="/skills/" aria-current={onSkills ? "page" : undefined}>Skills</a>
-        <a class="nav-github" href={repoUrl}>
-          <Icon name="star" />
-          GitHub
-        </a>
-      </nav>
-      <a class="button button--install" href="/install/" aria-current={onInstall ? "page" : undefined}>Install</a>
-    </div>
+    <nav class="site-nav label" aria-label="Main">
+      <a href="/skills/" aria-current={current("/skills/")}>{nav.skills}</a>
+      <a href="/install/" aria-current={current("/install/")}>{nav.install}</a>
+      <a class="gh-link" href={repoUrl} rel="noopener" aria-label={stars !== null ? `${nav.github}, ${stars} stars` : undefined}>
+        <span class:list={["gh-label", stars === null && "keep"]}>{nav.github}</span>
+        {stars !== null && <span class="stars"><Icon name="star" />{stars}</span>}
+      </a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label={nav.themeToggle} title={nav.themeToggle}>
+        <Icon name="theme" />
+      </button>
+    </nav>
   </div>
 </header>

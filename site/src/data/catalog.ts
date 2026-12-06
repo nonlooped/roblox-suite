@@ -1,9 +1,12 @@
-import { readdirSync, readFileSync, existsSync } from "node:fs";
-import path from "node:path";
+/*
+ * Reads ../catalog.json at build time and joins it with the plain-language
+ * copy. Nothing here hardcodes a skill, a group, or a count: add a skill to
+ * the catalog and every page, list, and OG card picks it up.
+ */
 import catalog from "../../../catalog.json";
-import { groupCopy, skillCopy, type SkillCopy } from "./copy";
+import { groupCopy, site, skillCopy, type GroupCopy, type SkillCopy } from "./copy";
 
-export interface CatalogSource {
+export interface Source {
   label: string;
   url: string;
   verified_at: string;
@@ -18,108 +21,123 @@ export interface CatalogSkill {
   overview: string;
   covers: string[];
   cover_sources: number[][];
-  sources: CatalogSource[];
+  sources: Source[];
   risk: string;
   created_at: string;
   last_changed_at: string;
-  examples: { status: string; files: { path: string; status: string }[] };
+  examples?: { status: string; files?: { path: string; status: string }[] };
 }
 
-export interface CatalogGroup {
+interface CatalogGroup {
   id: string;
   title: string;
   description: string;
   skills: string[];
 }
 
-export interface SkillEntry extends CatalogSkill {
-  copy: SkillCopy;
+export interface Skill extends CatalogSkill {
+  name: string;
+  does: string;
+  asks: string[];
+  group: Group | undefined;
+  /** 1-based position in reading order. */
+  number: number;
 }
 
-export interface GroupedSkills {
+export interface Group extends GroupCopy {
   id: string;
-  title: string;
-  description: string;
-  entries: SkillEntry[];
+  slugs: string[];
 }
 
 export const repoUrl = "https://github.com/nonlooped/roblox-suite";
+export const skillsShUrl = "https://www.skills.sh/nonlooped/roblox-suite/roblox";
 export const installCommand = "npx skills add nonlooped/roblox-suite";
+export const skillInstall = (slug: string) => `${installCommand} --skill ${slug}`;
+export const skillSourceUrl = (slug: string) => `${repoUrl}/tree/main/${slug}`;
 export const reportUrl = `${repoUrl}/issues/new?template=inaccuracy.yml`;
 
-export const skillInstallCommand = (slug: string) => `${installCommand} --skill ${slug}`;
-export const skillSourceUrl = (slug: string) => `${repoUrl}/tree/main/${slug}`;
-export const fileSourceUrl = (slug: string, file: string) => `${repoUrl}/blob/main/${slug}/${file}`;
+const rawSkills = catalog.skills as CatalogSkill[];
+const rawGroups = catalog.groups as CatalogGroup[];
 
-export const skills = catalog.skills as CatalogSkill[];
-export const groups = catalog.groups as CatalogGroup[];
-export const skillCount = skills.length;
-
-export const getSkill = (slug: string): CatalogSkill => {
-  const skill = skills.find((s) => s.slug === slug);
-  if (!skill) throw new Error(`Unknown skill "${slug}"`);
-  return skill;
-};
-
-const copyFor = (slug: string): SkillCopy => {
-  const copy = skillCopy[slug];
-  if (!copy) throw new Error(`src/data/copy.ts has no skillCopy entry for "${slug}"`);
-  return copy;
-};
-
-export const getEntry = (slug: string): SkillEntry => ({ ...getSkill(slug), copy: copyFor(slug) });
-
-export const groupedSkills: GroupedSkills[] = groups.map((group) => {
-  const text = groupCopy[group.id];
-  if (!text) throw new Error(`src/data/copy.ts has no groupCopy entry for "${group.id}"`);
+export const groups: Group[] = rawGroups.map((group) => {
+  const copy = groupCopy[group.id];
   return {
     id: group.id,
-    title: text.title,
-    description: text.description,
-    entries: group.skills.map(getEntry),
+    title: copy?.title ?? group.title,
+    blurb: copy?.blurb ?? group.description,
+    slugs: group.skills.filter((slug) => rawSkills.some((skill) => skill.slug === slug)),
   };
 });
 
-for (const skill of skills) copyFor(skill.slug);
+const groupOf = (slug: string) => groups.find((group) => group.slugs.includes(slug));
 
-const repoRoot = path.resolve(process.cwd(), "..");
+/** Catalog order, but grouped, with any ungrouped skill appended at the end. */
+const orderedSlugs = [
+  ...groups.flatMap((group) => group.slugs),
+  ...rawSkills.map((skill) => skill.slug).filter((slug) => !groupOf(slug)),
+];
 
-export interface SkillReference {
-  file: string;
-  readWhen: string;
-  reviewed: string;
-}
+const fallbackName = (skill: CatalogSkill) =>
+  skill.slug
+    .replace(/^roblox-?/, "")
+    .replace(/-/g, " ")
+    .replace(/^\w/, (c) => c.toUpperCase()) || "Roblox";
 
-export function skillReferences(slug: string): SkillReference[] {
-  const dir = path.join(repoRoot, slug, "references");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((file) => file.endsWith(".md"))
-    .sort()
-    .map((file) => {
-      const text = readFileSync(path.join(dir, file), "utf8");
-      const readWhen = text.match(/^read_when:\s*"(.*)"\s*$/m)?.[1] ?? "";
-      const reviewed = text.match(/^last_reviewed:\s*(\d{4}-\d{2}-\d{2})\s*$/m)?.[1] ?? "";
-      return { file, readWhen, reviewed };
-    });
-}
-
-export function skillScripts(slug: string): string[] {
-  const dir = path.join(repoRoot, slug, "scripts");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).sort();
-}
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
+export const skills: Skill[] = orderedSlugs.map((slug, index) => {
+  const skill = rawSkills.find((entry) => entry.slug === slug)!;
+  const copy: Partial<SkillCopy> = skillCopy[slug] ?? {};
+  return {
+    ...skill,
+    name: copy.name ?? fallbackName(skill),
+    does: copy.does ?? skill.overview,
+    asks: copy.asks ?? [],
+    group: groupOf(slug),
+    number: index + 1,
+  };
 });
 
-export const formatDate = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
+export const skillCount = skills.length;
 
-export function withCode(text: string): string {
-  const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  return escaped.replace(/`([^`]+)`/g, "<code>$1</code>");
-}
+export const skillsIn = (group: Group) =>
+  group.slugs.map((slug) => skills.find((skill) => skill.slug === slug)!).filter(Boolean);
+
+/** Replaces {count}, {installs} and {where} in a copy string. */
+export const fill = (text: string) =>
+  text
+    .replaceAll("{count}", String(skillCount))
+    .replaceAll("{installs}", site.installs)
+    .replaceAll("{where}", site.installsWhere);
+
+/** Splits "Flip it *on.*" into parts so one word can glow. */
+export const glowParts = (text: string) =>
+  fill(text)
+    .split(/(\*[^*]+\*)/)
+    .filter(Boolean)
+    .map((part) =>
+      part.startsWith("*") ? { text: part.slice(1, -1), glow: true } : { text: part, glow: false },
+    );
+
+export const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+/** GitHub stars, fetched once per build. Returns null offline so pages still render. */
+let starsPromise: Promise<number | null> | undefined;
+export const githubStars = () =>
+  (starsPromise ??= (async () => {
+    try {
+      const response = await fetch("https://api.github.com/repos/nonlooped/roblox-suite", {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "roblox-suite-site-build" },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!response.ok) return null;
+      const data = (await response.json()) as { stargazers_count?: number };
+      return typeof data.stargazers_count === "number" ? data.stargazers_count : null;
+    } catch {
+      return null;
+    }
+  })());
