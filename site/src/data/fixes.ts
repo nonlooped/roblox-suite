@@ -24,45 +24,49 @@ const allFixes: Fix[] = [
   {
     id: "datastore-race",
     skill: "roblox-datastores",
-    title: "Saving coins",
-    before: `local coins = store:GetAsync(key) or 0
-store:SetAsync(key, coins + 100)`,
-    after: `store:UpdateAsync(key, function(data)
-	data = data or { coins = 0 }
-	data.coins += 100
-	return data
+    title: "Concurrent DataStore writes",
+    before: `local profile = store:GetAsync(key) or { coins = 0 }
+profile.coins += 100
+store:SetAsync(key, profile)`,
+    after: `store:UpdateAsync(key, function(profile)
+	profile = profile or { coins = 0 }
+	profile.coins += 100
+	return profile
 end)`,
-    why: "Read-then-SetAsync drops coins when two servers write the same key. UpdateAsync runs a pure transform against the latest stored value.",
+    why: "A GetAsync-then-SetAsync pair silently overwrites updates when two servers touch the same key. UpdateAsync runs a non-yielding transform against the latest backend value.",
     source: { label: "Data stores", url: "https://create.roblox.com/docs/cloud-services/data-stores" },
   },
   {
     id: "trusted-price",
     skill: "roblox-networking",
-    title: "Handling a shop remote",
+    title: "Client-trusted shop remotes",
     before: `buy.OnServerEvent:Connect(function(player, itemId, price)
-	coins[player] -= price`,
+	coins[player] -= price
+	grantItem(player, itemId)
+end)`,
     after: `buy.OnServerEvent:Connect(function(player, itemId)
-	local item = Shop[itemId]
+	local item = typeof(itemId) == "string" and Shop[itemId]
 	if not item or not limiter:allow(player) then return end
-	-- price and balance come from server state`,
-    why: "Every argument a client sends can be forged. The server looks up the price itself, checks the balance, and rate-limits each player.",
+	chargeAndGrant(player, item) -- server owns price and balance
+end)`,
+    why: "Any argument from FireServer can be forged—send a negative price and a client mints free coins. The server validates types, looks up prices itself, and rate-limits every caller.",
     source: { label: "Security tactics", url: "https://create.roblox.com/docs/scripting/security/security-tactics" },
   },
   {
     id: "receipt",
     skill: "roblox-gamepasses",
-    title: "Granting a developer product",
-    before: `Market.PromptProductPurchaseFinished:Connect(
+    title: "Fulfilling developer products",
+    before: `MarketplaceService.PromptProductPurchaseFinished:Connect(
 	function(userId, productId, purchased)
 		if purchased then grantCoins(userId, 100) end
 	end)`,
-    after: `Market.ProcessReceipt = function(receipt)
+    after: `MarketplaceService.ProcessReceipt = function(receipt)
 	if not grantOnce(receipt.PurchaseId, receipt.PlayerId) then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end`,
-    why: "A finished prompt is not proof of payment. Roblox redelivers receipts until you return PurchaseGranted, so each PurchaseId must grant exactly once.",
+    why: "PromptProductPurchaseFinished is not a fulfillment hook—crashes drop paid items and retries can double-grant. Fulfill developer products through a single ProcessReceipt callback keyed by PurchaseId.",
     source: {
       label: "Developer products",
       url: "https://create.roblox.com/docs/production/monetization/developer-products",
@@ -71,57 +75,75 @@ end`,
   {
     id: "animator",
     skill: "roblox-animation",
-    title: "Playing an animation",
+    title: "Loading character animations",
     before: `local track = humanoid:LoadAnimation(anim)`,
     after: `local animator = humanoid:FindFirstChildOfClass("Animator")
-local track = animator:LoadAnimation(anim)`,
-    why: "Humanoid:LoadAnimation is deprecated. Tracks load through the Animator, which also handles replication.",
+if animator then
+	local track = animator:LoadAnimation(anim)
+end`,
+    why: "Humanoid:LoadAnimation is deprecated. Loading through the character's Animator is the current API and handles track replication.",
     source: { label: "Animator", url: "https://create.roblox.com/docs/reference/engine/classes/Animator" },
   },
   {
     id: "task-library",
     skill: "roblox-core",
-    title: "Waiting and spawning",
+    title: "Scheduling with the task library",
     before: `wait(1)
 spawn(refreshLeaderboard)`,
     after: `task.wait(1)
 task.spawn(refreshLeaderboard)`,
-    why: "The legacy wait, spawn, and delay globals are deprecated. The task library schedules work on the engine's task scheduler without throttling.",
+    why: "Legacy wait(), spawn(), and delay() are deprecated and subject to legacy throttling. The task library schedules directly on the engine's task scheduler.",
     source: { label: "task library", url: "https://create.roblox.com/docs/reference/engine/libraries/task" },
   },
   {
     id: "teleport",
     skill: "roblox-teleport",
-    title: "Sending players to another place",
+    title: "Teleporting players between places",
     before: `-- LocalScript
 TeleportService:Teleport(placeId)`,
-    after: `-- Script, after the client asks through a remote
+    after: `-- Server Script, triggered via validated RemoteEvent
 local ok, result = pcall(TeleportService.TeleportAsync,
 	TeleportService, placeId, { player }, options)`,
-    why: "Client Teleport is deprecated. The server calls TeleportAsync, retries failures, and decides who goes where.",
+    why: "Client-side Teleport() is deprecated. Call TeleportAsync from a server Script inside pcall so the server controls destinations and handles failed transfers.",
     source: { label: "Teleport", url: "https://create.roblox.com/docs/en-us/projects/teleport" },
   },
   {
     id: "body-movers",
     skill: "roblox-physics",
-    title: "Moving a part",
+    title: "Driving part velocity",
     before: `local mover = Instance.new("BodyVelocity")
 mover.Velocity = Vector3.new(0, 0, 40)`,
     after: `local mover = Instance.new("LinearVelocity")
 mover.Attachment0 = attachment
 mover.VectorVelocity = Vector3.new(0, 0, 40)`,
-    why: "Body movers are deprecated. Mover constraints attach to an Attachment and work with the current physics solver.",
+    why: "Legacy BodyMovers like BodyVelocity are deprecated. Constraint-based movers like LinearVelocity bind to an Attachment and run on the current physics solver.",
     source: { label: "Mover constraints", url: "https://create.roblox.com/docs/physics/mover-constraints" },
   },
   {
     id: "invoke-client",
     skill: "roblox-networking",
-    title: "Asking the client for data",
+    title: "Server-to-client requests",
     before: `local choice = pickTeam:InvokeClient(player)`,
     after: `pickTeam:FireClient(player, options)
--- the reply arrives on a RemoteEvent the server validates`,
-    why: "InvokeClient yields the server until the client answers. A hostile or lagging client can leave it waiting forever.",
+-- client replies via RemoteEvent; server validates choice`,
+    why: "InvokeClient yields the server thread until the client responds—a disconnecting or hostile client can hang it indefinitely. Send FireClient and validate the reply on a separate RemoteEvent.",
     source: { label: "Client-server model", url: "https://create.roblox.com/docs/projects/client-server" },
+  },
+  {
+    id: "open-cloud-secret",
+    skill: "roblox-open-cloud",
+    title: "Open Cloud API keys in scripts",
+    before: `HttpService:RequestAsync({
+	Url = "https://apis.roblox.com/cloud/v2/...",
+	Headers = { ["x-api-key"] = "hardcoded-api-key" },
+})`,
+    after: `local apiKey = HttpService:GetSecret("APIKey")
+HttpService:RequestAsync({
+	Url = "https://apis.roblox.com/cloud/v2/...",
+	Headers = { ["x-api-key"] = apiKey },
+})`,
+    why: "Hardcoded API keys leak into source control and place files. Pull credentials at runtime from the Creator Dashboard Secrets Store via HttpService:GetSecret.",
+    source: { label: "Secrets", url: "https://create.roblox.com/docs/en-us/cloud-services/secrets" },
   },
 ];
 

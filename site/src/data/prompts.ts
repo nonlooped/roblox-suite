@@ -5,67 +5,67 @@
  */
 export const prompts: Record<string, string[]> = {
   "roblox": [
-    "Architect a round-based obby with server authority",
-    "Split this shop system between server and client",
+    "Architect a round-based game loop with strict server authority",
+    "Split this inventory and shop system across ServerScriptService and ReplicatedStorage",
   ],
   "roblox-core": [
-    "Add strict Luau types to my inventory module",
-    "Migrate every wait() and spawn() call to the task library",
+    "Convert this inventory module to --!strict Luau with exported types",
+    "Migrate every wait(), spawn(), and delay() call to the task library",
   ],
   "roblox-networking": [
     "Audit this RemoteEvent for client-trust exploits",
-    "Add per-player rate limiting to my attack remote",
+    "Add per-player rate limiting and server validation to my combat remote",
   ],
   "roblox-datastores": [
-    "Make coin saves safe when two servers write at once",
-    "Recover a player profile from an earlier version",
+    "Rewrite coin saves with UpdateAsync so concurrent servers cannot drop writes",
+    "Recover a corrupted player profile using GetVersionAtTimeAsync",
   ],
   "roblox-user-interfaces": [
-    "Make this shop menu fit phones and consoles",
-    "Build a health bar that scales with the screen",
+    "Make this shop UI scale across phones, desktops, and console safe zones",
+    "Build a responsive HUD health bar using scale, AnchorPoint, and UIAspectRatioConstraint",
   ],
   "roblox-animation": [
-    "Play a sword swing and fire hit frames from markers",
-    "Point the character's head at the nearest enemy with IK",
+    "Load a sword swing through Animator and trigger hit checks from named markers",
+    "Set up an IKControl so the character's head tracks the nearest enemy",
   ],
   "roblox-vfx": [
-    "Make a hit spark burst that stays cheap on mobile",
-    "Add a sword trail that only shows while swinging",
+    "Create a one-shot ParticleEmitter hit burst that respects mobile overdraw budgets",
+    "Toggle a sword Trail from animation markers so it only emits during swing frames",
   ],
   "roblox-audio": [
-    "Move my footsteps from Sound to the audio graph",
-    "Add proximity voice falloff between two players",
+    "Migrate spatial footsteps from legacy Sound to AudioPlayer, Wire, and AudioEmitter",
+    "Build a 3D audio bus with custom DistanceAttenuation and a shared AudioCompressor",
   ],
   "roblox-gamepasses": [
-    "Grant a coin pack without ever granting it twice",
-    "Check VIP pass ownership on join and after purchase",
+    "Implement an idempotent ProcessReceipt handler for coin packs keyed by PurchaseId",
+    "Verify paid VIP pass ownership on the server with GetPassOwnershipAsync without conflating free trials",
   ],
   "roblox-open-cloud": [
-    "Publish a place from CI with a scoped API key",
-    "Read a player's DataStore entry from a Discord bot",
+    "Publish a place from GitHub Actions using a least-privilege Open Cloud API key",
+    "Call Open Cloud DataStore v2 from a server script using HttpService:GetSecret",
   ],
   "roblox-teleport": [
-    "Send a lobby party into one reserved match server",
-    "Retry teleports that fail without losing the party",
+    "Move a lobby party into one reserved match server with TeleportAsync and ReservedServerId",
+    "Handle TeleportInitFailed retries without splitting the party or trusting teleport payloads",
   ],
   "roblox-rojo": [
-    "Set up a Rojo project for this place file",
-    "Sync my repo into Studio and build an .rbxl in CI",
+    "Scaffold a Rojo 7 default.project.json mapping server, client, and shared scripts",
+    "Set up rojo serve for Studio live sync and rojo build in GitHub Actions",
   ],
   "roblox-mcp": [
-    "Connect my agent to Studio and inspect the Explorer",
-    "Check that the Studio MCP server is reachable",
+    "Connect to Roblox Studio MCP, inspect Workspace, and run a Luau probe",
+    "Pair Studio MCP with Script Sync for a file-based editing and playtest loop",
   ],
   "roblox-physics": [
-    "Build a car chassis with spring suspension",
-    "Fix a door that jitters when players touch it",
+    "Build a vehicle chassis with SpringConstraint suspension and driver network ownership",
+    "Replace legacy BodyVelocity movers with LinearVelocity and fix assembly jitter",
   ],
   "roblox-npcs": [
-    "Make a guard patrol waypoints and chase on sight",
-    "Fix NPCs that get stuck in doorways",
+    "Build a guard NPC with PathfindingService that patrols waypoints and recomputes blocked paths",
+    "Use PathfindingModifier and PathfindingLink so NPCs navigate doors and jump gaps",
   ],
   "roblox-testing": [
-    "Find what is spiking frame time in the MicroProfiler",
-    "Write unit tests for my inventory module",
+    "Profile a frame-time spike in MicroProfiler and isolate the script in Script Profiler",
+    "Write isolated unit tests for my inventory module and check memory snapshots for leaked connections",
   ],
 };

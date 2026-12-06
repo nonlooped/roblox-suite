@@ -9,158 +9,183 @@
 
 export const home = {
   meta: {
-    title: "Roblox Suite",
+    title: "Roblox Suite — Current Roblox skills for AI coding agents",
     description: (skills: number) =>
-      `${skills} skills that teach Claude Code, Codex, Cursor, and other AI agents current Roblox Luau: modern APIs, server authority, and safe DataStores, each tied to official Creator Docs.`,
+      `${skills} source-verified Roblox skills for Claude Code, Codex, Cursor, and more. Current Luau APIs, server-authoritative remotes, and Creator Docs citations.`,
   },
   hero: {
-    headline: "Your agent learned Roblox from old forum posts.",
+    headline: "Your agent still writes old Roblox.",
     specimen: {
       before: "humanoid:LoadAnimation(anim)",
       after: "animator:LoadAnimation(anim)",
-      caption: "Deprecated call out, current API in. One of the fixes below.",
+      caption: "Deprecated engine calls out. Source-verified Luau in.",
     },
     lede: (skills: number) =>
-      `Roblox Suite is ${skills} skills that teach Claude Code, Codex, Cursor, and other coding agents the engine you ship on today: current APIs, server-authoritative remotes, and saves that survive two servers writing at once. Every claim links to the Creator Docs page it was checked against.`,
-    installNote: "Runs in your project. The installer asks which agents to set up.",
+      `The open skill suite for AI coding agents building on Roblox. ${skills} skills covering current Luau APIs, server-authoritative remotes, and UpdateAsync saves—every claim cited to official Creator Docs.`,
+    installNote: "Adds local Markdown skills for Claude Code, Codex, Cursor, and more. Nothing ships inside your game.",
   },
   ledger: {
     title: "Properties",
     installs: "Installs on skills.sh",
     stars: "GitHub stars",
     skills: "Skills",
-    sources: "Official pages cited",
+    sources: "Official docs cited",
     references: "Reference files",
     scripts: "Example scripts",
-    drift: "Creator Docs drift check",
+    drift: "Docs drift check",
     driftValue: "Weekly",
   },
   fixes: {
-    title: (count: number) => `${count} mistakes your agent stops making`,
-    lede: "Each pair is something agents write today, next to what the skill teaches instead. Follow the link to the official page and check it yourself.",
+    title: (count: number) => `${count} Luau mistakes your agent stops writing`,
+    lede: "Unprompted agent output on top. The pattern Roblox Suite teaches underneath. Every fix links straight to the official docs page that backs it.",
   },
   evaluation: {
     title: "Same model. Same prompts. Different answers.",
     lede: (tasks: number) =>
-      `${tasks} Roblox tasks went to two identical Codex agents. Only one could read Roblox Suite.`,
+      `We gave ${tasks} Roblox engineering tasks to two identical Codex agents—same model, same tools. Only one had Roblox Suite loaded.`,
     baseline: "Prompt only",
     withSuite: "With Roblox Suite",
     passed: "tasks passed",
     missed:
-      "Without the suite, the agent missed server identity handling, explicit states for ambiguous writes, a single winner when servers race for a reserved server, and Open Cloud rate-limit reset handling.",
-    caveat:
-      "One model, one run, and regex checks as the first gate. The report has every prompt, output, and limitation.",
-    link: "Read the evaluation report",
+      "On its own, the baseline missed server identity handling, explicit ambiguous-write states, canonical reserved-server winner selection, and Open Cloud reset/last-response handling. With Roblox Suite, the agent passed every deterministic pattern gate.",
+    caveat: (model: string) =>
+      `Scoped honestly: one model (${model}), one run, and deterministic regex checks as a first gate—not a proof of runtime correctness. Every prompt, raw output, and limitation is committed in the repo.`,
+    link: "Read the full evaluation report",
   },
   catalog: {
-    title: (skills: number) => `${skills} skills, one for each part of your game`,
-    lede: "Start with the roblox hub for anything broad. It routes your agent to the specialist that fits the task.",
-    link: "Browse every skill with sources",
+    title: (skills: number) => `${skills} skills across the Roblox stack`,
+    lede: "Install everything once and let the roblox hub route each task. Your agent loads only the specialist and reference files it needs—keeping context lean.",
+    link: "Browse all skills and sources",
   },
   loop: {
-    title: "How the guidance stays current",
-    lede: "Roblox changes the engine every week. A guide that was right in June can be wrong by August, so checking is part of the product.",
+    title: "Built to track a moving engine",
+    lede: "Roblox ships engine and policy changes every week. Most prompt packs go stale the day they publish—Roblox Suite monitors upstream Creator Docs and enforces review dates in CI.",
     steps: [
       {
-        title: "Roblox updates the Creator Docs",
-        body: "Changes land in the public creator-docs repository on GitHub.",
+        title: "Upstream docs change",
+        body: "Roblox merges engine, API, and policy updates into the public creator-docs repository on GitHub.",
       },
       {
-        title: "A monitor checks every Monday",
-        body: "A scheduled workflow scans the past week of commits for areas the skills cover: engine reference, data stores, monetization, physics, and more.",
+        title: "Weekly drift scan runs",
+        body: (schedule: string) =>
+          `A GitHub Action scans the past week of commits across every area our skills cover—engine APIs, DataStores, monetization, physics, and Studio tooling (${schedule}).`,
       },
       {
-        title: "A person reviews the claim",
-        body: "The monitor opens a source-drift issue. It never rewrites guidance on its own.",
+        title: "Maintainers verify the diff",
+        body: "Changes open a labeled source-drift issue for human review. Automation flags drift; it never rewrites guidance unreviewed.",
       },
       {
-        title: "The verified date moves",
-        body: "Only after the content is checked does a source get a new date. You see that date on every skill page.",
+        title: "Verification dates update",
+        body: "A source's verified date moves only after the affected claims are checked against the live page. Every skill page prints that date.",
       },
     ],
-    links: { workflow: "See the workflow", issues: "Open drift issues" },
+    links: { workflow: "Inspect the monitor workflow", issues: "View open drift issues" },
   },
   install: {
-    title: "Give your agent the current engine",
-    lede: "One command installs every skill. Your agent loads only the ones a task needs.",
+    title: "Point your agent at current Roblox",
+    lede: "One command installs the full suite. Your agent pulls in only the skill and references a task calls for.",
     worksWith: "Works with",
-    more: "Single skills, updates, and troubleshooting",
+    more: "Install a single skill, update, or troubleshoot",
   },
+};
+
+export const fixRow = {
+  beforeLabel: "Agent alone",
+  afterLabel: "With Roblox Suite",
 };
 
 export const skillsPage = {
   meta: {
     title: "Skills",
     description: (skills: number, sources: number) =>
-      `All ${skills} Roblox Suite skills with what each covers, ${sources} official sources with verification dates, reference files, and example scripts.`,
+      `Browse all ${skills} Roblox Suite skills, backed by ${sources} official Roblox and Rojo docs with verification dates, reference guides, and Luau examples.`,
   },
   title: (skills: number) => `${skills} skills`,
-  lede: "Every skill, what it covers, and how much evidence stands behind it. Open one for its sources, reference files, and example scripts.",
+  lede: "Every skill in the suite, mapped like Studio Explorer. Filter by system or open any skill to inspect its cited sources, reference files, and Luau examples.",
   filterLabel: "Filter skills",
-  filterPlaceholder: "Try datastore, remote, or physics",
-  empty: "No skills match that filter. Clear it to see them all.",
+  filterPlaceholder: "Search datastore, remote, physics, rojo...",
+  empty: "No skills match that query. Clear the filter to view the full catalog.",
   riskTitle: "Review tiers",
 };
 
 export const skillPage = {
-  install: "Install only this skill",
-  covers: "What it covers",
-  coversNote: "Numbers link to the official source behind each claim.",
-  fixes: "Mistakes it corrects",
-  prompts: "Try asking",
+  install: "Install just this skill",
+  covers: "What this skill teaches",
+  coversNote: "Every claim cites the official docs checked to write it.",
+  fixes: "Before and after in Luau",
+  prompts: "Try asking your agent",
   sources: "Official sources",
-  sourcesNote: "Checked against the live page on the date shown.",
+  sourcesNote: "Each page was checked against this skill on the date shown.",
   references: "Reference files",
-  referencesNote: "Your agent opens these only when the task needs them.",
+  referencesNote: "Loaded on demand so your agent only spends context on what the task needs.",
   scripts: "Example scripts",
-  noScripts: "This skill ships guidance only, without example scripts.",
+  noScripts: "Guidance-only skill — no standalone Luau scripts included.",
   properties: "Properties",
-  report: "Report an inaccuracy",
-  source: "Read SKILL.md on GitHub",
-  previous: "Previous skill",
-  next: "Next skill",
+  propertyLabels: {
+    group: "Group",
+    reviewTier: "Review tier",
+    sources: "Official sources",
+    references: "Reference files",
+    scripts: "Example scripts",
+    verified: "Sources verified",
+    updated: "Last updated",
+    added: "Added",
+  },
+  report: "Report outdated or wrong guidance",
+  source: "View SKILL.md on GitHub",
+  previous: "Previous",
+  next: "Next",
 };
 
 export const installPage = {
   meta: {
     title: "Install",
-    description: "Install Roblox Suite into Claude Code, Codex, Cursor, GitHub Copilot, and other agents with one command, or add a single skill.",
+    description: "Install Roblox Suite into Claude Code, Codex, Cursor, GitHub Copilot, and more in one command. Includes single-skill installs, updates, and troubleshooting.",
   },
   title: "Install Roblox Suite",
-  lede: "The skills CLI copies the skill files into your project, where your agent can read them. Nothing runs inside your game.",
+  lede: "One CLI command drops Markdown skill files into your workspace so your coding agent can read them on demand. Zero runtime code—nothing ships inside your game.",
   steps: [
-    { title: "Run the installer in your project", body: "Use the folder that holds your Rojo project or scripts." },
-    { title: "Pick your agents", body: "The installer lists the agents it found. Choose one or several." },
     {
-      title: "Ask for something real",
-      body: "Start with a broad task. The roblox hub skill routes your agent to the right specialist.",
+      title: "Run the installer at your repo root",
+      body: "Run this inside your Rojo project or script repository. The CLI pulls the latest skills straight from GitHub.",
+    },
+    {
+      title: "Select the agents you use",
+      body: "The skills CLI detects installed agents automatically—pick one or install across every client your team runs.",
+    },
+    {
+      title: "Prompt like you normally do",
+      body: "Describe a Roblox feature or bug. The roblox hub skill routes your agent to the right specialist and reference files automatically.",
     },
   ],
   single: {
-    title: "Add a single skill",
-    lede: "Pick a skill to get its install command.",
+    title: "Install a single skill",
+    lede: "Only working on one system? Pick a specialist to copy its command.",
     label: "Skill",
   },
   manage: {
-    title: "Keep it current",
+    title: "Update or remove",
     commands: [
-      { command: "npx skills list", note: "See what is installed and where." },
-      { command: "npx skills update", note: "Pull the latest guidance. Run this before reporting stale advice." },
-      { command: "npx skills remove roblox-datastores", note: "Remove one skill." },
+      { command: "npx skills list", note: "Show installed skills, scopes, and target agents." },
+      { command: "npx skills update", note: "Pull the latest verified guidance. Run this before filing a drift report." },
+      { command: "npx skills remove roblox-datastores", note: "Uninstall a single skill from your project." },
       { command: "npx skills remove --all", note: "Remove every installed skill after a confirmation prompt." },
     ],
   },
   trouble: {
-    title: "If your agent cannot find the skills",
+    title: "Agent not picking up the skills?",
     items: [
-      "Run `npx skills list` and check the install scope and agent target.",
-      "Use `--agent` to target a specific agent and `--global` for a global install.",
-      "Restart the agent so it reloads its skill files.",
+      "Run `npx skills list` to verify the install scope and target agent directory.",
+      "Pass `--agent <name>` to target a specific client, or `--global` to make the suite available in every repo.",
+      "Start a fresh agent session so it indexes the newly installed skill files.",
     ],
   },
 };
 
 export const notFound = {
+  metaTitle: "Page not found",
   title: "Nothing spawned here",
-  lede: "This page is not in the place. It may have moved when the site was rebuilt.",
+  lede: "This URL isn't in the DataModel. It may have moved or never existed.",
+  homeAction: "Back to home",
+  skillsAction: "Browse all skills",
 };

@@ -11,8 +11,10 @@ import {
   skillFileUrl,
   riskOf,
   exampleStatus,
+  scriptStatusLabel,
   formatDate,
   inlineCode,
+  plural,
   type SkillDetail,
 } from "../../data/catalog";
 import { fixesFor } from "../../data/fixes";
@@ -42,22 +44,24 @@ const asks = prompts[skill.slug] ?? [];
 const scriptStatus = new Map(skill.examples.files.map((file) => [file.path.replace(/^scripts\//, ""), file.status]));
 
 const properties = [
-  { label: "Group", value: skill.group?.title ?? "Other" },
-  { label: "Review tier", value: risk.label },
-  { label: "Official sources", value: String(skill.sources.length) },
-  { label: "Reference files", value: String(skill.references.length) },
-  { label: "Example scripts", value: String(skill.scripts.length) },
-  { label: "Sources verified", value: formatDate(skill.lastVerified) },
-  { label: "Last changed", value: formatDate(skill.last_changed_at) },
-  { label: "Added", value: formatDate(skill.created_at) },
+  { key: "group", label: copy.propertyLabels.group, value: skill.group?.title ?? "Other" },
+  { key: "reviewTier", label: copy.propertyLabels.reviewTier, value: risk.label },
+  { key: "sources", label: copy.propertyLabels.sources, value: String(skill.sources.length) },
+  { key: "references", label: copy.propertyLabels.references, value: String(skill.references.length) },
+  { key: "scripts", label: copy.propertyLabels.scripts, value: String(skill.scripts.length) },
+  { key: "verified", label: copy.propertyLabels.verified, value: formatDate(skill.lastVerified) },
+  { key: "updated", label: copy.propertyLabels.updated, value: formatDate(skill.last_changed_at) },
+  { key: "added", label: copy.propertyLabels.added, value: formatDate(skill.created_at) },
 ];
+
+const metaDescription = `${skill.overview} ${plural(skill.sources.length, "official source")} and ${plural(skill.references.length, "reference file")}.`;
 ---
 
 <Base
   title={skill.displayTitle}
-  description={`${skill.oneLiner}. ${skill.overview}`}
+  description={metaDescription}
   image={`/og/${skill.slug}.png`}
-  imageAlt={`${skill.slug}: ${skill.oneLiner}`}
+  imageAlt={`${skill.slug} — ${skill.oneLiner}`}
 >
   <article class="wrap skill">
     <nav class="crumbs" aria-label="Breadcrumb">
@@ -161,14 +165,17 @@ const properties = [
               <>
                 <p class="note">{exampleStatus[skill.examples.status] ?? skill.examples.status}</p>
                 <ul class="files">
-                  {skill.scripts.map((file) => (
-                    <li>
-                      <a href={skillFileUrl(skill.slug, `scripts/${file}`)} rel="noopener" class="file-name">
-                        {file}
-                      </a>
-                      {scriptStatus.get(file) && <p class="status">{scriptStatus.get(file)}</p>}
-                    </li>
-                  ))}
+                  {skill.scripts.map((file) => {
+                    const status = scriptStatus.get(file);
+                    return (
+                      <li>
+                        <a href={skillFileUrl(skill.slug, `scripts/${file}`)} rel="noopener" class="file-name">
+                          {file}
+                        </a>
+                        {status && <p class="status">{scriptStatusLabel[status] ?? status}</p>}
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             ) : (
@@ -186,7 +193,7 @@ const properties = [
               properties.map((row) => (
                 <div>
                   <dt>{row.label}</dt>
-                  <dd>{row.label === "Review tier" ? <span class="risk" data-risk={skill.risk}>{row.value}</span> : row.value}</dd>
+                  <dd>{row.key === "reviewTier" ? <span class="risk" data-risk={skill.risk}>{row.value}</span> : row.value}</dd>
                 </div>
               ))
             }

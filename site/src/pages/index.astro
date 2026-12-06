@@ -108,7 +108,7 @@ const runs = [
       </div>
       <div class="eval-notes">
         <p>{copy.evaluation.missed}</p>
-        <p class="caveat">{copy.evaluation.caveat}</p>
+        <p class="caveat">{copy.evaluation.caveat(evaluation.model)}</p>
         <a class="text-link ext" href={evaluation.reportUrl} rel="noopener">{copy.evaluation.link}</a>
       </div>
     </div>
@@ -136,7 +136,7 @@ const runs = [
               {index + 1}
             </span>
             <h3>{step.title}</h3>
-            <p>{index === 1 ? `${step.body} ${driftMonitor.schedule}.` : step.body}</p>
+            <p>{typeof step.body === "function" ? step.body(driftMonitor.schedule) : step.body}</p>
           </li>
         ))
       }

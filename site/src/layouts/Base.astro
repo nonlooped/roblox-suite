@@ -17,13 +17,16 @@ const {
   title,
   description,
   image = "/og.png",
-  imageAlt = "Roblox Suite: current Roblox guidance for AI coding agents",
+  imageAlt = "Roblox Suite — source-verified Roblox skills for AI coding agents",
   noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.origin).href;
 const imageUrl = new URL(image, site.origin).href;
-const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
+const fullTitle =
+  title === site.name || title.startsWith(`${site.name} `) || title.startsWith(`${site.name}:`)
+    ? title
+    : `${title} | ${site.name}`;
 ---
 
 <!doctype html>

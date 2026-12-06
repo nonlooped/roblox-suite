@@ -126,18 +126,30 @@ export const skillFileUrl = (slug: string, file: string) => `${site.repoUrl}/blo
 export const riskInfo: Record<string, { label: string; note: string }> = {
   critical: {
     label: "Critical review",
-    note: "Money, player data, security, or cross-server state. Changes need the strictest evidence.",
+    note: "Monetization, DataStores, networking, Open Cloud, and teleports. Requires a second human reviewer and 120-day freshness in CI.",
   },
-  medium: { label: "Standard review", note: "Engine behavior and tooling where mistakes cost time, not data." },
-  lower: { label: "Light review", note: "Presentation patterns where mistakes are visible and cheap to fix." },
+  medium: {
+    label: "Standard review",
+    note: "Core APIs, physics, NPCs, testing, Rojo, and Studio MCP. Static checks and 180-day freshness enforced in CI.",
+  },
+  lower: {
+    label: "Light review",
+    note: "UI, animation, VFX, and audio patterns where issues surface visually and are cheap to adjust. 180-day freshness in CI.",
+  },
 };
 export const riskOf = (risk: string) => riskInfo[risk] ?? { label: risk, note: "" };
 
 export const exampleStatus: Record<string, string> = {
   none: "No example scripts",
-  experimental: "Experimental: adapt and test before production",
-  reviewed: "Reviewed against current docs",
-  tested: "Tested in Studio fixtures",
+  experimental: "Experimental — no automated coverage yet; adapt and test before production.",
+  reviewed: "Reviewed — design checked with focused fixtures; verify in Studio before production.",
+  tested: "Tested — backed by automated behavior and Studio integration checks.",
+};
+
+export const scriptStatusLabel: Record<string, string> = {
+  experimental: "Experimental",
+  reviewed: "Reviewed",
+  tested: "Tested",
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

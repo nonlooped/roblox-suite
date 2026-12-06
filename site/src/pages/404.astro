@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import { notFound as copy } from "../data/copy";
 ---
 
-<Base title="Page not found" description={copy.lede} noindex>
+<Base title={copy.metaTitle} description={copy.lede} noindex>
   <div class="wrap lost">
     <p class="code" aria-hidden="true">
       <span>workspace:FindFirstChild("this-page")</span>
@@ -12,8 +12,8 @@ import { notFound as copy } from "../data/copy";
     <h1>{copy.title}</h1>
     <p class="lede">{copy.lede}</p>
     <p class="actions">
-      <a class="button primary" href="/">Go to the home page</a>
-      <a class="button" href="/skills/">Browse skills</a>
+      <a class="button primary" href="/">{copy.homeAction}</a>
+      <a class="button" href="/skills/">{copy.skillsAction}</a>
     </p>
   </div>
 </Base>

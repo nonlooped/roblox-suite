@@ -9,8 +9,8 @@ import { totals, formatDate } from "../data/catalog";
     <div class="foot-brand">
       <Mark size={36} />
       <p>
-        Current Roblox guidance for AI coding agents. Sources last verified {formatDate(totals.lastVerified)}.
-        Not affiliated with or endorsed by Roblox Corporation.
+        Source-verified Roblox skills for AI coding agents. Latest source check: {formatDate(totals.lastVerified)}.
+        Independent open-source project—not affiliated with or endorsed by Roblox Corporation.
       </p>
     </div>
     <ul class="foot-links" aria-label="Site">
@@ -20,7 +20,7 @@ import { totals, formatDate } from "../data/catalog";
     </ul>
     <ul class="foot-links" aria-label="Accuracy">
       <li><a href={site.reportUrl} rel="noopener">Report an inaccuracy</a></li>
-      <li><a href={driftMonitor.issuesUrl} rel="noopener">Docs drift issues</a></li>
+      <li><a href={driftMonitor.issuesUrl} rel="noopener">Source-drift issues</a></li>
       <li><a href={`${site.repoUrl}/blob/main/LICENSE`} rel="noopener">MIT license</a></li>
     </ul>
   </div>

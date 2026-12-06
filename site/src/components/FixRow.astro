@@ -1,6 +1,7 @@
 ---
 import type { Fix } from "../data/fixes";
 import { skillBySlug } from "../data/catalog";
+import { fixRow as copy } from "../data/copy";
 import { highlightLuau } from "../lib/luau";
 
 interface Props {
@@ -31,11 +32,11 @@ const lines = (code: string) => code.split("\n").map((line) => highlightLuau(lin
   </div>
   <div class="fix-code">
     <figure class="side minus">
-      <figcaption>Agent alone</figcaption>
+      <figcaption>{copy.beforeLabel}</figcaption>
       <pre><code>{lines(fix.before).map((line) => <span class="ln" set:html={line} />)}</code></pre>
     </figure>
     <figure class="side plus">
-      <figcaption>With Roblox Suite</figcaption>
+      <figcaption>{copy.afterLabel}</figcaption>
       <pre><code>{lines(fix.after).map((line) => <span class="ln" set:html={line} />)}</code></pre>
     </figure>
   </div>
