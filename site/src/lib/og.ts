@@ -6,7 +6,8 @@ import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
-import { litBlockSvg, markSvg } from "./art";
+import { CAP, capSvg, litBlockSvg } from "./art";
+import { site } from "../data/copy";
 
 const C = {
   field: "#11167a",
@@ -55,7 +56,37 @@ const art = dataUri(
     { id: "og" },
   ),
 );
-const mark = dataUri(markSvg({ body: C.ink, top: C.cherry, gap: C.field }, 64));
+/** Center of the I stem in Unbounded 800, in em from the left of its box. */
+const CAP_STEM_CENTER = (0.065 + 0.298) / 2;
+
+const cap = dataUri(capSvg(C.cherry));
+
+/** The ROBLOX SUITE wordmark, built like the HTML one: type, plus the lit top on the I. */
+function wordmark(size: number) {
+  const name = site.name.toUpperCase();
+  const at = name.lastIndexOf("I");
+  const track = 0.035;
+  const width = CAP.width * size;
+  const height = CAP.height * size;
+  return h(
+    "div",
+    { display: "flex", fontFamily: "Unbounded", fontWeight: 800, fontSize: size, lineHeight: 1, letterSpacing: `${track}em`, color: C.ink },
+    [
+      h("span", {}, name.slice(0, at)),
+      h("div", { display: "flex", position: "relative" }, [
+        "I",
+        h("img", {
+          position: "absolute",
+          left: (CAP_STEM_CENTER - CAP.width / 2) * size,
+          top: (0.13 - CAP.gap) * size - height,
+          width,
+          height,
+        }, undefined, { src: cap, width, height }),
+      ]),
+      h("span", {}, name.slice(at + 1)),
+    ],
+  );
+}
 
 interface Card {
   kicker: string;
@@ -88,10 +119,7 @@ async function render(card: Card) {
         "div",
         { position: "absolute", left: 72, top: 60, bottom: 60, width: 720, display: "flex", flexDirection: "column", justifyContent: "space-between" },
         [
-          h("div", { display: "flex", alignItems: "center", gap: 16 }, [
-            h("img", { width: 40, height: 40 }, undefined, { src: mark, width: 40, height: 40 }),
-            h("span", { fontFamily: "Unbounded", fontWeight: 700, fontSize: 20, letterSpacing: "0.08em" }, "ROBLOX SUITE"),
-          ]),
+          h("div", { display: "flex", paddingTop: 8 }, [wordmark(26)]),
           h("div", { display: "flex", flexDirection: "column", gap: 22 }, [
             h("div", { fontFamily: "Martian Mono", fontSize: 16, letterSpacing: "0.08em", color: C.cherry, textTransform: "uppercase" }, card.kicker),
             headline,

@@ -268,23 +268,50 @@ pre {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  font-size: 1.0625rem;
+  /* Room above the line for the lit top. */
+  padding-top: 0.25em;
+}
+
+/*
+ * The wordmark: Unbounded 800, tracked a touch, with the lit top sitting on
+ * the I. Cap numbers mirror CAP in src/lib/art.ts: 0.5em wide, an isometric
+ * face (0.5 * tan 30deg = 0.2887em tall), 0.08em above the cap height, which
+ * sits 0.13em below the top of a line-height: 1 box.
+ */
+.wordmark {
+  --track: 0.035em;
+  display: inline-block;
   font-family: var(--display);
-  font-weight: 700;
-  font-size: 0.875rem;
-  letter-spacing: 0.06em;
+  font-weight: 800;
+  font-size: 1em;
+  line-height: 1;
+  letter-spacing: var(--track);
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.brand svg {
-  width: 26px;
-  height: 26px;
+.wordmark-i {
+  position: relative;
+  display: inline-block;
+}
+
+.wordmark-i::before {
+  content: "";
+  position: absolute;
+  /* Centered on the stem; the I's box also holds its trailing tracking. */
+  left: calc(50% - var(--track) / 2 - 0.25em);
+  top: calc(0.13em - 0.08em - 0.2887em);
+  width: 0.5em;
+  height: 0.2887em;
+  background: var(--cherry);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   transition: transform 500ms var(--ease);
 }
 
-.brand:hover svg {
-  transform: translateY(-2px) rotate(-6deg);
+/* Hover lifts the lid, the same move as the open block on the home page. */
+.brand:hover .wordmark-i::before {
+  transform: translateY(-0.18em);
 }
 
 .site-nav {
@@ -358,8 +385,8 @@ pre {
 }
 
 @media (max-width: 560px) {
-  .brand span {
-    font-size: 0.75rem;
+  .brand {
+    font-size: 0.875rem;
   }
 
   .site-nav .gh-label:not(.keep) {
@@ -601,11 +628,12 @@ pre {
   display: grid;
   gap: clamp(22px, 2.6vw, 34px);
   justify-items: start;
-  padding-block: clamp(24px, 4vw, 48px);
+  padding-block: clamp(24px, 4vw, 48px) clamp(8px, 1.4vw, 20px);
 }
 
 .poster h1 {
-  font-size: clamp(3.1rem, 9.2vw, 9.25rem);
+  /* Height caps it too, so the whole poster fits on short laptop screens. */
+  font-size: clamp(3.1rem, min(9.2vw, 13svh), 9.25rem);
   line-height: 0.97;
 }
 
@@ -643,35 +671,68 @@ pre {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px 24px;
+  align-items: flex-end;
+  gap: 16px 24px;
   padding-block: 18px 26px;
-  color: var(--ink-2);
 }
 
-.poster-foot .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-}
-
-.poster-foot a {
+/* The one number worth shouting: real installs, set in the headline face. */
+.proof {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
+  align-items: flex-end;
+  gap: clamp(12px, 1.4vw, 18px);
 }
 
-.poster-foot a:hover {
+.proof-num {
+  font-family: var(--display);
+  font-weight: 760;
+  font-size: clamp(2.25rem, 3.4vw, 3rem);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms var(--ease);
+}
+
+.proof-label {
+  display: grid;
+  color: var(--ink-2);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.proof-label svg {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+  transition: transform 300ms var(--ease);
+}
+
+.proof:hover .proof-num {
   color: var(--cherry);
 }
 
-.poster-foot a svg {
+.proof:hover .proof-label svg {
+  transform: translate(2px, -2px);
+}
+
+.poster-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.poster-next:hover {
+  color: var(--cherry);
+}
+
+.poster-next svg {
   width: 12px;
   height: 12px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .poster-foot a svg {
+  .poster-next svg {
     animation: nudge 2.4s 2s ease-in-out infinite;
   }
 }
@@ -1081,62 +1142,176 @@ pre {
   max-width: 14ch;
 }
 
-.wordflow {
+/*
+ * One cell per part of your game, ruled like a spec sheet. Names stay big and
+ * calm; on hover a skill lights up and its one line replaces the cell note.
+ */
+.parts {
+  --pad-x: clamp(20px, 2.6vw, 40px);
+  --pad-top: clamp(22px, 2.6vw, 34px);
+  --pad-bottom: clamp(26px, 3vw, 40px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.part {
+  --pad-l: var(--pad-x);
+  --pad-r: var(--pad-x);
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: clamp(18px, 2.2vw, 28px);
+  padding: var(--pad-top) var(--pad-r) var(--pad-bottom) var(--pad-l);
+  border-bottom: 1px solid var(--line);
+}
+
+.part-head {
+  display: flex;
   align-items: baseline;
-  gap: 0.1em 0;
+  gap: 14px;
+  color: var(--ink-2);
+}
+
+.part-num {
+  color: var(--cherry);
+}
+
+.part-skills {
+  display: grid;
+  gap: 0.2em;
   font-family: var(--display);
-  font-size: clamp(1.75rem, 4.6vw, 4.5rem);
-  font-weight: 640;
-  letter-spacing: -0.035em;
+  font-weight: 650;
+  font-size: clamp(1.375rem, 2.3vw, 2.125rem);
+  letter-spacing: -0.03em;
   line-height: 1.12;
 }
 
-.wordflow li {
-  display: inline-flex;
-  align-items: baseline;
-}
-
-.wordflow li:not(:last-child)::after {
-  content: "";
-  display: inline-block;
-  width: 0.26em;
-  height: 0.26em;
-  margin-inline: 0.32em;
-  background: var(--ink-3);
-  clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%);
-  transform: translateY(-0.18em);
-}
-
-.wordflow a {
-  position: relative;
+.part-skills a {
   transition: color 200ms var(--ease);
 }
 
-.wordflow a sup {
-  position: absolute;
-  top: 0.4em;
-  right: -0.2em;
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--cherry);
+/* The lit top, trailing the name it lights. */
+.part-skills a::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.2887em;
+  margin-left: 0.24em;
+  vertical-align: 0.3em;
+  background: var(--cherry);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+  transform: translateY(0.2em) scale(0.4);
+  transition: opacity 200ms var(--ease), transform 400ms var(--ease);
 }
 
-.wordflow a:hover,
-.wordflow a:focus-visible {
+.part-skills a:hover,
+.part-skills a:focus-visible {
   color: var(--cherry);
 }
 
-.wordflow a:hover sup,
-.wordflow a:focus-visible sup {
+.part-skills a:hover::after,
+.part-skills a:focus-visible::after {
   opacity: 1;
   transform: none;
+}
+
+.part-note,
+.part-does {
+  font-family: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.45;
+  max-width: 38ch;
+  text-wrap: pretty;
+}
+
+.part-note {
+  display: flex;
+  align-items: flex-end;
+  min-height: 3lh;
+  margin-top: auto;
+  color: var(--ink-2);
+  transition: opacity 200ms var(--ease);
+}
+
+/* Each skill's line sits over the note, bottom aligned, until its name is pointed at. */
+.part-does {
+  position: absolute;
+  left: var(--pad-l);
+  right: var(--pad-r);
+  bottom: var(--pad-bottom);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 200ms var(--ease), transform 300ms var(--ease);
+}
+
+@media (hover: hover) {
+  .part-skills a:hover + .part-does,
+  .part-skills a:focus-visible + .part-does {
+    opacity: 1;
+    transform: none;
+  }
+
+  .part:has(.part-skills a:is(:hover, :focus-visible)) .part-note {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  .part-does {
+    display: none;
+  }
+}
+
+/* Columns are flush with the page edge on the outside, ruled on the inside. */
+@media (min-width: 1001px) {
+  .part:nth-child(3n + 1) {
+    --pad-l: 0px;
+  }
+
+  .part:nth-child(3n) {
+    --pad-r: 0px;
+  }
+
+  .part:not(:nth-child(3n + 1)) {
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1000px) {
+  .parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .part:nth-child(2n + 1) {
+    --pad-l: 0px;
+  }
+
+  .part:nth-child(2n) {
+    --pad-r: 0px;
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 640px) {
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .part {
+    --pad-l: 0px;
+    --pad-r: 0px;
+    gap: 16px;
+  }
+
+  .part-note {
+    min-height: 0;
+  }
 }
 
 /* ---------- Inner pages: shared hero ---------- */
@@ -1928,10 +2103,6 @@ pre {
   .site-nav .gh-link {
     display: none;
   }
-
-  .brand {
-    gap: 8px;
-  }
 }
 
 @media (max-width: 360px) {
@@ -1939,9 +2110,8 @@ pre {
     gap: 12px;
   }
 
-  .brand span {
-    font-size: 0.6875rem;
-    letter-spacing: 0.03em;
+  .brand {
+    font-size: 0.8125rem;
   }
 
   .theme-toggle {

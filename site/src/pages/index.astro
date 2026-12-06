@@ -4,10 +4,18 @@ import LitBlock from "../components/LitBlock.astro";
 import CopyCommand from "../components/CopyCommand.astro";
 import Icon from "../components/Icon.astro";
 import { demos, home, site } from "../data/copy";
-import { fill, glowParts, installCommand, skills } from "../data/catalog";
+import { fill, glowParts, groups, installCommand, skills, skillsIn, skillsShUrl } from "../data/catalog";
 import { luauLines } from "../lib/luau";
 
 const nameOf = (slug: string) => skills.find((skill) => skill.slug === slug);
+
+// Section 3 is the catalog's groups, in catalog order. A skill with no group
+// still shows up, in one extra cell at the end.
+const loose = skills.filter((skill) => !skill.group);
+const parts = [
+  ...groups.map((group) => ({ title: group.title, blurb: group.blurb, skills: skillsIn(group) })),
+  ...(loose.length ? [{ title: home.indexMore, blurb: "", skills: loose }] : []),
+].filter((part) => part.skills.length > 0);
 ---
 <Base title={home.title} description={site.description}>
   <section class="poster" aria-labelledby="poster-title">
@@ -32,11 +40,12 @@ const nameOf = (slug: string) => skills.find((skill) => skill.slug === slug);
         <LitBlock id="hero" />
       </div>
     </div>
-    <div class="wrap poster-foot label">
-      <ul class="facts">
-        {home.facts.map((fact) => <li>{fill(fact)}</li>)}
-      </ul>
-      <a href="#flip">{home.cornerRight}<Icon name="arrow-down" /></a>
+    <div class="wrap poster-foot">
+      <a class="proof" href={skillsShUrl} rel="noopener">
+        <span class="proof-num">{site.installs}</span>
+        <span class="proof-label label"><span>{home.proofLabel}</span><span>{site.installsWhere} <Icon name="arrow-up-right" /></span></span>
+      </a>
+      <a class="poster-next label" href="#flip">{home.cornerRight}<Icon name="arrow-down" /></a>
     </div>
   </section>
 
@@ -121,16 +130,25 @@ const nameOf = (slug: string) => skills.find((skill) => skill.slug === slug);
         </div>
         <a class="arrow-link" href="/skills/">{fill(home.indexLink)}<Icon name="arrow" /></a>
       </div>
-      <ul class="wordflow">
-        {skills.map((skill) => (
-          <li>
-            <a href={`/skills/${skill.slug}/`}>
-              {skill.name}
-              <sup>{String(skill.number).padStart(2, "0")}</sup>
-            </a>
+      <ol class="parts">
+        {parts.map((part, index) => (
+          <li class="part">
+            <h3 class="part-head label">
+              <span class="part-num">{String(index + 1).padStart(2, "0")}</span>
+              {part.title}
+            </h3>
+            <ul class="part-skills">
+              {part.skills.map((skill) => (
+                <li>
+                  <a href={`/skills/${skill.slug}/`}>{skill.name}</a>
+                  <p class="part-does" aria-hidden="true">{skill.does}</p>
+                </li>
+              ))}
+            </ul>
+            {part.blurb && <p class="part-note">{part.blurb}</p>}
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   </section>
 </Base>

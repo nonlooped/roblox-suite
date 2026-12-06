@@ -34,7 +34,7 @@ export const home = {
   headline: ["Teach", "your AI", "*Roblox.*"],
   lede:
     "Coding AIs love reaching for outdated Roblox APIs and scripts that break when you hit Play. Give yours {count} free skills so it gets Roblox right.",
-  facts: ["{count} skills, all free", "Claude Code, Cursor, Codex, and more", "{installs} installs on {where}"],
+  proofLabel: "installs on",
   installLink: "Install guide",
   cornerRight: "See the difference",
 
@@ -50,6 +50,7 @@ export const home = {
   indexKicker: "What's inside",
   indexTitle: "One skill for every part of your *game.*",
   indexLink: "Browse all {count} skills",
+  indexMore: "Even more",
 };
 
 /** Before and after answers for the home page switch. Keep code short and true. */

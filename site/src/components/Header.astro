@@ -1,7 +1,7 @@
 ---
-import Mark from "./Mark.astro";
+import Wordmark from "./Wordmark.astro";
 import Icon from "./Icon.astro";
-import { nav, site } from "../data/copy";
+import { nav } from "../data/copy";
 import { githubStars, repoUrl } from "../data/catalog";
 
 const path = Astro.url.pathname;
@@ -11,8 +11,7 @@ const current = (prefix: string) => (path.startsWith(prefix) ? "page" : undefine
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/" aria-label={nav.home}>
-      <Mark />
-      <span>{site.name}</span>
+      <Wordmark />
     </a>
     <nav class="site-nav label" aria-label="Main">
       <a href="/skills/" aria-current={current("/skills/")}>{nav.skills}</a>

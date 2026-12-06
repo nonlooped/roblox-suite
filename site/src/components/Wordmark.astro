@@ -1,0 +1,12 @@
+---
+/*
+ * The ROBLOX SUITE wordmark. Type only, no symbol: the I in SUITE wears the
+ * lit top (see CAP in lib/art.ts), the one ember touch in the lockup.
+ * Decorative: the link around it carries the accessible name.
+ */
+import { site } from "../data/copy";
+
+const name = site.name.toUpperCase();
+const at = name.lastIndexOf("I");
+---
+<span class="wordmark" aria-hidden="true">{name.slice(0, at)}<span class="wordmark-i">I</span>{name.slice(at + 1)}</span>

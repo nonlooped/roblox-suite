@@ -1,8 +1,6 @@
+<!-- The R from the ROBLOX SUITE wordmark (Unbounded 800, outlined) wearing the lit top. See CAP in src/lib/art.ts. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="8" fill="#11167a"/>
-  <g transform="translate(3.2 3.2) scale(0.8)" stroke="#11167a" stroke-width="1.6" stroke-linejoin="round">
-    <path d="M16 2.6 27.6 9.3 16 16 4.4 9.3Z" fill="#ff6a2b"/>
-    <path d="M4.4 9.3 16 16v13.4L4.4 22.7Z" fill="#eee7d9"/>
-    <path d="M27.6 9.3 16 16v13.4l11.6-6.7Z" fill="#eee7d9"/>
-  </g>
+  <path transform="translate(6.71 8.30) scale(0.24)" fill="#eee7d9" d="M39.1 62L29.8 62L29.8 88L6.5 88L6.5 13L52.3 13Q61 13 67.6 16.1Q74.2 19.2 77.9 24.7Q81.6 30.2 81.6 37.6L81.6 37.6Q81.6 44.8 77.9 50.4Q74.2 55.9 67.6 58.9L67.6 58.9Q65.9 59.8 64 60.3L64 60.3L84.3 88L57.6 88L39.1 62ZM29.8 29.8L29.8 45.4L48.8 45.4Q53.2 45.4 55.7 43.4Q58.1 41.4 58.1 37.6Q58.1 33.8 55.7 31.8Q53.2 29.8 48.8 29.8L48.8 29.8L29.8 29.8Z"/>
+  <polygon points="11.06,2.58 17.06,6.04 11.06,9.50 5.06,6.04" fill="#ff6a2b"/>
 </svg>

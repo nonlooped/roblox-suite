@@ -1,31 +1,35 @@
 /*
- * The brand's two drawings, as SVG strings, so the site, the favicon and the
+ * The brand's drawings, as SVG strings, so the site, the favicon and the
  * OG cards all share one geometry.
  *
- *  - mark: an isometric block whose top face is lit. The block is the game,
- *    the lit top is the "cherry on top" that Roblox Suite adds.
- *  - litBlock: the same block, opened, with light pouring out. The hero art.
+ *  - cap: the lit top. A flat isometric face in ember that sits on the I of
+ *    the ROBLOX SUITE wordmark (and on the R of the favicon). It is the top
+ *    face of the hero block, lifted off and set on a letter.
+ *  - litBlock: the block, opened, with light pouring out. The hero art.
  *
  * Colors come in as strings, so the site can pass CSS variables and the OG
  * renderer can pass hex values.
  */
 
-export interface MarkColors {
-  body: string;
-  top: string;
-  gap: string;
-}
+/**
+ * Cap proportions, in em of the wordmark's font size, measured against
+ * Unbounded 800 (cap height 0.75em, I stem 0.233em wide). global.css repeats
+ * these numbers for the HTML wordmark; keep the two in step.
+ */
+export const CAP = {
+  /** Face width: a lid about two stems across, so it reads as a top and not a dot. */
+  width: 0.5,
+  /** Isometric face: height is width times tan(30deg). */
+  height: 0.5 * Math.tan(Math.PI / 6),
+  /** Air between the top of the I and the bottom point of the cap. */
+  gap: 0.08,
+};
 
-export function markSvg(colors: MarkColors, size?: number) {
-  const dims = size ? ` width="${size}" height="${size}"` : "";
-  // Top face, then the two sides, separated by a hairline in the field color.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"${dims} aria-hidden="true" focusable="false">
-  <g stroke-linejoin="round" style="stroke:${colors.gap}" stroke-width="1.4">
-    <path d="M16 2.6 27.6 9.3 16 16 4.4 9.3Z" style="fill:${colors.top}"/>
-    <path d="M4.4 9.3 16 16v13.4L4.4 22.7Z" style="fill:${colors.body}"/>
-    <path d="M27.6 9.3 16 16v13.4l11.6-6.7Z" style="fill:${colors.body}"/>
-  </g>
-</svg>`;
+export function capSvg(color: string, width = 36) {
+  const height = width * Math.tan(Math.PI / 6);
+  const w = width.toFixed(2);
+  const h = height.toFixed(2);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" focusable="false"><polygon points="${(width / 2).toFixed(2)},0 ${w},${(height / 2).toFixed(2)} ${(width / 2).toFixed(2)},${h} 0,${(height / 2).toFixed(2)}" style="fill:${color}"/></svg>`;
 }
 
 export interface BlockColors {

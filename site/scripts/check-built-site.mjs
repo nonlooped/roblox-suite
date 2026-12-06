@@ -36,6 +36,22 @@ async function page(...segments) {
   }
 }
 
+/**
+ * The text between tags in an HTML fragment. Walks the string once instead of
+ * deleting tags with a regex, so a nested or broken "<...>" can never leave a
+ * partial tag behind.
+ */
+function textOutsideTags(fragment) {
+  let text = "";
+  let inTag = false;
+  for (const char of fragment) {
+    if (char === "<") inTag = true;
+    else if (char === ">" && inTag) inTag = false;
+    else if (!inTag) text += char;
+  }
+  return text;
+}
+
 const home = await page();
 const skillsIndex = await page("skills");
 const installPage = await page("install");
@@ -62,7 +78,7 @@ for (const skill of catalog.skills) {
     fail(`skills/${skill.slug}/ does not mention its own slug`);
   }
   const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
-  if (!heading || heading[1].replace(/<[^>]+>/g, "").trim() === "") {
+  if (!heading || textOutsideTags(heading[1]).trim() === "") {
     fail(`skills/${skill.slug}/ has no page heading`);
   }
   for (const [coverIndex, sourceIndexes] of skill.cover_sources.entries()) {
