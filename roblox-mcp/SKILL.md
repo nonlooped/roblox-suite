@@ -1,7 +1,7 @@
 ---
 name: roblox-mcp
 description: "Connect an AI client to Roblox Studio through MCP. Use for connection setup, Studio tools, multiple Studio windows, playtesting, or combining MCP with Script Sync."
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # roblox-mcp
@@ -10,111 +10,50 @@ last_reviewed: 2026-06-17
 - https://create.roblox.com/docs/en-us/studio/mcp
 - https://create.roblox.com/docs/en-us/ai/build
 - https://create.roblox.com/docs/en-us/scripting/sync
-- https://modelcontextprotocol.io/docs/getting-started/intro
+- https://create.roblox.com/docs/en-us/studio/mcp-open-cloud
 
-The official Roblox Studio MCP server lets a connected AI client inspect and edit an open place. It provides tools for scripts, instances, Luau execution, assets, and playtesting.
+The official Roblox Studio MCP server runs locally over `stdio` and bridges AI clients into open Studio sessions for instance inspection, script editing, Luau execution, asset insertion, and playtest automation.
 
-## What the Studio MCP server is
+## Setup and multi-instance targeting
 
-Roblox Studio implements a **Model Context Protocol (MCP)** server using `stdio` transport. The server runs as a local process on your machine and proxies requests from a supported AI client into the active Studio session. It is the bridge between your editor's agent and Studio: Script Sync handles disk-to-Studio file syncing, while MCP handles everything else (Explorer selection, instance inspection, script editing, Luau execution, play mode, input simulation, and asset insertion).
+1. Update Roblox Studio, open your place, open **Assistant → ⋯ → Manage MCP Servers**, and turn on **Enable Studio as MCP server**.
+2. Connect via **Quick connect** (Antigravity, Claude Code, Claude Desktop, Codex CLI, Cursor, Gemini CLI, VS Code) or manual `stdio` config (Windows: `cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat`; macOS: `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP`). Restart the AI client if tools do not appear.
+3. **Always target explicitly with `studio_id`:** Call `list_roblox_studios` first, then pass the chosen `studio_id` on every subsequent call. Do not rely on a shared active window. Re-list if a Studio window opens or closes.
 
-## Prerequisites
+Read [setup-and-connection.md](references/setup-and-connection.md) for OS-specific JSON configs and macOS `--background` CLI usage.
 
-1. **Latest Roblox Studio**. Update through the launcher or download from the [Creator Hub](https://create.roblox.com/docs/studio/setup).
-2. **An MCP-capable AI client**. Cursor, VS Code with Claude Code, Claude Desktop, Codex CLI, Gemini CLI, Antigravity, or any client that supports `stdio` transport.
-3. **A Roblox account** signed into Studio.
-4. **Git** (recommended) for the file-based workflow.
+## Tool categories
 
-## Enabling the server in Studio
-
-1. Open Studio and load the place you want the agent to work on.
-2. Open **Assistant** (button in the upper right).
-3. Click **⋯ → Manage MCP Servers**.
-4. Turn on **Enable Studio as MCP server**.
-5. The panel shows quick-connect options and manual configuration snippets. A green indicator appears when a client connects.
-
-If you do not see MCP options, restart Studio after updating to the latest version.
-
-## Connecting your client
-
-Choose the method that matches your client:
-
-**Quick connect** supports Antigravity, Codex CLI, Claude Code, Claude Desktop, Cursor, Gemini CLI, and Visual Studio Code.
-1. In Studio: **Assistant → ⋯ → Manage MCP Servers → Quick connect**.
-2. Turn on your installed client.
-3. Restart the client if the tools do not appear immediately.
-
-For clients that read an `mcp.json` or similar config file, see [references/setup-and-connection.md](references/setup-and-connection.md) for per-OS, copy-paste configurations.
-
-For clients that need a raw CLI command, see [references/setup-and-connection.md](references/setup-and-connection.md) for Windows and macOS commands.
-
-After connecting, verify with:
-> Use the Roblox MCP to read the current game tree in Roblox Studio. List what's in Workspace.
-
-## What you can do with the MCP tools
-
-The server exposes tools in several categories. The current tool names and usage guidance are in [references/tool-reference.md](references/tool-reference.md).
-
-| Category | Examples |
+| Category | Tools |
 | --- | --- |
-| **Scripts** | `script_read`, `multi_edit`, `script_search`, `script_grep` |
-| **Data model** | `search_game_tree`, `inspect_instance`, `subagent` (`explore`) |
-| **Luau execution** | `execute_luau` |
-| **Asset generation & insertion** | `generate_animation`, `generate_avatar`, `generate_mesh`, `generate_material`, `generate_procedural_model`, `wait_job_finished`, `search_asset`, `insert_asset`, `upload_image`, `store_image` |
-| **Playtesting** | `start_stop_play`, `get_studio_state`, `get_console_output`, `screen_capture`, `subagent` (`playtest`) |
+| **Discovery & state** | `list_roblox_studios`, `get_studio_state` |
+| **Scripts & tree** | `script_read`, `multi_edit` (`Edit` datamodel only), `script_search`, `script_grep`, `search_game_tree`, `inspect_instance`, `subagent` (`explore`) |
+| **Execution & playtest** | `execute_luau` (`Edit`/`Client`/`Server`), `start_stop_play`, `get_console_output`, `screen_capture` (screenshots default; playtest video recording supported), `subagent` (`playtest`) |
 | **Input simulation** | `character_navigation`, `user_keyboard_input`, `user_mouse_input` |
-| **Documentation** | `http_get`, `skill` |
-| **Place management** | `save_place` (saves a cloud place version or local file) |
-| **Instance discovery** | `list_roblox_studios`; pass `studio_id` on subsequent calls |
+| **Assets & generation** | `search_asset`, `insert_asset`, `generate_animation`, `generate_avatar`, `generate_mesh`, `generate_material`, `generate_procedural_model`, `wait_job_finished`, `upload_image`, `store_image` |
+| **Place & docs** | `save_place` (Team Create safe, optional version-history note, never publishes), `http_get`, `skill`, `submit_feedback` |
 
-## Work with MCP and Script Sync
+Read [tool-reference.md](references/tool-reference.md) for exact behaviors, migration from older tool names, and Studio MCP Open Cloud guidance.
 
-Script Sync maps folders on disk (`ServerScriptService/`, `ReplicatedStorage/`, `StarterPlayerScripts/`, etc.) to Studio services, so `.luau` files you edit locally appear in Studio automatically. MCP covers everything Script Sync cannot reach: editing `StarterGui`, inserting models, running commands, playtesting, and inspecting instances.
+## Combining MCP with Script Sync or Rojo
 
-Typical agent loop:
-1. Edit disk files through Script Sync for reusable modules and scripts.
-2. Use MCP to inspect instances, run Luau snippets, start play mode, and capture output/screenshots.
-3. Use MCP to edit scripts that live in containers not covered by Script Sync (for example, `StarterGui`).
+- **Script Sync** (beta) maps disk folders (`ServerScriptService/`, `ReplicatedStorage/`, `StarterPlayerScripts/`) to Studio with suffixes `.server.luau`, `.client.luau`, `.local.luau`, `.legacy.luau`, `.plugin.luau`, `.luau`. It ignores attributes and tags—edit synced scripts on disk (not via MCP `multi_edit`) to avoid overwrites.
+- **Rojo** uses `.project.json(c)` and different suffixes (see [roblox-rojo](../roblox-rojo/SKILL.md)). Do not point Script Sync and Rojo at the same folders.
+- Use **MCP** for everything disk sync cannot do: inspecting instances, editing `StarterGui`, running `execute_luau`, driving playtests, capturing screenshots/video, and checking console output.
 
-See [references/script-sync-integration.md](references/script-sync-integration.md) for the full setup and a starter-project layout.
+Read [script-sync-integration.md](references/script-sync-integration.md) for setup, naming rules, and verification prompts.
 
-## Multi-instance handling
+## Security rules
 
-Call `list_roblox_studios` to discover connected windows, their Studio instance IDs, and place IDs. Local places without a place ID are listed by name. Pass the selected instance's `studio_id` on every subsequent tool call; do not rely on a shared active window or infer the target from an object path. Re-list instances when a window closes or the target changes.
+- `execute_luau` runs with your signed-in Studio privileges: it can write DataStores, make HTTP requests, publish places, and access Studio credentials. Work in dedicated test places, keep source in Git (gitignore `.rbxl`/`.rbxlx`), review agent edits, and disable Studio MCP when idle.
+- `save_place` saves locally or creates a new cloud place version (never publishes), but a never-saved place must be saved manually once first.
 
-## Security and trust
-
-MCP clients can read and modify your open places. Treat MCP connections like any privileged integration:
-- Only connect clients you trust.
-- Work on test places or version-controlled projects.
-- Review agent edits before publishing.
-- Keep `.rbxlx` and other place files out of Git (use the starter `.gitignore`).
-- Disconnect or disable the MCP server when it is not in use.
-- Treat `execute_luau` as privileged code: it can publish places, write to DataStores, make HTTP requests, and access credentials loaded in Studio.
-
-See [references/security-and-troubleshooting.md](references/security-and-troubleshooting.md) for the full security checklist and troubleshooting steps.
-
-## Verification checklist
-
-- [ ] Studio is updated and MCP is enabled.
-- [ ] AI client shows the Roblox MCP tools after restart.
-- [ ] `script_read` or `search_game_tree` returns the current place structure.
-- [ ] Script Sync maps the expected service folders to disk (if using file-based workflow).
-- [ ] `execute_luau` can run a simple `print` and return output.
-- [ ] `start_stop_play` enters/exits play mode successfully.
+Read [security-and-troubleshooting.md](references/security-and-troubleshooting.md) for the trust model and connection fixes.
 
 ## Scripts
 
-- `scripts/MCPReadyChecker.lua`: a diagnostic snippet you can run with `execute_luau` to verify Script Sync status and basic model health.
-- `scripts/StudioModelProbe.lua`: a reusable utility for summarizing the game tree, useful as a pattern for agent exploration prompts.
-
-## How to proceed
-
-1. Confirm prerequisites and enable MCP in Studio.
-2. Connect your client using quick connect or the manual config in [references/setup-and-connection.md](references/setup-and-connection.md).
-3. Verify the connection with a simple tree-read or `execute_luau` call.
-4. If using a file-based workflow, set up Script Sync per [references/script-sync-integration.md](references/script-sync-integration.md).
-5. Use the tool reference to craft precise agent prompts and the security guide to keep the workflow safe.
+- `scripts/MCPReadyChecker.lua`: experimental diagnostic snippet for `execute_luau` to check Script Sync status and basic model health.
+- `scripts/StudioModelProbe.lua`: experimental game-tree summarizer for exploration prompts.
 
 <!-- catalog:references:start -->
 ## Reference index

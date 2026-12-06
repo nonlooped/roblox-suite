@@ -1,132 +1,97 @@
 ---
 read_when: "Coordinate lobbies, reserved servers, allocation races, or player-data handoff"
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-06
 ---
 
 # Matchmaking patterns
 
-> The November 2026 GUID routing migration is experimental pending a second human review and Studio integration tests. Existing v2 access-code records are not migrated; drain active sessions before adopting the helper's separate v3 store.
+> GUID reserved-server routing (`ReservedServerId`) remains experimental pending a second human review and Studio integration tests. Existing v2 access-code records are not migrated; drain active sessions before adopting `TeleportHelper.lua`'s separate v3 store.
 
 **Official sources:**
 - https://create.roblox.com/docs/en-us/projects/teleport
-- https://create.roblox.com/docs/reference/engine/classes/MessagingService
+- https://create.roblox.com/docs/en-us/reference/engine/classes/MessagingService
 - https://create.roblox.com/docs/en-us/cloud-services/memory-stores
 
-Build matchmaking by combining `TeleportService:TeleportAsync` with a coordination layer (`MessagingService`, `MemoryStoreService`, or an external HTTP service) to route players into the right servers.
+All patterns obey two hard limits: `TeleportAsync` is **server-only** and accepts at most **50 players** per call (within one universe).
 
-All patterns respect the **50-player-per-`TeleportAsync`** limit (split larger groups into multiple calls) and the **server-only** rule for `TeleportAsync`.
+## Choose a coordination backend
 
-## Pattern 1: simple lobby → match (intra-universe)
+| Need | Backend |
+| --- | --- |
+| Broadcast ephemeral match notifications to online servers | `MessagingService:PublishAsync` (fire-and-forget; offline servers miss messages) |
+| Live server browser, queues, TTL'd lobbies | `MemoryStoreService` (sorted maps, queues, hash maps; auto-expires dead servers) |
+| Durable match allocation or player profile handoff | `DataStoreService` (`UpdateAsync` atomic winner + expiry) |
+| Skill-based rating, cross-region party queues | External HTTP matchmaker returning `placeId` + `JobId` or server-generated GUID |
 
-A dedicated lobby place collects players; when enough are ready, `TeleportAsync` sends them to a game place in the same universe.
+## Pattern 1: Reserved server per match (atomic GUID allocation)
 
-```lua
---!strict
--- Server, in the lobby place
-local TeleportService = game:GetService("TeleportService")
-local Players = game:GetService("Players")
-
-local GAME_PLACE_ID = 1234567890
-local PLAYERS_PER_MATCH = 8
-
-local readyPlayers: { Player } = {}
-
-local function tryStartMatch()
-    if #readyPlayers >= PLAYERS_PER_MATCH then
-        local batch = {}
-        for i = 1, PLAYERS_PER_MATCH do
-            table.insert(batch, readyPlayers[i])
-        end
-        local options = Instance.new("TeleportOptions")
-        options:SetTeleportData({ matchStartedAt = os.time() })
-        pcall(function()
-            TeleportService:TeleportAsync(GAME_PLACE_ID, batch, options)
-        end)
-        -- Remove the batch from readyPlayers
-        for i = PLAYERS_PER_MATCH, 1, -1 do
-            table.remove(readyPlayers, i)
-        end
-    end
-end
-```
-
-**Scaling:** if you have multiple lobby servers, use `MessagingService` to broadcast readiness across them, or move to Pattern 3.
-
-## Pattern 2: reserved server per match
-
-For instanced dungeons, private matches, or anything that must be isolated: generate a GUID, atomically persist the winning ID, teleport the party in.
+When multiple lobby servers might allocate a match concurrently, publish a candidate GUID with `UpdateAsync` so every caller routes to the single winning `ReservedServerId`:
 
 ```lua
 --!strict
-local TeleportService = game:GetService("TeleportService")
-local HttpService = game:GetService("HttpService")
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
+local TeleportService = game:GetService("TeleportService")
 
-local PLACE_ID = game.PlaceId
-local serverIds = DataStoreService:GetDataStore("MatchServerIds_v2")
+local serverIds = DataStoreService:GetDataStore("MatchServerIds_v3")
 
 local function getOrCreateServerId(matchId: string): string?
-    local serverId = HttpService:GenerateGUID(false)
-
-    local now = os.time()
-    local candidate = { reservedServerId = serverId, expiresAt = now + 3600, state = "allocated" }
-    local publishOk, winner = pcall(function()
-        return serverIds:UpdateAsync("match_" .. matchId, function(current)
-            if type(current) == "table" and type(current.reservedServerId) == "string" and current.expiresAt > now then
+    local candidate = {
+        reservedServerId = HttpService:GenerateGUID(false),
+        expiresAt = os.time() + 3600,
+        state = "allocated",
+    }
+    local ok, winner = pcall(function()
+        return serverIds:UpdateAsync(`match_{matchId}`, function(current)
+            if type(current) == "table" and type(current.reservedServerId) == "string" and current.expiresAt > os.time() then
                 return current
             end
             return candidate
         end)
     end)
-    if publishOk and type(winner) == "table" then
-        return winner.reservedServerId -- all concurrent allocators use the atomic winner
+    if ok and type(winner) == "table" then
+        return winner.reservedServerId
     end
-    -- A failed write can be ambiguous. Reconcile with GetAsync(UseCache=false)
-    -- before deciding whether allocation failed; see scripts/TeleportHelper.lua.
+    -- Reconcile ambiguous write failures with GetAsync(UseCache = false); see scripts/TeleportHelper.lua
     return nil
 end
 
-local function sendPartyToMatch(matchId: string, party: { Player })
+local function teleportParty(placeId: number, matchId: string, party: { Player })
     local serverId = getOrCreateServerId(matchId)
-    if not serverId then return end
+    if not serverId then
+        return
+    end
     local options = Instance.new("TeleportOptions")
     options.ReservedServerId = serverId
     options:SetTeleportData({ matchId = matchId })
     pcall(function()
-        TeleportService:TeleportAsync(PLACE_ID, party, options)
+        TeleportService:TeleportAsync(placeId, party, options)
     end)
 end
 ```
 
-Reserved server IDs remain valid, but allocation records should carry an expiry so matchmaking state does not live forever. The source can record `teleporting` only after allocation; the destination must separately mark `arrived`. For short-lived queues and locks, prefer a TTL'd MemoryStore record.
+Record `teleporting` on the source server and mark `arrived` separately on the destination server. For short-lived lobbies/queues, prefer a TTL'd `MemoryStoreService` record over a DataStore key.
 
-## Pattern 3: server browser via MemoryStoreService
+## Pattern 2: Server browser via MemoryStoreService
 
-For experiences with many game servers, maintain a `MemoryStoreService` sorted map of active servers and let players browse/join. This scales better than `MessagingService` fan-out.
+Game servers heartbeat into a `MemoryStoreSortedMap` with a short TTL so crashed servers vanish automatically; lobbies read entries and teleport with `ServerInstanceId = jobId`:
 
 ```lua
 --!strict
--- On each game server, register and keep fresh:
+-- Game server heartbeat
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local Players = game:GetService("Players")
 
 local serversMap = MemoryStoreService:GetSortedMap("ActiveGameServers")
-local SERVER_TTL = 60 -- seconds
 
-local function heartbeat()
-    pcall(function()
-        serversMap:SetAsync(game.JobId, {
-            playerCount = #Players:GetPlayers(),
-            mode = "classic",
-            updated = os.time(),
-        }, SERVER_TTL)
-    end)
-end
-
--- Loop the heartbeat while the server is alive
 task.spawn(function()
     while true do
-        heartbeat()
+        pcall(function()
+            serversMap:SetAsync(game.JobId, {
+                playerCount = #Players:GetPlayers(),
+                mode = "classic",
+            }, 60)
+        end)
         task.wait(15)
     end
 end)
@@ -134,9 +99,9 @@ end)
 
 ```lua
 --!strict
--- In the lobby, list servers and let a player join one:
-local TeleportService = game:GetService("TeleportService")
+-- Lobby server browse + join
 local MemoryStoreService = game:GetService("MemoryStoreService")
+local TeleportService = game:GetService("TeleportService")
 
 local serversMap = MemoryStoreService:GetSortedMap("ActiveGameServers")
 
@@ -144,56 +109,34 @@ local function listServers(): { { jobId: string, playerCount: number } }?
     local ok, entries = pcall(function()
         return serversMap:GetRangeAsync(Enum.SortDirection.Ascending, 50)
     end)
-    if not ok then return nil end
+    if not ok then
+        return nil
+    end
     local result = {}
-    for _, entry in ipairs(entries) do
+    for _, entry in entries do
         table.insert(result, { jobId = entry.key, playerCount = entry.value.playerCount })
     end
     return result
 end
 
-local function joinServer(player: Player, jobId: string)
+local function joinServer(player: Player, placeId: number, jobId: string)
     local options = Instance.new("TeleportOptions")
     options.ServerInstanceId = jobId
     pcall(function()
-        TeleportService:TeleportAsync(game.PlaceId, { player }, options)
+        TeleportService:TeleportAsync(placeId, { player }, options)
     end)
 end
 ```
 
-Use `MemoryStoreService`'s TTL so dead servers age out of the map automatically.
+## Player-data handoff across places
 
-## Pattern 4: external matchmaking service
+1. **Source server:** Flush critical profile updates via `UpdateAsync` and await confirmation before calling `TeleportAsync` (guard against `BindToClose` racing the teleport).
+2. **Destination server:** Load on `PlayerAdded` with `DataStoreGetOptions.UseCache = false` if a fresh transfer is expected.
+3. **Version hint (optional):** Pass an expected save counter in `SetTeleportData` as a non-authoritative retry hint so the destination can re-read briefly if the source write is still propagating. Never trust teleport data for currency, inventory, or permissions.
+4. **Follow-a-friend caveat:** `Players:GetPlayerPlaceInstanceAsync(followUserId)` returns `(currentInstance, errorMessage, placeId, jobId)` — it works for public servers (`ServerInstanceId = jobId`) but does not work for reserved servers or in Studio testing.
 
-For skill-based matchmaking, party queues, or anything too complex for in-engine coordination, use an external HTTP service as the matchmaker. It returns a destination (place ID + `JobId`, or a server-generated reserved-server GUID); the lobby then `TeleportAsync`s the party.
+## Security checklist
 
-- See roblox-networking for the `HttpService` security model (server-only, validate responses, don't trust client-supplied destinations).
-- See roblox-open-cloud for in-experience Open Cloud calls if your matchmaker needs to read/write Roblox resources.
-
-## Cross-server coordination: when to use what
-
-| Need | Use |
-| --- | --- |
-| Broadcast a one-off event to all servers of a universe | `MessagingService:PublishAsync` |
-| Shared, TTL'd, queryable state across servers (server lists, queues, lobbies) | `MemoryStoreService` (sorted maps, queues, hash maps) |
-| Complex/skill-based matchmaking, cross-experience, or heavy logic | External HTTP service |
-| Persisting match results or player data | `DataStoreService` |
-
-`MessagingService` is fire-and-forget; if a server isn't listening when the message publishes, it misses it. `MemoryStoreService` is stateful and queryable, so use it to track currently available servers. External services are the most flexible but add a dependency and latency.
-
-## Security and limits
-
-- **`TeleportAsync` is server-only.** Client-initiated teleports must go through a validated RemoteEvent.
-- **Rate-limit** teleport request Remotes per player.
-- **Whitelist** allowed destination place IDs server-side; don't accept client-supplied place IDs unsanitized.
-- **50 players per `TeleportAsync`** call: split larger parties.
-- **Group teleports are universe-only**: you cannot `TeleportAsync` a group across experiences.
-- **Studio testing**: use `TeleportAsync` in Test or Team Test within one experience; see the skill entry point for limitations.
-- Generate reserved-server IDs on the server and validate who may request a join.
-
-## Sources
-
-- https://create.roblox.com/docs/en-us/projects/teleport
-- https://create.roblox.com/docs/reference/engine/classes/MessagingService
-- https://create.roblox.com/docs/en-us/cloud-services/memory-stores
-- https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportService
+- Whitelist allowed destination `PlaceId`s server-side; never pass client-supplied place IDs straight to `TeleportAsync`.
+- Rate-limit client-initiated teleport Remotes per player so spammers cannot exhaust DataStore save budgets.
+- Validate server-side who is authorized to join a private or reserved match ID.

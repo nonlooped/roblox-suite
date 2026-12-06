@@ -1,128 +1,52 @@
 ---
 read_when: "Implement reads, writes, transforms, or error recovery"
-last_reviewed: 2026-08-18
+last_reviewed: 2026-12-06
 ---
 
 # Core operations and patterns
 
-> The September 2026 non-finite-number serialization correction is experimental guidance pending a second human review; verify consumers against the linked Open Cloud format.
+> Non-finite-number serialization notes remain experimental pending a second human review.
 
-Covers GetAsync, SetAsync, UpdateAsync, IncrementAsync, RemoveAsync in depth, with decision guidance, serialization rules, pcall discipline, transform function constraints, and production patterns.
+**Official sources:**
+- https://create.roblox.com/docs/en-us/cloud-services/data-stores
+- https://create.roblox.com/docs/en-us/cloud-services/data-stores/versioning-listing-and-caching
+- https://create.roblox.com/docs/en-us/cloud/guides/data-stores#non-finite-numbers
 
-Sources: Official data-stores guide, DataStore/GlobalDataStore/OrderedDataStore class references, versioning guide, error codes page.
+All DataStore methods yield, run **server-only**, and must be wrapped in `pcall`. `DataStore` inherits from `GlobalDataStore`.
 
-## The basic operations (all yield, all must be pcalled)
+## Core methods
 
-All methods are on DataStore (and OrderedDataStore where supported). `DataStore` inherits from `GlobalDataStore`.
+- **`GetAsync(key, options?: DataStoreGetOptions)`** → `(value, DataStoreKeyInfo?)`
+  - Uses a 4-second per-instance cache by default (cache hits do not consume read budget).
+  - Pass `options.UseCache = false` to bypass cache when reconciling write failures or loading freshly transferred teleport state.
+  - With `AllScopes = true`, pass `"scope/key"`.
+- **`BatchGetAsync(keys: {string})`** (on `OrderedDataStore`) → `{ [string]: { value: number } }`
+  - Fetches multiple ordered entries in one request; each key consumes one `OrderedRead` budget; missing keys are omitted from the returned table.
+- **`SetAsync(key, value, userIds?, options?: DataStoreSetOptions)`** → `versionId`
+  - Last-write-wins; consumes write budget only. Unsafe for contended player data.
+  - Pass `userIds` and `options:SetMetadata(...)` on **every** write—omitting metadata clears it.
+- **`UpdateAsync(key, transform)`** → `(newValue, DataStoreKeyInfo?)`
+  - Atomic read-modify-write for contended keys. Consumes **both** read and write budgets.
+  - Transform signature: `function(currentValue, keyInfo?) return newValue, userIds?, metadata? end`. Return `nil` to cancel without writing.
+  - **Must be pure and non-yielding:** Roblox re-invokes the transform on conflict. Never call yielding APIs or mutate external state inside it, and return existing `keyInfo:GetUserIds()` / `keyInfo:GetMetadata()` unless intentionally changing them.
+- **`IncrementAsync(key, delta?, userIds?, options?)`** → `newTotal`
+  - Atomic integer counter (`delta` defaults to `1`). Does not accept `userIds` on `OrderedDataStore`. Never automatically replay after an ambiguous failure.
+- **`RemoveAsync(key)`** → `(oldValue, DataStoreKeyInfo?)`
+  - Creates a tombstone on standard `DataStore` (subsequent `GetAsync` returns `nil`; historical versions stay queryable for ~30 days). Permanent delete on `OrderedDataStore`.
 
-### GetAsync(key, options?: DataStoreGetOptions)
-- Returns (value, DataStoreKeyInfo?) or (nil, nil) if never written or tombstoned.
-- Default behavior: 4-second local cache per data store instance. Hits within the window return cached data and do **not** count against request budgets.
-- To force a fresh backend read (critical after failed writes or for verification): create DataStoreGetOptions with UseCache = false.
-- When AllScopes is active, key must be supplied in "scope/key" form for the desired scope.
-- KeyInfo (when present on v2 path) gives Version, CreatedTime, UpdatedTime, GetUserIds(), GetMetadata().
+## Serialization rules
 
-### BatchGetAsync(keys: {string})
-- OrderedDataStore batch read: `orderedStore:BatchGetAsync({"Player_123", "Player_456"})` → `Dictionary<string, {value: integer}>`. Each requested key counts as one `OrderedRead` against experience and server budgets; missing keys are omitted (check presence before reading `entry.value`). Prefer over N sequential `GetAsync` calls when you need several scores at once. Same `OrderedRead` throttling applies (`OrderedReadExperienceThrottled`, `OrderedReadGameServerThrottled`).
+DataStores persist JSON internally. Allowed types: `nil`, `boolean`, finite `number`, valid UTF-8 `string`, `buffer`, and tables of those (≤ 400 JSON nesting levels; ~4 MB serialized limit, else error `105 ValueTooLarge`).
 
-### SetAsync(key, value, userIds?, options?: DataStoreSetOptions)
-- Fast path for last-write-wins or low-contention data.
-- Only consumes write budget.
-- Creates a new version (hourly granularity).
-- userIds table (array of numbers) recommended for any user-owned data (helps with RTBF requests and intellectual property tracking).
-- options:SetMetadata(table): you must supply metadata on *every* write (even if unchanged) or previous metadata is lost.
-- On success returns the new version identifier (useful for a later `GetVersionAsync`). `RemoveVersionAsync` is deprecated and should not be recommended for new code.
+- Disallowed: functions, metatables, `Instance`s, Roblox userdata (`Vector3`, `CFrame`, `Color3`), cycles, invalid UTF-8 bytes.
+- Avoid sparse numeric arrays or mixed numeric/string table keys—JSON coercion turns numeric dictionary keys into strings.
+- Existing `inf`/`-inf`/`nan` values are returned by Open Cloud as tagged objects (`{"m": null, "t": "numeric", "v": "inf"}`); keep new data strictly finite.
+- `HttpService:JSONEncode` is a helpful dev sanity check, not a complete proof of DataStore validity (still verify finiteness, UTF-8, nesting depth, and byte size).
 
-**Risk:** If two servers Set the same key nearly simultaneously, one can overwrite the other without seeing the other's change.
+## Handling uncertain writes
 
-### UpdateAsync(key, transformFunction)
-- The **safest** general-purpose write for contended data.
-- Internally: reads current value + KeyInfo (consumes a read), calls your transform (which **must not yield**; no task.wait, no other async), then writes the result if non-nil (consumes a write).
-- If another server updated the key between the read and the attempted write, the engine re-calls your transform with the newer current value. It keeps doing this until your transform succeeds in writing or returns nil (which aborts the update on this server).
-- Transform signature: `function(currentValue, keyInfo?) return newValue, userIds?, metadata? end`
-  - Return nil as the first value to cancel (no write occurs).
-- When using full DataStore + metadata, the transform should usually return the existing userIds/metadata unless you are intentionally changing them (otherwise they get cleared).
-
-**Strongly prefer UpdateAsync** for currency, inventory counts, levels, achievement flags, etc.
-
-### IncrementAsync(key, delta?, userIds?, options?)
-- Convenience for integer counters. Internally safe.
-- Delta defaults to 1.
-- Returns the new total.
-- Does **not** support userIds on OrderedDataStore.
-
-### RemoveAsync(key)
-- Marks the key as deleted (creates a tombstone version). Subsequent normal GetAsync returns nil.
-- Older versions remain accessible via ListVersions/GetVersion until they naturally expire or are explicitly removed.
-- On OrderedDataStore this is a true permanent delete (no versioning).
-- Returns the pre-removal value + KeyInfo (or nil,nil if it was already gone).
-
-After `RemoveAsync`, normal reads return nil while historical versions remain available for the documented retention period. Recover by reading a historical version and writing a new current version; do not use deprecated `RemoveVersionAsync` as a cleanup path.
-
-## Serialization rules (what you can actually store)
-
-Data is stored as JSON under the hood.
-
-Supported:
-- nil
-- boolean
-- number (but **never** inf, -inf, or nan; they are not JSON numbers; Open Cloud represents existing values with tagged objects)
-- string (must be valid UTF-8; a lone byte >127 will fail)
-- buffer
-- table (arrays or dictionaries) containing only the above. No functions, no Instances, no other Roblox datatypes, no cycles.
-
-**Debugging tip:** During development, take any data you plan to save and run it through `HttpService:JSONEncode(data)`. Successful encoding is only a sanity check: also validate finite numbers, UTF-8, and DataStore size and request limits. If it produces an error or "null" for parts of your data, fix the structure before saving.
-
-Tables with numeric keys that have gaps or are used as dicts can have surprising behavior (numeric keys become strings in some representations). Prefer string keys for clarity when the data is more "record" than "array".
-
-Maximum practical object size is documented in the limits page (serialized length). Exceeding produces ValueTooLarge (105).
-
-## SetAsync vs UpdateAsync decision tree
-
-Use **SetAsync** when:
-- Last writer wins is acceptable.
-- Contention is impossible or extremely unlikely (e.g. a server writing only to its own private session key).
-- You want the absolute fastest write path and only want to burn write budget.
-
-Use **UpdateAsync** when:
-- Multiple servers can plausibly touch the same key (almost all player-owned persistent data).
-- You need to compute the new value based on the *current* backend value (add currency, merge inventory deltas, etc.).
-- You want the engine to automatically retry the transform on conflict.
-
-Many profile systems wrap `UpdateAsync`, but the wrapper must still expose an ambiguous backend outcome instead of blindly replaying a failed write.
-
-## Caching interactions (see also versioning-metadata-recovery.md and best-practices-and-gotchas.md)
-
-- Normal GetAsync → cached for 4s.
-- Any Set/Update/Increment/Remove on the same data store instance immediately updates the local cache and resets the timer.
-- Different DataStore instances (different scope strings, or one with AllScopes vs one without) have **separate caches**. This is a common source of "why did my change not appear?" bugs.
-- After any write that returns an error, **do not trust the cache**. Perform a Get with UseCache=false to learn the truth from the backend before deciding what to do next (retry, compensate the player, etc.).
-
-## Safety-oriented wrapper pattern (high level)
-
-See the scripts/ folder for concrete examples (SafeDataStore.lua).
-
-Typical features of a good wrapper:
-- Central pcall + specific error classification (isThrottle, isShutdown, isPermanentBadData, etc.).
-- Budget-aware waiting before operations.
-- Automatic retries for reads; write replay only after an explicit idempotency declaration.
-- Explicit `committed`, `rejected`, and `unknown` write results.
-- Atomic metadata/userIds preservation inside `UpdateAsync`, not a cached pre-read plus `SetAsync`.
-- An uncached reconciliation callback or strategy after ambiguous failures.
-- Logging that includes the exact key, operation, error code, and reconciliation decision.
-- Graceful degradation (e.g. give the player temporary offline currency that will be reconciled later).
-
-## Common anti-patterns to avoid
-
-- Saving on Heartbeat or every frame.
-- Storing the entire player object or huge nested tables with lots of history.
-- Using the same data store instance from multiple unrelated systems without understanding cache isolation.
-- Assuming a successful pcall return from SetAsync means "no other server will ever overwrite this."
-- Returning a different type or a huge table from an UpdateAsync transform on some code paths.
-- Forgetting to return the existing userIds/metadata from your transform function.
-- Using OrderedDataStore for anything except pure numeric rankings.
-- Ignoring the 4-second cache when you actually needed the absolute latest value.
-
-
-
-Open Cloud returns existing non-finite numbers as `{"m": null, "t": "numeric", "v": "inf"}`, with `"-inf"` or `"nan"` for the other cases. Handle these objects explicitly in inspection/export tools; keep new player data finite. Source: https://create.roblox.com/docs/cloud/guides/data-stores#non-finite-numbers.
+1. Wrap every call in `pcall` and classify the error (throttle, shutdown, validation, transient).
+2. Retry **reads** with capped exponential backoff and jitter.
+3. Treat any **errored write** as **`unknown`**, not rejected—reconcile with `GetAsync(key, { UseCache = false })` before deciding whether to retry or compensate.
+4. Only replay a write when the caller proves full idempotency (for example, checking a deduplication receipt ID inside `UpdateAsync`).
+5. Return explicit `committed`, `rejected`, or `unknown` statuses (as demonstrated in `scripts/SafeDataStore.lua`).

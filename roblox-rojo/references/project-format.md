@@ -1,186 +1,79 @@
 ---
 read_when: "Write project trees, properties, paths, or nested projects"
-last_reviewed: 2026-07-09
+last_reviewed: 2026-12-06
 ---
 
 # Project format
 
-Official docs:
+**Official sources:**
 - https://rojo.space/docs/v7/project-format/
 - https://rojo.space/docs/v7/properties/
-- https://rojo.space/docs/v7/upgrade/
 
-Rojo projects are JSON (or JSONC) files ending in `.project.json` or `.project.jsonc`. Comments and trailing commas are accepted in recent 7.x releases. Optional `"$schema"` is supported on project/meta/model JSON files.
+Rojo manifests end in `.project.json` or `.project.jsonc` (comments and trailing commas supported in Rojo 7.7+). Unknown top-level fields are rejected.
 
 ## Top-level fields
 
-| Field | Required | Default / notes |
+| Field | Required | Purpose |
 | --- | --- | --- |
-| `name` | No* | Display/root name. Optional for `default.project.json` / `default.project.jsonc` (folder name used). Other files should set `name` or rely on documented naming behavior. |
-| `tree` | **Yes** | Root [Instance Description](#instance-description). |
-| `servePort` | No | Default live-sync port **34872**. Overridden by `rojo serve --port`. |
-| `serveAddress` | No | Default bind when CLI `--address` omitted. |
-| `servePlaceIds` | No | If set, live-sync only to these place IDs. |
-| `blockedPlaceIds` | No | Place IDs that must not be live-synced (added in 7.5). |
-| `placeId` | No | Applied in Studio on connect (`SetPlaceId`-equivalent). |
-| `gameId` | No | Applied in Studio on connect (`SetUniverseId`-equivalent). |
-| `serveAllowedHosts` | No | Extra Host/Origin values for `rojo serve` (7.7+). CLI `--allowed-hosts` overrides when provided. |
-| `globIgnorePaths` | No | `[]`. Globs relative to the project folder. Gitignore-style **negation** supported in recent releases. |
-| `emitLegacyScripts` | No | **`true`**. See [emitLegacyScripts](#emitlegacyscripts). |
-| `syncRules` | No | `[]`. Custom file middleware rules (reset per nested project). |
-| `syncbackRules` | No | Controls `rojo syncback` (see workflows reference). |
+| `name` | Optional for `default.project.json(c)` | Root/display name (defaults to directory name for `default.project.json(c)`) |
+| `tree` | **Yes** | Root instance description |
+| `servePort` / `serveAddress` | No | Defaults for `rojo serve` (`34872`, `127.0.0.1`) |
+| `servePlaceIds` / `blockedPlaceIds` | No | Allowlist / denylist of Studio PlaceIds for live sync |
+| `placeId` / `gameId` | No | Applied in Studio on connect |
+| `serveAllowedHosts` | No | Extra `Host`/`Origin` allowlist values (overridden by CLI `--allowed-hosts`) |
+| `globIgnorePaths` | No | Ignored globs relative to project root (supports gitignore-style `!` negation) |
+| `emitLegacyScripts` | No | Default `true` (`Script`/`LocalScript`); `false` emits `Script` with `RunContext` `Server`/`Client` |
+| `syncRules` | No | Custom file → middleware rules (reset per nested project) |
+| `syncbackRules` | No | Controls `rojo syncback` behavior (see [workflows-and-syncback.md](workflows-and-syncback.md)) |
 
-\*Docs historically called `name` required; releases since 7.4.1 allow omitting it for `default.project.json`. Prefer setting `name` for non-default project filenames.
+## Instance description keys
 
-Unknown keys are rejected (`deny_unknown_fields` in the implementation).
+- `$className`: optional when `$path` is present or the node name is a known service (or `Terrain` under `Workspace`).
+- `$path`: filesystem path relative to the project file.
+- `$properties`: property map (prefer **implicit** values; explicit Rojo 7 syntax uses `{ "Vector3": [2, 0.5, 6] }`, not Rojo 6's `{ "Type", "Value" }`).
+- `$attributes`: Instance attributes map.
+- `$ignoreUnknownInstances`: leave extra Studio children intact (defaults to `false` when `$path` is set, `true` otherwise).
+- Any other key defines a child instance by name.
 
-## Instance description
-
-Each node maps to one Instance:
-
-| Key | Meaning |
-| --- | --- |
-| `$className` | Class name. Optional if `$path` is set **or** the node is a known Roblox service (or Terrain under Workspace). |
-| `$path` | Filesystem path relative to the project file's folder. Optional if `$className` is set. |
-| `$properties` | Map of properties (implicit or explicit values). |
-| `$attributes` | Attributes map (project format support for `$attributes`). |
-| `$ignoreUnknownInstances` | If true, leave unknown Studio children alone. Default: **`false` if `$path` is set, else `true`**. |
-| `$id` / `id` | Instance id for manual Ref linking (advanced; see release notes for `Rojo_Target_*` attributes). |
-| other keys | Child instances (name = key); values are nested instance descriptions. |
-
-### emitLegacyScripts
-
-| Value | `*.server.lua(u)` | `*.client.lua(u)` |
-| --- | --- | --- |
-| `true` (default) | `Script` (legacy RunContext) | `LocalScript` |
-| `false` | `Script` + `RunContext = Server` | `Script` + `RunContext = Client` |
+## Example place project
 
 ```json
 {
-  "name": "MyCoolRunContextProject",
+  "name": "MyGame",
   "emitLegacyScripts": false,
-  "tree": {
-    "$path": "src"
-  }
-}
-```
-
-## Property values
-
-**Prefer implicit syntax** (Rojo validates against the reflection DB):
-
-```json
-{
-  "$className": "Part",
-  "$properties": {
-    "Anchored": true,
-    "Size": [2, 0.5, 6],
-    "Material": "Wood"
-  }
-}
-```
-
-**Explicit syntax (Rojo 7)**. Type name is the key (not Rojo 6's `{ "Type", "Value" }`):
-
-```json
-{
-  "$properties": {
-    "Anchored": { "Bool": true },
-    "Size": { "Vector3": [2, 0.5, 6] },
-    "Material": { "Enum": 512 }
-  }
-}
-```
-
-Use explicit form for new/unknown properties or intentional type overrides. Full per-type formats: https://rojo.space/docs/v7/properties/
-
-Not all types are writable from project files (e.g. some Ref/Region3 cases). Attributes support a documented subset of value types.
-
-## syncRules
-
-Override how files become instances (from 7.5+ changelog; each nested project resets rules):
-
-```json
-{
-  "name": "SyncRulesAreCool",
-  "syncRules": [
-    {
-      "pattern": "*.foo",
-      "use": "text",
-      "exclude": "*.exclude.foo"
-    },
-    {
-      "pattern": "*.bar.baz",
-      "use": "json",
-      "suffix": ".bar.baz"
-    }
-  ],
-  "tree": {
-    "$path": "src"
-  }
-}
-```
-
-| `use` value | Behaves like |
-| --- | --- |
-| `serverScript` | `.server.lua` |
-| `clientScript` | `.client.lua` |
-| `moduleScript` | `.lua` |
-| `pluginScript` | `.plugin.lua` |
-| `legacyServerScript` | Script + Legacy RunContext |
-| `legacyClientScript` | LocalScript |
-| `runContextServerScript` | Script + Server RunContext |
-| `runContextClientScript` | Script + Client RunContext |
-| `json` / `toml` / `csv` / `text` / `jsonModel` / `rbxm` / `rbxmx` / `project` | matching extensions |
-| `ignore` | skip |
-
-## Example: model package
-
-```json
-{
-  "name": "AwesomeLibrary",
-  "tree": {
-    "$path": "src"
-  }
-}
-```
-
-## Example: place layout
-
-```json
-{
-  "name": "Sisyphus Simulator",
-  "globIgnorePaths": ["**/*.spec.lua"],
+  "globIgnorePaths": ["**/*.spec.luau"],
   "tree": {
     "$className": "DataModel",
-    "HttpService": {
-      "$className": "HttpService",
-      "$properties": {
-        "HttpEnabled": true
-      }
-    },
     "ReplicatedStorage": {
       "$path": "src/ReplicatedStorage"
+    },
+    "ServerScriptService": {
+      "$path": "src/ServerScriptService"
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "$path": "src/StarterPlayerScripts"
       }
-    },
-    "Workspace": {
-      "$properties": {
-        "Gravity": 67.3
-      },
-      "Terrain": {
-        "$path": "Terrain.rbxm"
-      }
     }
   }
 }
 ```
 
-Note: `HttpService.HttpEnabled` is listed among properties that often **cannot live-sync** and may require a built place file.
+## Custom `syncRules`
+
+Override file-to-instance mapping per project (rules do **not** inherit into nested projects):
+
+```json
+{
+  "syncRules": [
+    { "pattern": "*.txt", "use": "text", "exclude": "*.ignore.txt" },
+    { "pattern": "*.data.json", "use": "json", "suffix": ".data.json" }
+  ]
+}
+```
+
+Supported `use` values: `serverScript`, `clientScript`, `moduleScript`, `pluginScript`, `legacyServerScript`, `legacyClientScript`, `runContextServerScript`, `runContextClientScript`, `json`, `toml`, `csv`, `text`, `jsonModel`, `rbxm`, `rbxmx`, `project`, `ignore`.
 
 ## Nested projects
 
-A directory containing `default.project.json` or `default.project.jsonc` is replaced by that project's tree (Rojo 6+). Nested projects should usually describe **models**, not full places. Sync rules do not inherit. Redeclare them per project file.
+A directory containing `default.project.json(c)` is treated as a nested project (typically a model/package, not a full `DataModel`).

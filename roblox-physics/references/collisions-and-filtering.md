@@ -1,29 +1,21 @@
 ---
 read_when: "Configure collision groups, touch events, or spatial query filters"
-last_reviewed: 2026-09-19
+last_reviewed: 2026-12-06
 ---
 
 # Collisions and filtering
 
-Official sources:
-- https://create.roblox.com/docs/workspace/collisions
-- https://create.roblox.com/docs/reference/engine/classes/WorldRoot
-- https://create.roblox.com/docs/reference/engine/classes/PhysicsService
-- https://create.roblox.com/docs/reference/engine/classes/BasePart
+**Official sources:**
+- https://create.roblox.com/docs/en-us/workspace/collisions
+- https://create.roblox.com/docs/en-us/reference/engine/classes/WorldRoot
+- https://create.roblox.com/docs/en-us/reference/engine/classes/BasePart
 
-## Collision events
+## Collision groups (per `WorldRoot`)
 
-- `BasePart.Touched`: fires when another part touches.
-- `BasePart.TouchEnded`: fires when contact ends.
-- These can fire regardless of `CanCollide`, but both parts must have `CanTouch` enabled.
-
-## Collision filtering
-
-### Collision groups
-
-Collision group configuration belongs to each `WorldRoot` (`Workspace` or a `WorldModel`). The current API reference deprecates `PhysicsService` in favor of these methods; existing service calls forward to `Workspace`. Configure the world containing the parts.
+Configure collision groups on each `WorldRoot` (`workspace` or a `WorldModel`). `PhysicsService` collision-group methods are deprecated in favor of `WorldRoot` methods.
 
 ```lua
+--!strict
 local world = workspace
 
 for _, name in { "Players", "Projectiles" } do
@@ -33,42 +25,21 @@ for _, name in { "Players", "Projectiles" } do
 end
 
 world:CollisionGroupSetCollidable("Players", "Projectiles", false)
-
 part.CollisionGroup = "Projectiles"
 ```
 
-Useful for team-specific collisions, projectile passthrough, etc.
+For disabling collisions between exactly two parts without managing groups, parent a `NoCollisionConstraint` with `Part0` and `Part1`.
 
-### `NoCollisionConstraint`
+## `CanCollide`, `CanTouch`, and `CanQuery`
 
-Disable collisions between two specific parts without managing groups:
-
-```lua
-local noCollide = Instance.new("NoCollisionConstraint")
-noCollide.Part0 = partA
-noCollide.Part1 = partB
-noCollide.Parent = partA
-```
-
-## `CanCollide`, `CanTouch`, `CanQuery`
-
-| Property | Effect |
+| Property | Controls |
 | --- | --- |
-| `CanCollide` | Physical collision response |
-| `CanTouch` | Fires `Touched`/`TouchEnded` events |
-| `CanQuery` | Included in spatial queries (`Raycast`, `GetPartsInPart`, etc.; disabling `CanQuery` takes effect when `CanCollide` is false) |
+| `CanCollide` | Physical solid collision response |
+| `CanTouch` | Whether `BasePart.Touched` / `TouchEnded` fire (both parts must have `CanTouch = true`; fires even when `CanCollide = false`) |
+| `CanQuery` | Inclusion in spatial queries (`Raycast`, `Shapecast`, `GetPartBoundsInRadius`, `GetPartsInPart`; disabling `CanQuery` applies when `CanCollide = false`) |
 
-Important: these are **not** confidentiality controls. They affect physics and queries, not replication or rendering.
+None of these are confidentiality controls—they do not hide parts from clients.
 
-## Detecting collisions safely
+## Spatial queries over `Touched`
 
-For gameplay-critical collisions, prefer server-side checks or Shapecasts/Raycasts over `Touched` events, especially when the touching part is client-owned.
-
-```lua
-local function onTouched(otherPart)
-    if otherPart:IsDescendantOf(someSafeModel) then
-        return
-    end
-    -- validate distance, ownership, etc.
-end
-```
+For authoritative hit detection and trigger volumes, prefer server-side `workspace:Raycast`, `Shapecast`, `GetPartBoundsInBox`, or `GetPartBoundsInRadius` with `RaycastParams` / `OverlapParams` (`Enum.RaycastFilterType.Include` or `Exclude`—never deprecated `Whitelist`/`Blacklist`). Client-owned parts can spoof `Touched` events.

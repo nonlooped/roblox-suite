@@ -1,7 +1,7 @@
 ---
 name: roblox-npcs
 description: "Build or debug Roblox NPC navigation and behavior. Use for PathfindingService, modifiers and links, blocked paths, patrol or chase logic, streaming, and scaling NPC counts."
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # roblox-npcs
@@ -9,169 +9,56 @@ last_reviewed: 2026-06-17
 **Official sources:**
 - https://create.roblox.com/docs/en-us/characters/pathfinding
 - https://create.roblox.com/docs/en-us/workspace/streaming
-- Engine classes: `PathfindingService`, `Path`, `PathWaypoint`, `PathfindingModifier`, `PathfindingLink`, `Humanoid`
+- https://create.roblox.com/docs/en-us/reference/engine/classes/PathfindingService
 
-Use PathfindingService for navigation on Roblox's navigation mesh. Build patrol, chase, and other behavior around its computed paths.
+Use `PathfindingService` on the server for authoritative NPC navigation across Roblox's navmesh. Always wrap `path:ComputeAsync()` in `pcall`, set `path.CalculationSecondsTimeout`, and never compute paths every frame.
 
-## PathfindingService basics
-
-Create a path:
+## Agent setup and limits
 
 ```lua
+--!strict
 local PathfindingService = game:GetService("PathfindingService")
 
 local path = PathfindingService:CreatePath({
     AgentRadius = 2,
     AgentHeight = 5,
     AgentCanJump = true,
-    AgentCanClimb = false,
-    WaypointSpacing = 4,
-    Costs = {
-        Water = 20,
-        DangerZone = math.huge,
-    }
+    AgentCanClimb = false,     -- true enables TrussPart climbs (Label = "Climb")
+    WaypointSpacing = 4,       -- math.huge removes intermediate waypoints
+    Costs = { Water = 20, DangerZone = math.huge }, -- Enum.Material or modifier/link labels
 })
 path.CalculationSecondsTimeout = 1
 ```
 
-Compute and follow:
+**Hard navmesh limits:**
+- Direct line-of-sight distance ≤ **3,000 studs**
+- Computation budget ≈ **20,000 nodes**
+- Waypoint global Y within **[-65,536, +65,536] studs**
+- Incompatible agent parameters (for example, `AgentCanJump = false` across a jump-only ledge) return `Enum.PathStatus.NoPath`.
 
-```lua
-local humanoid = character:WaitForChild("Humanoid")
-local rootPart = character:WaitForChild("HumanoidRootPart")
+Read [pathfinding-service-details.md](references/pathfinding-service-details.md) for `ComputeAsync`, `Path.Blocked` reconnection, `MoveTo` timeouts, and Studio navmesh visualization.
 
-local success, err = pcall(function()
-    path:ComputeAsync(rootPart.Position, endPos)
-end)
+## Modifiers, links, and streaming
 
-if success and path.Status == Enum.PathStatus.Success then
-    local waypoints = path:GetWaypoints()
-    -- follow waypoints with Humanoid:Move()
-end
-```
+- **`PathfindingModifier`:** Place on an `Anchored = true`, `CanCollide = false` part. Set `Label` to apply a `Costs` multiplier (`math.huge` forbids entry) or `PassThrough = true` so the navmesh ignores the volume (e.g. doors your NPC opens).
+- **`PathfindingLink`:** Connects `Attachment0` and `Attachment1` with a custom `Label` and optional `IsBidirectional` to bridge non-navmesh gaps (teleporters, boats, ladders). Check `waypoint.Label` in your follower and execute custom traversal.
+- **Streaming:** Server pathfinding always sees the full world. Client pathfinding can fail if targets stream out—use persistent models and `workspace.PersistentLoaded`.
 
-## Agent parameters
+Read [modifiers-links-and-streaming.md](references/modifiers-links-and-streaming.md) for setup examples.
 
-| Parameter | Default | Purpose |
-| --- | --- | --- |
-| `AgentRadius` | 2 studs | Minimum clearance from obstacles |
-| `AgentHeight` | 5 studs | Vertical clearance |
-| `AgentCanJump` | true | Allows jump waypoints |
-| `AgentCanClimb` | false | Allows climbing truss parts |
-| `WaypointSpacing` | 4 studs | Distance between intermediate waypoints |
-| `Costs` | nil | Material/region/link traversal cost |
+## Behavior and scaling rules
 
-`Path.CalculationSecondsTimeout` limits how long the solver may run per `ComputeAsync` call. Set it after `CreatePath` and before computing.
+- **Server authority:** Detect players and validate attack reach server-side using `workspace:GetPartBoundsInRadius` with `OverlapParams` (`Enum.RaycastFilterType.Include`—never deprecated `Whitelist`) instead of scanning all players every frame.
+- **Lifecycle cleanup:** Disconnect `Heartbeat`, `Path.Blocked`, and `MoveToFinished` handlers (and cancel active `MoveTo` timeout threads) on `Humanoid.Died` / `Destroying`. Create a new behavior instance on respawn.
+- **Scale safely:** Stagger path recomputations (0.5–1s + target-movement threshold), enforce a per-frame millisecond think budget across NPC populations, share computed paths among squad members, and use direct movement + raycast LOS at short range.
 
-## PathWaypoint actions
-
-Each waypoint has a `Position` and an `Action`:
-- `Enum.PathWaypointAction.Walk`: normal movement.
-- `Enum.PathWaypointAction.Jump`: trigger jump.
-- Custom labels like `"Climb"` or `"UseBoat"` from PathfindingModifiers/Links.
-
-## Pathfinding modifiers
-
-`PathfindingModifier` instances on anchored, non-colliding parts let you influence path cost:
-- `Label`: key used in `Costs` table.
-- `PassThrough`: if `true`, the volume is ignored by the navmesh and treated as traversable empty space (e.g., zombies "hearing" through doors).
-
-Example:
-
-```lua
-local path = PathfindingService:CreatePath({
-    Costs = {
-        Water = 20,
-        DangerZone = math.huge,
-        UseBoat = 2,
-    }
-})
-```
-
-## Pathfinding links
-
-`PathfindingLink` connects two `Attachment`s with a custom label and cost, allowing paths across normally untraversable gaps.
-
-Use for:
-- Boats across water
-- Teleporters
-- Ladders
-- One-way jumps
-
-Your movement code checks the waypoint label and runs the custom traversal logic.
-
-## Movement patterns
-
-### Follow
-
-Continuously recompute a path to a moving target. Throttle recomputation (e.g., every 0.5–1 s) and only recompute if the target moved far enough.
-
-### Patrol
-
-Cycle through a list of fixed points. Recompute when blocked.
-
-### Chase
-
-Like follow, but validate line-of-sight and distance server-side. Don't trust client-reported positions for authoritative AI.
-
-### State machine
-
-Common NPC states: Idle, Patrol, Chase, Attack, Return. Each state handles its own path computation and Humanoid control.
-
-## Streaming compatibility
-
-- Server-side scripts have full world state and can compute paths to any part.
-- Client-side scripts may fail if the destination has streamed out. Use `workspace.PersistentLoaded` and persistent models for client path destinations.
-- Recompute paths when dynamic/streamed obstacles block the way.
-
-## Limitations
-
-- Direct line-of-sight distance ≤ 3,000 studs.
-- Computation node budget ≈ 20,000 nodes.
-- Waypoint Y coordinate must be between -65,536 and +65,536 studs.
-- Incompatible parameters (e.g., `AgentCanJump = false` to a jump-only destination) will fail.
-
-## Performance at scale
-
-- Recompute paths on a staggered schedule, not every frame.
-- Share target positions across similar NPCs when possible.
-- Use `WaypointSpacing = math.huge` to reduce intermediate waypoints for long straight runs.
-- Consider simplifying agent geometry or using fewer active agents.
-- For very large worlds, split into regions or use local patrol paths.
-
-## Common mistakes
-
-- Computing paths every frame.
-- Ignoring blocked-path events and letting NPCs walk into walls.
-- Trusting client position for authoritative AI.
-- Forgetting `pcall` around `ComputeAsync`.
-- Using material names incorrectly in `Costs` (must match `Enum.Material` names as strings).
+Read [npc-behavior-patterns.md](references/npc-behavior-patterns.md) for state machines and detection patterns, and [performance-and-scaling.md](references/performance-and-scaling.md) for time-sliced AI loops.
 
 ## Scripts
 
-- `scripts/NPCPathFollower.lua`: Humanoid-based path follower with blocked-path recompute, custom-label support, and connection cleanup.
-- `scripts/PatrolBehavior.lua`: state-driven patrol/chase behavior with spatial detection and throttled recomputation.
-- `scripts/PathfindingUtility.lua`: helpers for throttled recomputation and waypoint formatting.
-
-## Best practices
-
-- Set `Path.CalculationSecondsTimeout` after `CreatePath` to cap solver time.
-- Always set an explicit `Humanoid:MoveTo` timeout and cancel it when the waypoint is reached or the follower is stopped.
-- Detect targets with spatial queries such as `workspace:GetPartBoundsInRadius` instead of scanning every player each frame.
-- Stop path followers and clean up `Heartbeat` connections when the `Humanoid` dies or the NPC is destroyed.
-- For respawning NPCs, create a new behavior instance for the new character model and `Destroy` the old one.
-- Use `PathfindingLink` labels to trigger custom traversal logic (boats, teleporters, ladders). The follower invokes a registered handler; if none exists, the waypoint falls back to normal movement.
-- To enable climbing, set `AgentCanClimb = true` and provide `TrussPart` surfaces. Climb waypoints have the `Label` `"Climb"`.
-- `PathfindingModifier` parts must be `Anchored = true` and `CanCollide = false`.
-
-## How to proceed
-
-1. Define the agent's size and movement abilities.
-2. Build the world with modifiers/links for special regions.
-3. Implement a path-follower that handles waypoints, jumps, and blocked events.
-4. Layer a state machine for complex behaviors.
-5. Run on the server for authoritative AI; use client only for visual prediction.
-6. Profile with MicroProfiler and stagger recomputation for many agents.
+- `scripts/NPCPathFollower.lua`: experimental Humanoid path follower with blocked-path recompute, custom link handlers, and cleanup.
+- `scripts/PatrolBehavior.lua`: experimental state-driven patrol/chase behavior.
+- `scripts/PathfindingUtility.lua`: experimental helpers for throttled recomputation and waypoints.
 
 <!-- catalog:references:start -->
 ## Reference index

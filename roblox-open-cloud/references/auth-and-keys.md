@@ -1,118 +1,76 @@
 ---
 read_when: "Configure API keys, OAuth, scopes, or key rotation"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Open Cloud authentication and keys
 
-> The September 2026 OAuth registration section is experimental guidance pending a second human review; the linked official registration requirements remain authoritative.
+> OAuth registration and place-publishing scope notes remain experimental pending a second human review.
 
-**Official source:** https://create.roblox.com/docs/en-us/cloud/auth/api-keys
-
-## Three auth models
-
-| Model | Use | Stability |
-| --- | --- | --- |
-| **API key** (`x-api-key` header) | Most automation, server-to-server, CI/CD | Strong; recommended default |
-| **OAuth 2.0** | Apps acting on behalf of other Roblox users (third-party tools with login) | Strong; regular updates |
-| **Legacy cookie** | Internal one-off tooling only | Minimal; can break without notice; avoid for production |
-
-## Creating an API key
-
-1. Creator Dashboard → [API Keys](https://create.roblox.com/dashboard/credentials?activeTab=ApiKeysTab) → Create API Key.
-2. Name it by purpose (e.g. `PLACE_PUBLISHING_KEY`).
-3. **Access Permissions** → pick an API system. Add multiple if needed.
-4. If supported, restrict to a specific experience (or disable "Restrict by Experience" for all your experiences; broader blast radius).
-5. **Select Operations** → minimum permissions. Each operation documents its required scope (e.g. `FlushMemoryStore` needs `universe.memory-store:flush`). See the [scopes reference](https://create.roblox.com/docs/en-us/cloud/reference/scopes).
-6. **Security** → optional IP allowlist in CIDR notation (e.g. `192.168.0.0/24`). Do **not** use IP restrictions for keys called from Roblox game servers (their IPs aren't predictable).
-7. Optional expiration date.
-8. Save & Generate. **Copy the key now**. You won't see it again.
-9. Verify on the [API Extensions](https://create.roblox.com/dashboard/credentials) page.
-
-The key string is a password. Never share it, never commit it, never paste it in a public channel.
-
-## Scopes and resource identifiers
-
-Each scope can carry resource identifiers:
-- `userId` / `groupId`: for creator-targeted scopes.
-- `universeId`: for experience-targeted scopes.
-- `universeDatastore`: `{universeId, datastoreName}` for data-store-object scopes.
-- `*`: all resources of that type (broad; avoid where possible).
-
-Example introspect response (see below):
-
-```json
-{
-  "name": "test key",
-  "authorizedUserId": 234,
-  "scopes": [
-    { "name": "universe-datastores.objects", "operations": ["create"],
-      "universeDatastores": [{ "universeId": "123", "datastoreName": "playerData" }] },
-    { "name": "asset", "operations": ["write"], "groupIds": ["*"], "userIds": ["*"] }
-  ],
-  "enabled": true,
-  "expired": false,
-  "expirationTimeUtc": "2026-01-01T12:00:00.000Z"
-}
-```
-
-## Group-owned resources: the dedicated account pattern
-
-An API key grants access to **all** resources the owning user can reach, including personal experiences outside the group. If you use your personal key for group automation and it leaks, everything you can touch is exposed.
-
-Official recommendation:
-1. Create a new, dedicated Roblox account purely for automation.
-2. Invite it to the group.
-3. Assign the minimum role needed (e.g. "Create and edit group experiences").
-4. Log in as that account and create the API key there.
-5. Use that key for group automation.
-
-This isolates blast radius to just the group.
-
-## Key status and the 60-day auto-expiry
-
-| Status | Why | Fix |
-| --- | --- | --- |
-| Active | OK | - |
-| Disabled | You toggled Enable Key off | Toggle on |
-| Expired | Expiration passed | Remove/set new expiration |
-| **Auto-Expired** | **Unused or unmodified for 60 days** (even without a set expiration) | Disable→enable, or update any property |
-| Revoked | Group key: generating account lost access | Regenerate |
-| Moderated | Roblox changed the secret for security | Regenerate |
-| User Moderated | Generating account under moderation | Resolve moderation |
-
-The 60-day auto-expiry is the #1 cause of "my automation stopped working and I didn't change anything." Either use your keys regularly or build a rotation reminder.
-
-## Introspect endpoint
-
-`POST https://apis.roblox.com/api-keys/v1/introspect`. Verify a key from the caller's IP and check moderation status. Use this when debugging unexpected 401/403s.
-
-```bash
-curl --location --request POST 'https://apis.roblox.com/api-keys/v1/introspect' \
---header 'Content-Type: application/json' \
---data '{"apiKey": "your-api-key"}'
-```
-
-## Best practices summary (official)
-
-- Separate keys per application.
-- Minimum permissions; restrict by experience where possible.
-- IP restrictions for non-Roblox-server callers.
-- Expiration dates for short-term keys.
-- Dedicated alternate accounts for group resource management.
-- Store keys in a secrets manager; in Roblox places use a [Secrets Store](https://create.roblox.com/docs/en-us/cloud-services/secrets).
-- Never share via public channels.
-- Use the introspect endpoint to diagnose.
-- Disable/delete unused keys: don't rely on auto-expiry as your only cleanup.
-
-## Sources
-
+**Official sources:**
 - https://create.roblox.com/docs/en-us/cloud/auth/api-keys
+- https://create.roblox.com/docs/en-us/cloud/auth/oauth2-overview
+- https://create.roblox.com/docs/en-us/cloud/auth/oauth2-registration
 - https://create.roblox.com/docs/en-us/cloud/reference/scopes
 - https://create.roblox.com/docs/en-us/cloud-services/secrets
 
-## OAuth app registration and review
+## Authentication models
 
-Select one app category before choosing scopes; the available scopes follow that category. Request only permissions used by implemented functionality. Public review requires a demo video of at most one minute showing the signed-out state, consent flow, redirect, and resulting app experience, plus a justification for the category and scopes. The app remains private while review is pending.
+| Model | Use | Stability |
+| --- | --- | --- |
+| **API key** (`x-api-key` header) | Automation, CI/CD, server-to-server, in-experience `HttpService` | Recommended default |
+| **OAuth 2.0** | Third-party apps acting on behalf of other Roblox users | Supported, versioned |
+| **Legacy cookie** | One-off internal scripts only | Unsupported; breaks without notice—avoid in production |
 
-Source: https://create.roblox.com/docs/cloud/auth/oauth2-registration.
+## Creating and scoping API keys
+
+Create keys at [Creator Dashboard → API Keys](https://create.roblox.com/dashboard/credentials?activeTab=ApiKeysTab):
+1. Create **separate keys per application** with minimum required operations (e.g. `universe.memory-store:flush` only for a flush tool).
+2. Restrict scopes to specific experiences (`universeId`) or named data stores (`{universeId, datastoreName}`) instead of `*`.
+3. Add **IP allowlists** (CIDR) for external servers/CI—never for keys called from Roblox game servers (whose IPs are dynamic).
+4. Store keys in a secrets manager or Roblox [Secrets Store](https://create.roblox.com/docs/en-us/cloud-services/secrets). Never commit keys or paste them in public channels.
+
+### Group keys vs place publishing
+
+An API key inherits every resource its owning account can reach. For **group-owned resources**, create a dedicated alternate Roblox account with only the minimum required group role and generate keys there.
+
+**Place publishing exception:** Publishing places via `PATCH /assets/v1/assets/{placeId}` requires `universe:publish` (and `universe-places:write` for save-only `published: false`). Group-owned API keys cannot be granted `universe:publish`—create that key under a user account.
+
+### Prefill links
+
+Tools can link creators to a pre-populated key form:
+
+```text
+https://create.roblox.com/dashboard/credentials?prefill=1&scope={scopeType}:{target}:{operations}
+```
+
+- Targets: empty (user selects), `{universeId}`, `U` (signed-in user), `G{groupId}`, `{universeId},{encodedDataStoreName}`, or `*`.
+- Review all preselected permissions before generating a key.
+- **Policy rule:** Never use prefill links to collect API keys from other Roblox users (violates the Creator Third-Party App Policy); use OAuth 2.0 instead.
+
+## Key lifecycle and 60-day auto-expiry
+
+| Status | Cause | Resolution |
+| --- | --- | --- |
+| `Active` | Usable | — |
+| `Disabled` | **Enable Key** toggled off | Re-enable |
+| `Expired` | Configured expiration passed | Update or remove expiration |
+| `Auto-Expired` | **Unused or unmodified for 60 days** (even with no expiration set) | Disable then re-enable, or edit any property |
+| `Revoked` | Group key owner lost group access | Regenerate |
+| `Moderated` / `User Moderated` | Secret rotated by Roblox or owner moderated | Regenerate / resolve moderation |
+
+## Introspect endpoint
+
+Verify key validity, caller IP access, moderation status, and effective scopes when debugging 401/403 errors:
+
+```bash
+curl --location --request POST 'https://apis.roblox.com/api-keys/v1/introspect' \
+  --header 'Content-Type: application/json' \
+  --data '{"apiKey": "your-api-key"}'
+```
+
+## OAuth 2.0 app registration and review
+
+Select one app category before choosing scopes; available scopes follow that category. Request only permissions exercised by implemented features. Public review requires a demo video (≤ 1 minute) covering signed-out state, consent flow, redirect, and resulting app behavior, plus justification for category and scopes. The app remains private until approved.
+
+Note that some OpenAPI scopes (including Luau execution and place-instance operations) are marked first-party only—confirm an operation's supported credentials before designing a third-party OAuth app around it.

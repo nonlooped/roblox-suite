@@ -1,89 +1,60 @@
 ---
 read_when: "Decide where scripts run or debug loading and replication"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Script locations, execution contexts, and architecture
 
-**Main source:** https://create.roblox.com/docs/en-us/scripting/locations
-**Related:** https://create.roblox.com/docs/en-us/projects/client-server, https://create.roblox.com/docs/en-us/projects/data-model, https://create.roblox.com/docs/en-us/workspace/streaming, https://create.roblox.com/docs/en-us/scripting/multithreading
+**Official sources:**
+- https://create.roblox.com/docs/en-us/scripting/locations
+- https://create.roblox.com/docs/en-us/scripting/module
+- https://create.roblox.com/docs/en-us/scripting/multithreading
+- https://create.roblox.com/docs/en-us/projects/client-server
+- https://create.roblox.com/docs/en-us/workspace/streaming
 
-## Where code runs
+## Execution contexts (`BaseScript.RunContext`)
 
-- **ServerScriptService + Script**: Runs only on the server. Has full access to DataStoreService, TeleportService, etc. Never replicates to clients. Use `RunContext.Server`; the `Legacy` setting exists only for backward compatibility.
-- **ReplicatedStorage**: Holds shared ModuleScripts and assets. A Script placed here only runs if its `RunContext` is explicitly `Client` or `Server`; it does **not** run by default. Put shared logic in ModuleScripts and require them from client/server scripts.
-- **StarterGui + LocalScript**: Clones into each player's PlayerGui. Runs only on that client's machine. All UI logic belongs here or in required client modules.
-- **ReplicatedFirst + LocalScript**: Runs as early as possible on the client (before most other content replicates). Use for loading screens and critical early code.
-- **Actor + Script** (placed inside models): Can run Parallel Luau when the Script uses `RunContext.Client`/`Server`, the Actor is parented to the DataModel, and the code explicitly calls `task.desynchronize()` / `task.synchronize()` (or uses `ConnectParallel()`). Placing a Script inside an Actor alone does not parallelize it. `require()` can be called from parallel contexts only when the module itself is parallel-safe; most engine APIs and many modules are not.
-- Tools have special execution contexts. HopperBins are deprecated/legacy and should not be used for new work.
+Modern Roblox controls where a `Script` executes via `BaseScript.RunContext` (configured in Studio Properties; read-only at runtime):
+- **`Server`**: runs on the server from any non-template container.
+- **`Client`**: runs on each client from any replicated container.
+- **`Plugin`**: runs in Studio plugin context.
+- **`Legacy`**: location-dependent compatibility mode (`Script` in server containers, `LocalScript` in client containers). Prefer explicit `Server` or `Client` for new work.
 
-Modern execution is controlled by `BaseScript.RunContext` (`Legacy`, `Server`, `Client`, `Plugin`). `Legacy` is location-dependent and exists only for backward compatibility; prefer explicit `Server`/`Client` for new code. `RunContext` is set in Studio's Properties window and is read-only at runtime.
+`BaseScript.Enabled` pauses/resumes a script without deleting it. Tools have special execution contexts; `HopperBin` is deprecated.
 
-## Context checking
+## Container layout
 
-Always use:
+- **`ServerScriptService`**: server-only scripts and server modules (never replicates).
+- **`ServerStorage`**: server-only models, maps, and config assets (never replicates).
+- **`ReplicatedStorage`**: shared `ModuleScript`s, `RemoteEvent`/`UnreliableRemoteEvent` folder, shared assets.
+- **`ReplicatedFirst`**: minimal loading-screen scripts that run before `game.Loaded`.
+- **`StarterPlayer/StarterPlayerScripts`** and **`StarterGui`**: per-player client controllers and HUDs.
+- **`Workspace`**: live 3D world (subject to `StreamingEnabled` on clients).
 
-```lua
-local RunService = game:GetService("RunService")
+Always branch shared modules with `RunService:IsServer()` / `RunService:IsClient()`. `RunService:IsStudio()` reports environment only, never authority.
 
-if RunService:IsServer() then
-    -- authoritative logic
-elseif RunService:IsClient() then
-    -- UI, input, prediction, cosmetics
-end
-```
+## Module loading (`require`)
 
-`IsStudio()` detects the environment (Studio vs. live), not runtime context. Use it only for test/development guards, never as a substitute for `IsServer`/`IsClient`.
+Two supported forms:
+1. **Require-by-string** (modern, editor/Lune-friendly):
+   - `require("./Sibling")` → `script.Parent.Sibling`
+   - `require("../Shared/Math")` → `script.Parent.Parent.Shared.Math`
+   - `require("@self/Child")` → `script.Child`
+   - `require("@game/ReplicatedStorage/Config")` → `game.ReplicatedStorage.Config`
+   - **Non-blocking:** throws immediately if the target `ModuleScript` does not exist yet (never waits for replication).
+2. **Instance require:** `require(ReplicatedStorage:WaitForChild("Module"))` when client replication order is not guaranteed.
 
-## Recommended Folder structure
+A `ModuleScript` executes once per side (server vs each client) and caches its return value by reference.
 
-- **ServerScriptService**
-  - DataManager
-  - Economy
-  - GamepassHandler
-  - ServerMain (or multiple small scripts)
+## Parallel Luau (`Actor`)
 
-- **ReplicatedStorage**
-  - Modules (pure functions, constants, types)
-  - SharedAssets (animations, sounds, models that both sides need)
-  - Remotes (folder containing all RemoteEvent/RemoteFunction)
+For CPU-bound math/generation that does not need frequent engine writes:
+1. Parent an `Actor` into the `DataModel` (for example, under `ServerScriptService` or `StarterPlayerScripts`).
+2. Place a `Script` with explicit `RunContext` (`Server` or `Client`) inside the `Actor`.
+3. Call `task.desynchronize()` (or use `:ConnectParallel()`) to enter parallel execution, then `task.synchronize()` before mutating `Instance` properties or calling non-parallel-safe APIs.
 
-- **StarterGui**
-  - MainHUD (ScreenGui)
-  - Menus (multiple ScreenGuis)
-  - ClientControllers (LocalScripts or folders with required modules)
+Placing a script inside an `Actor` alone does not parallelize it. Calling `require()` in parallel requires the target module itself to be parallel-safe.
 
-- **Workspace**
-  - Map, interactive objects, etc.
+## Load order and streaming
 
-- **ServerStorage**
-  - Server-only assets and temporary data.
-
-## Parallel Luau (Actors)
-
-For CPU-heavy work that doesn't need to yield often:
-1. Create an Actor instance.
-2. Parent the Actor to the DataModel.
-3. Put your Script inside the Actor and set its `RunContext` to `Client` or `Server`.
-4. Use `task.desynchronize()` / `task.synchronize()` around the heavy work.
-
-See the multithreading docs for details and limitations.
-
-## Load order
-
-Roblox does not guarantee load order. Always use:
-- `WaitForChild`
-- `FindFirstChild` + defensive checks
-- Proper initialization events or module setup functions
-
-## Script control
-
-- `BaseScript.Enabled` can stop or start a Script/LocalScript without deleting it.
-- A `ModuleScript` runs once per requiring environment and caches its returned value.
-
-## Architecture summary
-
-- Server = truth
-- Client = presentation + input
-- ReplicatedStorage = shared pure logic and assets
-- Clear boundaries + consistent naming prevent most "why doesn't this replicate" and "why can the client do this" bugs.
+Roblox does not guarantee script startup order. Use `WaitForChild(name, timeout)` for replicated dependencies, listen to `CollectionService:GetInstanceAddedSignal` for streamed world objects, and guard client references to distant `Workspace` models when `StreamingEnabled` is on.

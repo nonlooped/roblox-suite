@@ -1,107 +1,74 @@
 ---
 read_when: "Validate remote arguments, enforce cooldowns, or review client prediction"
-last_reviewed: 2026-07-16
+last_reviewed: 2026-12-06
 ---
 
 # Server authority and validation
 
-## Core principle
+> Engine Server Authority guidance (`Workspace.AuthorityMode = Enum.AuthorityMode.Server`) added December 2026 is experimental pending a second human review.
 
-If it can give a player an advantage, the server must be the one that ultimately decides whether it happens.
+**Official sources:**
+- https://create.roblox.com/docs/en-us/scripting/security/security-tactics
+- https://create.roblox.com/docs/en-us/projects/server-authority
+- https://create.roblox.com/docs/en-us/physics/network-ownership
 
-Client can:
-- Send "I want to do X"
-- Predict the result for smooth visuals
-- Display the outcome after server confirmation
+## Server-as-source-of-truth workflow
 
-Server must:
-- Receive the intent
-- Run all the important checks (distance, timing, cost, prerequisites, anti-cheat, etc.)
-- Apply the change (or reject it)
-- Replicate the authoritative result
+For any action affecting shared state, economy, combat, or progression:
 
-## Practical validation checklist (per remote)
+1. **Client** captures input, optionally predicts visuals locally, and sends intent via Remote.
+2. **Server** checks rate limits, player state (alive, not stunned), cooldowns, prerequisites (currency, items, ownership), spatial validity (distance, line-of-sight), and argument sanitization (see [remote-and-bindable-patterns.md](remote-and-bindable-patterns.md#argument-sanitization)).
+3. **Server** mutates authoritative state (server tables / DataStores) and replicates the outcome.
 
-- Is the player alive / in a valid state?
-- Is the action on cooldown?
-- Does the player have the required resources / level / item?
-- Is the target in range / line of sight?
-- Is the data the client sent reasonable (numbers within bounds, instances exist and are valid)?
-- Has this player been rate-limited on this action recently?
-
-Only after all checks pass do you apply the effect and save/persist as needed.
-
-## Common implementation
-
-Many teams keep a "Validator" or "ActionHandler" module on the server that all Remotes funnel through.
-
-Example structure:
 ```lua
 --!strict
--- `actionName` is selected by server code, never copied from a client string.
+-- Select `actionName` on the server per-Remote; never trust a client-chosen key directly.
 local limiter = RateLimiter.default
 
-local function handleAction(player: Player, actionName: string, payload: any)
+local function handleAction(player: Player, actionName: string, payload: unknown)
     local allowed = limiter:canPerform(player, actionName)
-    if not allowed then return end
-
+    if not allowed then
+        return
+    end
     local validator = Validators[actionName]
-    if not validator or not validator(player, payload) then return end
-
+    if not validator or not validator(player, payload) then
+        return
+    end
     Effects[actionName](player, payload)
 end
 ```
 
-## Concrete argument sanitization
+## Engine Server Authority (`Workspace.AuthorityMode`)
 
-Sanitize every value the client sends before trusting it.
+Roblox provides an engine-level **Server Authority** model for competitive physics and movement (shooters, racing, combat) where the server simulates game state and clients only send inputs, eliminating client-owned position/fly/speed exploits.
 
-```lua
-local function sanitizeNumber(value: unknown, min: number, max: number): number?
-    if typeof(value) ~= "number" then return nil end
-    if value ~= value then return nil end -- reject NaN
-    return math.clamp(value, min, max)
-end
+### Required `Workspace` settings
 
-local function sanitizeInstance(value: unknown, expectedClass: string, ancestor: Instance): Instance?
-    if typeof(value) ~= "Instance" then return nil end
-    if not value:IsA(expectedClass) then return nil end
-    if not value:IsDescendantOf(ancestor) then return nil end
-    return value
-end
+Setting `Workspace.AuthorityMode = Enum.AuthorityMode.Server` automatically enables the five required companion settings:
+1. `Workspace.NextGenerationReplication` (enabled)
+2. `Workspace.PlayerScriptsUseInputActionSystem` (enabled)
+3. `Workspace.SignalBehavior = Enum.SignalBehavior.Deferred`
+4. `Workspace.UseFixedSimulation` (enabled)
+5. `Workspace.StreamingEnabled` (enabled)
 
-local VALID_KEYS = { Slot = true, Amount = true }
-local function sanitizeDictionary(value: unknown): { [string]: unknown }
-    if typeof(value) ~= "table" then return {} end
-    local out = {}
-    for k, v in pairs(value :: { [string]: unknown }) do
-        if typeof(k) == "string" and VALID_KEYS[k] then
-            out[k] = v
-        end
-    end
-    return out
-end
-```
+### Prediction, rollback, and animation rules
 
-Instance references from the client can refer to any replicated Instance. Always re-validate the type, ancestry, and whether the player is permitted to interact with that specific object.
+- Clients predict frames ahead of the last server state to hide latency. When authoritative server state differs (a misprediction), the client rewinds and resimulates.
+- Bind synchronized simulation logic with `RunService:BindToSimulation()`, which restricts writes to synchronized simulation state. Trigger visual effects and sounds separately in `RunService.RenderStepped` (or `PreRender`) by reading the simulation result.
+- Because rollback can replace predicted animation tracks, **do not cache `AnimationTrack` references across frames** under Server Authority; look up the live track each frame with `Animator:GetTrackByAnimationId()`.
+- `VRService.AvatarGestures` is unsupported under Server Authority (it relies on client network ownership). Set `VRService.AvatarGestures = false` and, if needed, stream relative head/hand CFrames via `UnreliableRemoteEvent` at 20–30 Hz with server finiteness/reach validation and `IKControl`.
 
-## Network ownership
+## Network ownership (standard mode)
 
-For physics objects (vehicles, projectiles, pushable crates):
-- The network owner simulates the physics.
-- Server can change ownership with `SetNetworkOwner`, which sets ownership for the **entire connected assembly**.
-- Anchored parts are always server-owned; `SetNetworkOwner` cannot override them.
-- Automatic ownership is based on character proximity and client capacity, not simply "nearest player."
-- Use `Workspace.SetNetworkOwnerAuto = false` to disable automatic ownership assignment entirely when you need full manual control (e.g., competitive or tightly-controlled physics).
-- Always validate important outcomes on the server regardless of who owns the physics.
+When not using Engine Server Authority:
+- Anchored parts are always owned by the server; `SetNetworkOwner` cannot reassign them.
+- Unanchored parts default to automatic ownership based on character proximity and client capacity.
+- `BasePart:SetNetworkOwner(player)` transfers ownership of the **entire connected assembly** to `player`; `BasePart:SetNetworkOwner(nil)` locks ownership to the server; `BasePart:SetNetworkOwnershipAuto()` restores automatic assignment.
+- Never trust `Touched` events or velocities from client-owned parts for authoritative damage, scoring, or triggers—re-verify geometry and state on the server.
 
-## When client prediction is acceptable
+## Acceptable client prediction
 
-- Cosmetic animations
-- Local camera work
-- UI state
-- Short-term movement prediction (with server correction)
+- Cosmetic animations, local camera/UI feedback, and short-term movement prediction with server correction.
+- Never predict economy changes, item unlocks, damage application, or quest completion as authoritative.
 
-Never predict economy, unlocks, damage application, or quest progress.
-
-See the [exploits-and-defenses reference](exploits-and-defenses.md) for how to handle the cases where clients try to lie.
+See [exploits-and-defenses.md](exploits-and-defenses.md) for exploit classes and enforcement actions.

@@ -1,76 +1,39 @@
 ---
 read_when: "Review monetization restrictions, paid random items, or purchase security"
-last_reviewed: 2026-10-17
+last_reviewed: 2026-12-06
 ---
 
 # Rules, policies, and security for game passes
 
-## Policy changes in 2026
+> Studio mock-purchase and free-trial notes remain experimental pending a second human review.
 
-As of **May 30, 2026**, cross-experience game pass and developer product sales are disabled. You can no longer sell a pass or dev product from Experience A inside Experience B. Sales on an experience's own details page (EDP) remain available for passes and developer products owned by that experience.
+**Official sources:**
+- https://create.roblox.com/docs/en-us/production/monetization/passes
+- https://create.roblox.com/docs/en-us/production/monetization/robux-transfers
+- https://create.roblox.com/docs/en-us/reference/engine/classes/MarketplaceService
 
-If your game previously relied on cross-experience pass sales (common in donation/tipping games), migrate to experience-specific passes and/or the [Robux Transfers API](https://create.roblox.com/docs/en-us/production/monetization/robux-transfers). `MarketplaceService:PromptRobuxTransferAsync` must be called from the server. Only **Roblox Plus** subscribers can initiate transfers, transfer amounts must be between **10 and 500 Robux**, and the sender cannot equal the receiver. The recipient receives **90%** and the experience earns the other **10%**; Roblox takes no transfer fee. A `BindReceiptHandler` callback must process transfer receipts. Roblox permits items or perks after a successful transfer receipt. Avoiding quid-pro-quo rewards can still be a useful anti-abuse or game-design choice, but it is not a platform requirement.
+## 2026 policy and API changes
 
-> November 2026 testing clarification: experimental pending a second human review. Studio mock purchases do not enforce the same-experience ownership check for passes or developer products. A cross-experience prompt can appear to succeed in Studio and fail in production, even if you own both experiences. Verify that every prompted ID belongs to the current experience before publishing.
->
-> Source: https://create.roblox.com/docs/en-us/reference/engine/classes/MarketplaceService
+- **Cross-experience sales disabled (May 30, 2026):** You cannot sell a pass or developer product owned by Experience A inside Experience B. Sales on an experience's own details page remain supported.
+  - **Studio caveat:** Studio mock purchases do not enforce same-experience ownership checks. A cross-experience prompt can appear to succeed in Studio and fail in production even if you own both experiences. Verify every prompted ID belongs to the current experience before publishing.
+- **Robux Transfers API:** Replaces cross-experience pass donations. Call `MarketplaceService:PromptRobuxTransferAsync(sender, receiverUserId, amount)` from the **server** (`RunContext.Server`). Only **Roblox Plus** subscribers can send, amount must be **10–500 Robux**, and sender cannot equal receiver. Recipient gets **90%**, experience gets **10%** (DevEx-eligible), Roblox takes **0%**. Process both `Enum.ReceiptType.RobuxTransferSender` and `RobuxTransferReceiver` via `MarketplaceService:BindReceiptHandler`, returning `Enum.ReceiptDecision.Processed` or `NotProcessedYet`. Granting perks on receipt is permitted by Roblox; omitting rewards is an optional anti-abuse choice.
+- **Timed purchase options deprecated:** `GetProductInfoAsync` no longer returns `TimedOptions`, and passing `Enum.PurchaseOption.TimedOption` to `PromptBulkPurchase` throws an error. Use `Enum.PurchaseOption.Permanent` or omit `PurchaseOptions`.
 
-## What game passes can and cannot do
+## Paid Random Items and regional compliance
 
-Allowed:
-- Permanent access (VIP areas, servers)
-- Permanent unlocks (items, classes, slots)
-- Cosmetic or quality-of-life upgrades
+Before offering any paid randomized virtual item (loot boxes, gacha, crates), query `PolicyService:GetPolicyInfoForPlayerAsync(player)` on the server and respect:
+- `ArePaidRandomItemsRestricted`: if `true`, hide and block all paid random item flows (whether Robux or Robux-bought currency).
+- `IsPaidItemTradingAllowed`: if `false`, disable trading of paid items for that player.
 
-Restricted / Policy-sensitive:
-- Randomized virtual items / loot boxes (must follow Paid Random Items policy)
-- Anything that could be seen as gambling without proper disclosures
+See [policyservice.md](policyservice.md) for all policy flags.
 
-Passes must comply with Roblox Community Standards.
+## Security rules
 
-### Paid Random Items policy check
-
-Before offering any paid randomized virtual item (loot box, gacha, random crate, etc.), query `PolicyService:GetPolicyInfoForPlayerAsync(player)` and check:
-
-- `ArePaidRandomItemsRestricted`: if true for this user, do not offer paid random items.
-- `IsPaidItemTradingAllowed`: if false, do not allow paid item trading.
-
-Respecting these flags per-player is required by Roblox policy.
-
-## Capability requirements
-
-Do not apply a blanket "API Services required" rule to all `MarketplaceService` purchase APIs. Publish the experience where the relevant product or transfer API requires it, and check that API's current Engine Reference requirements. Enable **Studio Access to API Services** only for APIs that require it and only in a dedicated test experience.
-
-## Security rules (critical)
-
-1. **Prompt on client only.** Never call `PromptGamePassPurchase` from the server in response to untrusted client input.
-2. **Grant on the server.** Treat `PromptGamePassPurchaseFinished` as a signal to recheck. A trial can report success.
-3. **Verify the right state.** Use `UserOwnsGamePassAsync` at the point of access and confirm `GetPassOwnershipAsync(...).Owned` before any permanent award. See the [experimental free-trial guidance](purchase-flow-and-granting.md).
-4. **pcall everything.** Marketplace calls can fail due to network, throttling, or player actions.
-5. **Do not trust client signals.** A RemoteEvent saying "I just bought the pass" must be ignored for granting purposes.
-
-## Data persistence integration
-
-Treat pass access as runtime state. Never persist active access or trial perks. A deliberate one-time bonus needs a separate idempotent grant record after verified paid ownership; the record is not proof of current access. See the [server grant pattern](purchase-flow-and-granting.md#verify-before-granting) and roblox-datastores for persistence.
-
-## Right to be forgotten (RTBF)
-
-If you implement automated data deletion for user requests, include any keys that store pass-related custom data.
-
-Use the Data Stores Manager or Open Cloud to inspect/delete when needed.
-
-## Testing and compliance
-
-- Test the full ownership flow on a test experience.
-- Verify that players who buy the pass while in one server see the benefit when they join a different server.
-- Make sure "Already owns" states are shown correctly so players aren't prompted again.
-- Document what the pass actually gives (in description and in-game UI) to avoid support tickets and policy issues.
-
-## Common violations to avoid
-
-- Granting benefits based only on a client Remote.
-- Selling the same permanent benefit as both a game pass and a developer product (causes confusion and potential policy problems).
-- Hardcoding Robux prices in UI (breaks regional pricing and optimizations).
-- Using passes for temporary effects that should be developer products.
-
-Treat these as a starting checklist, then re-check current policy, threat-model the experience, and test each purchase/receipt path. This guidance cannot guarantee security or policy compliance.
+1. **Prompt on client; verify and grant on server.** Never trust a client Remote claiming a purchase completed.
+2. **Separate access from ownership.** Use `UserOwnsGamePassAsync` at the point of use and `GetPassOwnershipAsync(...).Owned` before any permanent one-time award. See [purchase-flow-and-granting.md](purchase-flow-and-granting.md).
+3. **`pcall` every Marketplace and Policy call.** Network and throttling failures happen in production.
+4. **Assign `ProcessReceipt` once globally** for developer products, and return `PurchaseGranted` only after durable fulfillment succeeds (or `NotProcessedYet` on failure so Roblox retries).
+5. **Never hardcode Robux prices** in UI—read live prices via `GetProductInfoAsync` so regional pricing and price optimization work.
+6. **Do not persist live entitlement.** Treat pass/subscription access as runtime state. Store only an atomic deduplication record for intentional one-time bonuses, and include those keys in Right to Erasure (RTBF) deletion workflows (see [roblox-datastores](../../roblox-datastores/SKILL.md)).
+7. **Capability requirements:** Publish the experience where required; enable **Studio Access to API Services** only for APIs that require it and only on a dedicated test experience.
+8. **Donation/tipping hardening:** Experiences using `PromptRobuxTransferAsync` should rate-limit prompts, validate `receiverUserId`/`amount`, and monitor for alt-account abuse.

@@ -1,83 +1,66 @@
 ---
 read_when: "Write unit tests, mock dependencies, or test client-server flows"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Testing patterns
 
-Official guide: https://roblox.github.io/testez/
+**Official & ecosystem sources:**
+- https://create.roblox.com/docs/en-us/reference/engine/classes/TestService
+- https://create.roblox.com/docs/en-us/projects/file-based-workflows
+- https://github.com/jsdotlua/jest-lua
+- https://github.com/lune-org/lune
 
-## TestEZ
+## Choosing a test approach
 
-The standard Roblox testing framework is [TestEZ](https://github.com/Roblox/testez). It supports nested `describe`/`it` blocks, lifecycle hooks, async tests, and a rich matcher API.
+- **Pure logic (math, state machines, serialization, validation, rate limiters):** Run headless with **Lune** + **Jest-Lua** (or a lightweight spec runner) in CI in under a second—mock engine services at module boundaries.
+- **Engine integration (physics, DataStores, remotes, replication, UI layouts):** Run inside Studio playtest or Team Test using **`TestService`** or **Jest-Lua** invoked via Studio MCP / Open Cloud Luau execution.
+- **Legacy TestEZ:** [Roblox/testez](https://github.com/Roblox/testez) is **archived**. Maintain existing suites as needed, but choose Jest-Lua, Lune, or `TestService` for new work.
 
-```lua
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TestEZ = require(ReplicatedStorage.DevPackages.TestEZ)
+## Jest-Lua (recommended unit/integration framework)
 
-TestEZ.TestBootstrap:run({ game.ReplicatedStorage.Tests })
-```
-
-## When to write tests
-
-- Pure utility functions (math, formatting, validation).
-- Data transformation and serialization logic.
-- State machines with deterministic transitions.
-- Anything that has broken before and must not break again.
-
-## Test structure with TestEZ
+[Jest-Lua](https://github.com/jsdotlua/jest-lua) provides `describe`, `test`/`it`, `expect`, mocks (`jest.fn()`), fake timers, and async support:
 
 ```lua
-describe("MathUtils", function()
-    local clamp
+--!strict
+local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local describe = JestGlobals.describe
+local expect = JestGlobals.expect
+local it = JestGlobals.it
 
-    beforeEach(function()
-        clamp = require(ReplicatedStorage.MathUtils).clamp
-    end)
+local MathUtils = require(ReplicatedStorage.MathUtils)
 
-    it("clamps values", function()
-        expect(clamp(5, 0, 10)).to.equal(5)
-        expect(clamp(-1, 0, 10)).to.equal(0)
-        expect(clamp(11, 0, 10)).to.equal(10)
+describe("MathUtils.clamp", function()
+    it("clamps out-of-range values", function()
+        expect(MathUtils.clamp(5, 0, 10)).toBe(5)
+        expect(MathUtils.clamp(-1, 0, 10)).toBe(0)
+        expect(MathUtils.clamp(11, 0, 10)).toBe(10)
     end)
 end)
 ```
 
-TestEZ matchers include `to.equal`, `to.be.near`, `to.be.a`, `to.throw`, `to.be.ok`, `to.be.truthy`, and more.
+## Headless CI tests with Lune
 
-## Example async test
+[Lune](https://github.com/lune-org/lune) executes standalone Luau scripts outside Studio. Inject fake dependencies (clock, DataStore adapter, Players list) into modules under test so core gameplay/economy logic runs on every commit without launching Studio:
 
-```lua
-it("loads data asynchronously", function()
-    return expect(Promise.resolve(42)).to.equal(42)
-end)
+```bash
+lune run tests/run.luau
 ```
 
-For tests that return a Promise, TestEZ waits for resolution. See TestEZ documentation for the exact async API.
+Pair Lune runs with `stylua --check`, `selene`, and `luau-lsp analyze --platform roblox` using pinned versions in `rokit.toml`.
 
-## Integration vs unit tests
+## In-playtest tests with `TestService`
 
-- **Unit tests** run fast and don't need a running game.
-- **Integration tests** require services, instances, or network state. Run them in Studio play mode.
+Roblox's modern [`TestService`](https://create.roblox.com/docs/en-us/reference/engine/classes/TestService) registers and runs tests during Studio playtests and Team Test servers (not Edit mode or live production servers):
 
-## In-playtest tests with TestService
+- Always guard registration with `if not TestService.Enabled then return end`.
+- Register tests with `TestService:RegisterTest(name, callback, options?)` or group them with `TestService:RegisterSuite(name, options?)` (supports `Tags` and `TimeoutSec`).
+- Call `TestService:RunTestsAsync()` and verify `result.Status == Enum.TestRunStatus.Pass`.
+- Inside callbacks `(testCase, context)`: use `testCase:Check(...)` to record a failure and continue, or `testCase:Require(...)` to abort that test immediately.
+- Legacy `TestService:Error()` is no longer listed as a test API—do not rely on it in new suites.
 
-Roblox documents [TestService](https://create.roblox.com/docs/en-us/reference/engine/classes/TestService) for Studio playtests and Team Test servers, not Edit mode or live servers. Check `TestService.Enabled` before calling the API. Use `RegisterTest()` or `RegisterSuite()` to register callbacks, then `RunTestsAsync()` and check the returned `TestRunResult.Status` against `Enum.TestRunStatus.Pass`. In callbacks, `TestCase:Check()` records a failed comparison and continues; `TestCase:Require()` stops that test on failure.
+## Test hygiene
 
-The current reference no longer lists legacy `TestService:Error()` as a test API. Keep existing TestEZ suites or the standalone runner until you've validated a migration in your Studio build.
-
-## Running tests
-
-- Place TestEZ test scripts under `ReplicatedStorage.Tests` or another discoverable folder.
-- Use `TestEZ.TestBootstrap:run({ folder })` from a single entry point.
-- For CI-style testing, collect all test modules and run them with a single runner.
-- The scripts/TestRunner.lua module is a minimal shim for environments where TestEZ is unavailable.
-
-## Good test habits
-
-- One assertion per behavior.
-- Test edge cases (empty tables, nil, huge values).
-- Keep tests deterministic; avoid randomness.
-- Clean up any instances created during tests.
-- Use `beforeEach`/`afterEach` for shared setup and teardown.
-- Mock engine services for unit tests instead of relying on the live data model.
+- Inject dependencies (time source, services, remotes) so unit tests stay deterministic and avoid real network/DataStore I/O.
+- Clean up created `Instance`s and connections in `afterEach` / teardown blocks.
+- Keep `scripts/TestRunner.lua` only as a zero-dependency fallback when neither Jest-Lua nor `TestService` is available.

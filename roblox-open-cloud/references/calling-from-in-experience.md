@@ -1,105 +1,79 @@
 ---
 read_when: "Call supported Open Cloud endpoints through HttpService and handle retries"
-last_reviewed: 2026-07-16
+last_reviewed: 2026-12-06
 ---
 
 # Calling Open Cloud from in-experience
 
-**Official source:** https://create.roblox.com/docs/en-us/cloud-services/http-service
+**Official sources:**
+- https://create.roblox.com/docs/en-us/cloud-services/http-service
+- https://create.roblox.com/docs/en-us/cloud-services/secrets
+- https://create.roblox.com/docs/en-us/cloud/reference/rate-limits
 
-A subset of Open Cloud endpoints is callable from inside a live game server via `HttpService`. This lets you do things like update group memberships, manage bans, or publish universe messages from within the experience without an external server.
+A server script can call a supported subset of Open Cloud endpoints through `HttpService` without hosting an external proxy.
 
-## Prerequisites
+## Prerequisites and hard constraints
 
-1. **Allow HTTP Requests** in Experience Settings (Studio → Game Settings → Security, or the dashboard).
-2. **Create an API key** with the scopes for the endpoints you'll call.
-3. **Save the key to a Secrets Store** and retrieve it with `HttpService:GetSecret("APIKey")`. Never hardcode a key in a script. Client-visible scripts are exploitable and the key would leak.
-
-## Constraints
-
-- Only the `x-api-key` and `content-type` headers are allowed.
-- `x-api-key` must be a `Secret` datatype (from `HttpService:GetSecret`), not a plain string.
-- The `..` string is **not allowed** in URL path parameters. Data stores or entries whose key/name contains `..` are unreachable from `HttpService`.
-- HTTPS only. Ports below 1024 blocked except 80 and 443; port 1194 blocked.
-- HTTP/2 is used automatically when available. Send header names in lowercase.
+1. Enable **Allow HTTP Requests** in Experience Settings.
+2. Store the API key in Roblox's **Secrets Store** and read it with `HttpService:GetSecret("APIKey")`. Never hardcode keys or call from client scripts.
+3. **Allowed headers:** only `x-api-key` (must be a `Secret` datatype, not a string) and `content-type`. Send header names in lowercase (HTTP/2 is used automatically).
+4. **URL restrictions:** `".."` is disallowed anywhere in URL path parameters (DataStore names or keys containing `..` cannot be accessed via `HttpService`). HTTPS only; ports below 1024 (except 80/443) and port 1194 are blocked.
+5. **Do not apply IP allowlists** to keys used by game servers.
 
 ## Rate limits
 
-- **2500 Open Cloud requests per minute** per game server. Exceeding stalls request methods for ~30 seconds; `pcall` may fail with "Number of Open Cloud requests exceeded limit."
-- Open Cloud requests do **not** count against the separate 500-req/min general HTTP limit.
-- Each endpoint also has a per-key-owner limit enforced regardless of caller.
+- **2,500 Open Cloud requests/minute** per game server (separate from the 500 req/min general HTTP limit). Exceeding stalls requests for ~30 seconds and may fail `pcall` with `Number of Open Cloud requests exceeded limit`.
+- Endpoint-level per-key-owner limits still apply across all callers.
+- Open Cloud v2 Data Store calls also draw from the shared experience DataStore pool.
 
-## Supported endpoints (subset)
+## Supported endpoint categories
 
-The full list is in the official doc; categories include:
-- **Assets**: `GetAsset`, `ListAssetVersions`, `GetAssetVersion`.
-- **Bans/blocks**: `ListUserRestrictions`, `GetUserRestriction`, `UpdateUserRestriction` (place and universe scoped), `ListUserRestrictionLogs`.
-- **Configs**: CreatorConfigs draft/publish/revision flow.
-- **Creator Store**: product CRUD + search.
-- **Developer products**: create/update/get/list configs.
-- **Game passes**: create/update/get/list configs.
-- **Data & memory stores**: data stores (list/snapshot/entries CRUD/increment/revisions), memory stores (sorted maps, queues, flush), ordered data stores (CRUD/increment).
-- **Groups**: get, memberships, roles, join requests, shout.
-- **Inventories**: `ListInventoryItems`.
-- **Luau execution**: `CreateLuauExecutionSessionTask` (privileged).
-- **Notifications**: `CreateUserNotification`.
-- **Places**: get/update place, get/update instance.
-- **Universes**: get/update, publish message, restart servers.
-- **Users**: get, generate thumbnail.
+- **Assets:** `GetAsset`, `ListAssetVersions`, `GetAssetVersion`
+- **Bans/restrictions:** `ListUserRestrictions`, `GetUserRestriction`, `UpdateUserRestriction`, `ListUserRestrictionLogs`
+- **Configs:** CreatorConfigs draft/publish/revision endpoints
+- **Creator Store:** product CRUD and search
+- **Data & Memory Stores:** Data Stores v2 (list, snapshot, entry CRUD, increment, revisions), Ordered Data Stores v2, Memory Stores (sorted maps, queues, hash maps, flush)
+- **Groups:** get, memberships, roles, join requests, shout
+- **Inventories & Users:** `ListInventoryItems`, `GetUser`, `GenerateUserThumbnail`
+- **Monetization:** game pass and developer product configs
+- **Notifications, Places & Universes:** `CreateUserNotification`, place/instance get/update, `PublishUniverseMessage`, `RestartUniverseServers`
+- **Luau execution:** `CreateLuauExecutionSessionTask` (privileged)
 
-New endpoints are added to the supported list over time; check the official doc for the current set.
+Check the official `HttpService` doc for newly added endpoints before building an external proxy.
 
-## Pattern
+## Server request pattern
 
 ```lua
 --!strict
 local HttpService = game:GetService("HttpService")
 
-local function callOpenCloud(method: string, path: string, body: any?)
-    local response
-    local ok, err = pcall(function()
-        response = HttpService:RequestAsync({
+local function callOpenCloud(method: string, path: string, body: any?): (boolean, any)
+    local ok, response = pcall(function()
+        return HttpService:RequestAsync({
             Url = `https://apis.roblox.com/cloud/v2/{path}`,
             Method = method,
             Headers = {
-                ["Content-Type"] = "application/json",
-                ["x-api-key"] = HttpService:GetSecret("APIKey"), -- Secret
+                ["content-type"] = "application/json",
+                ["x-api-key"] = HttpService:GetSecret("APIKey"),
             },
             Body = if body ~= nil then HttpService:JSONEncode(body) else nil,
         })
     end)
     if not ok then
-        warn("Open Cloud request failed:", err)
-        return false, nil
+        warn("Open Cloud transport failed:", response)
+        return false, response
     end
     if not response.Success then
-        warn(`Open Cloud error {response.StatusCode}: {response.StatusMessage}`)
+        warn(`Open Cloud HTTP {response.StatusCode}: {response.StatusMessage}`)
         return false, response
     end
     return true, response
 end
 ```
 
-## Best practices (official)
+## Retry and operational rules
 
-- **pcall everything** and handle failures with a plan (retry, degrade, alert).
-- Retry safe reads by default, but require endpoint-specific idempotency semantics before retrying mutations. A transport error or 5xx can occur after a mutation was processed.
-- On HTTP 429, honor `retry-after` first and `x-ratelimit-reset` when available; use bounded exponential backoff only when the response supplies no delay.
-- Return the last response/error, and never sleep after the final attempt. Only send an idempotency header when both the endpoint and the in-experience header allowlist support it.
-- **Batch where possible**: aggregate per-player data into one request if a bulk endpoint exists.
-- Validate and sanitize all received data.
-- Monitor via the **Observability Dashboard** (Creator Hub → Monitoring). Request Count and Response Time charts, filterable by request type, status, and endpoint.
-
-## When *not* to use this
-
-- For data store operations available through `DataStoreService`, use the engine API. It has budget integration and does not consume the 2500/min `HttpService` Open Cloud budget.
-- For monetization prompts/grants: use in-engine `MarketplaceService`.
-- For anything the client can see the source of: keys in client scripts are exploitable.
-
-Use `HttpService` + Open Cloud when the in-engine API genuinely can't do the thing (group management, external-triggered bans, universe-wide message publish from a specific server, etc.).
-
-## Sources
-
-- https://create.roblox.com/docs/en-us/cloud-services/http-service
-- https://create.roblox.com/docs/en-us/cloud-services/secrets
-- https://create.roblox.com/docs/en-us/cloud/reference/rate-limits
+- Prefer `DataStoreService` and `MarketplaceService` for anything the engine API already handles.
+- Retry safe reads by default; retry mutations only when endpoint idempotency is guaranteed (a transport error or 5xx can occur after the mutation committed).
+- On HTTP 429, honor `retry-after`, then `x-ratelimit-reset`, before bounded exponential backoff. Retain the last response/error and never sleep after the final attempt.
+- Batch requests where endpoints support it, validate all response data, and track volume/latency in **Creator Hub → Monitoring → Observability**.

@@ -1,37 +1,22 @@
 ---
 read_when: "Combine purchases with persistence, or animation with effects and UI"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Cross-skill integration patterns
 
-## Data + client-server + monetization
+## Monetization + DataStores + Networking
 
-- Client prompts purchase (roblox-gamepasses skill).
-- The server rechecks paid ownership after `PromptGamePassPurchaseFinished` and on join before any permanent purchase bonus. If you save a one-time bonus, record it atomically with its deduplication marker (roblox-datastores skill).
-- Recheck active access when a perk is used. Do not save trial benefits or use a saved ownership flag as authorization. See [pass granting](../../roblox-gamepasses/references/purchase-flow-and-granting.md).
-- All sensitive Remotes that touch money or perks go through validation + rate limiting (roblox-networking skill).
+- Client prompts pass/product/subscription purchase ([roblox-gamepasses](../../roblox-gamepasses/SKILL.md)).
+- Server verifies paid ownership (`GetPassOwnershipAsync(...).Owned`) or fulfills receipts (`ProcessReceipt` / `BindReceiptHandler`), and persists any one-time award atomically with its deduplication key via `UpdateAsync` ([roblox-datastores](../../roblox-datastores/SKILL.md)).
+- Recheck active pass/subscription access at point of use; never persist active trials or treat client Remotes as proof of purchase ([roblox-networking](../../roblox-networking/SKILL.md)).
 
-## Animation + particles + UI
+## Animation + VFX + Audio + UI
 
-- Animation marker "AbilityCast" fires (animation skill).
-- Handler spawns a 3D particle burst at a rig Attachment (roblox-vfx skill).
-- Same handler or a follow-up tween starts a UI cooldown ring or floating text using CanvasGroup + tweens (roblox-user-interfaces + roblox-animation skills).
-- For 3D previews in a shop UI, use a ViewportFrame containing a rig model (note that ViewportFrame does not render ParticleEmitter, Beam, Trail, or most 3D effects; use 2D UI particles for overlay effects instead) (user-interfaces particles-in-ui reference).
+- Author named markers (`GetMarkerReachedSignal`) on animations ([roblox-animation](../../roblox-animation/SKILL.md)) to fire local client VFX bursts (`Emit()` on a rig `Attachment`; [roblox-vfx](../../roblox-vfx/SKILL.md)), audio cues ([roblox-audio](../../roblox-audio/SKILL.md)), and UI feedback tweens ([roblox-user-interfaces](../../roblox-user-interfaces/SKILL.md)).
+- Always validate gameplay outcomes (damage windows, hitboxes, stamina) on the server—markers are presentation cues, not authority.
+- For 3D shop/inventory previews in UI, use a `ViewportFrame` (remember 3D `ParticleEmitter`, `Beam`, `Trail`, and `Light` do not render inside `ViewportFrame`; overlay 2D UI particles instead).
 
-## roblox-core + everything
+## Cross-system profiling
 
-`roblox-core` is the base layer. Every other skill assumes you:
-- Acquire services correctly with `GetService`.
-- Know which code runs on client vs server.
-- Understand what data can actually be stored in DataStores.
-- Use proper module loading and initialization patterns.
-
-Load `roblox-core` first when the task is broad.
-
-## Performance across skills
-
-- Profile animation, particles, and transparent UI together on mobile; their combined cost can exceed the frame budget.
-- Use the performance notes in each skill (especially particles and UI).
-- Profile with Developer Console + MicroProfiler.
-- Reduce simultaneous effects when their combined cost exceeds the frame budget.
+Profile animations, particles, audio effects, and transparent UI **together** on low-end mobile devices with MicroProfiler and Scene Analysis ([roblox-testing](../../roblox-testing/SKILL.md))—each subsystem may look cheap alone while their combined fill-rate and worker-thread time exceed the 16.67 ms budget.

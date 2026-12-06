@@ -1,73 +1,51 @@
 ---
 read_when: "Port an existing place, export Studio changes, or build in CI"
-last_reviewed: 2026-07-09
+last_reviewed: 2026-12-06
 ---
 
 # Workflows and syncback
 
-Official docs:
+**Official sources:**
+- https://create.roblox.com/docs/en-us/projects/file-based-workflows
+- https://create.roblox.com/docs/en-us/projects/rojo/syncback
+- https://create.roblox.com/docs/en-us/cloud/guides/usage-place-publishing
 - https://rojo.space/docs/v7/getting-started/existing-game/
-- https://rojo.space/docs/v7/workflows/
-- https://github.com/rojo-rbx/rojo/releases (syncback details; docs may lag new features)
 
-## Collaboration models (docs status)
+## Choosing a team workflow
 
-The official "Recommended Workflows" page distinguishes:
+1. **Studio-native + Script Sync:** The Roblox place is the source of truth; Script Sync mirrors scripts into Git. Simplest for small teams.
+2. **Partially managed Rojo:** Git owns scripts/code; Studio/Team Create owns maps, terrain, and UI. Preferred default for most multi-person teams.
+3. **Fully managed Rojo:** Git + CI builds the entire place (`.rbxl`/`.rbxlx`) hermetically. Best for multi-place universes or larger engineering teams.
 
-- **Partially managed Rojo**: Rojo owns scripts (and maybe some instances); world/building may stay in Team Create.
-- **Fully managed Rojo**: entire place comes from the filesystem/build pipeline (CI-friendly, hermetic builds).
+Always set `servePlaceIds` / `blockedPlaceIds` so live sync cannot overwrite the wrong place.
 
-Those pages are still marked **TODO** in places on rojo.space. Practical guidance from Getting Started + release notes:
+## Exporting Studio changes with `rojo syncback` (7.7+)
 
-- Prefer **per-developer places** for live sync rather than many people connecting Rojo into one Team Create session when possible.
-- Use `servePlaceIds` / `blockedPlaceIds` so a project cannot overwrite the wrong place.
-- Use Git (or another VCS) on the filesystem tree as the source of truth for managed instances.
-- For production deploy automation, `rojo build` / `rojo upload` (cookie or Open Cloud) from CI; see the Desert Bus 2077 sample linked from the docs: https://github.com/Roblox/desert-bus-2077
+`rojo syncback` is a **one-time snapshot import** from a saved `.rbxl`/`.rbxlx`/`.rbxm` file into a Rojo project—not continuous two-way sync.
 
-## Porting an existing game
-
-### Prepare in Studio first
-
-Filesystem layout works best when code is not scattered inside arbitrary GUI/parts/tools duplicates:
-
-- Move logic into `ReplicatedStorage`, `ServerScriptService`, `StarterPlayer`, etc.
-- Replace copy-pasted scripts with modules + `CollectionService` tags where appropriate.
-
-### `rojo syncback` (Rojo 7.7+)
-
-Converts instances from a place/model file **into** paths defined by an existing project:
+> **Warning:** Syncback creates, rewrites, and deletes files on disk. Always run it on a clean Git branch and preview changes first with `--dry-run --list`.
 
 ```bash
-rojo syncback path/to/project --input path/to/file.rbxl
-rojo syncback . --input place.rbxlx --dry-run --list
-rojo syncback . --input place.rbxl -y
+rojo syncback syncback.project.json --input place.rbxl --dry-run --list
+rojo syncback syncback.project.json --input place.rbxl
 ```
 
-Rules:
-
-- Only instances that are **referenced in the project tree or descendants of those nodes** are written. If you want Workspace children, `Workspace` (or a `$path` under it) must appear in the project.
-- Many teams keep a **separate project file** used only for syncback so the serve/build project stays lean.
-- Flags: `--list` (plan to stdout), `--dry-run` (no writes), `-y` / `--non-interactive` (skip confirm).
-
-#### `syncbackRules` on the project
+Syncback only walks instances at or under nodes defined in the project's `tree`. Keeping a dedicated `syncback.project.json` lets you scope imports (for example, one `Level` model) without exposing every service.
 
 ```json
 {
   "name": "MyGame",
   "tree": {
     "$className": "DataModel",
-    "ServerScriptService": { "$path": "src/ServerScriptService" },
-    "ReplicatedStorage": { "$path": "src/ReplicatedStorage" }
+    "Workspace": {
+      "Level": { "$className": "Model", "$path": "src/Level" }
+    }
   },
   "syncbackRules": {
-    "ignoreTrees": [
-      "ServerStorage/ImportantSecrets"
-    ],
-    "ignorePaths": [
-      "src/ServerStorage/Secrets/*"
-    ],
+    "ignoreTrees": ["ServerStorage/Secrets"],
+    "ignorePaths": ["src/Level/Generated/**"],
     "ignoreProperties": {
-      "BasePart": ["Color"]
+      "Instance": ["SerializedOverrides", "ExplorerIconContent"]
     },
     "syncCurrentCamera": false,
     "syncUnscriptable": true,
@@ -76,62 +54,24 @@ Rules:
 }
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `ignoreTrees` | Paths in the **Roblox file** to skip. |
-| `ignorePaths` | Paths on the **filesystem** to skip (gitignore-style negation supported in recent releases). |
-| `ignoreProperties` | Per-class property names not written back. |
-| `syncCurrentCamera` | Include Workspace CurrentCamera; default **false**. |
-| `syncUnscriptable` | Include properties the Studio plugin cannot set; default **true**. |
-| `ignoreReferents` | If true, skip referent properties (e.g. `Model.PrimaryPart`); default **false** (include them). |
+- `ignoreTrees`: Roblox paths to skip; `ignorePaths`: filesystem globs to skip (supports `!` negation).
+- `syncCurrentCamera` (default `false`), `syncUnscriptable` (default `true`), `ignoreReferents` (default `false` — keeps refs like `Model.PrimaryPart`; ensure target instances live inside the synced tree).
+- Alternatives for custom conversions: [Lune](https://github.com/lune-org/lune) scripts or [rbxlx-to-rojo](https://github.com/rojo-rbx/rbxlx-to-rojo).
 
-Actors and bindable/remote event/function variants may sync back as JSON files (7.7+). Rojo 7.7.0 fixed a bug involving referent properties that pointed outside the syncback set. Include those targets in the tree when you need their references.
+## CI build and Open Cloud publishing
 
-### Other porting tools (official docs)
-
-- [rbxlx-to-rojo](https://github.com/rojo-rbx/rbxlx-to-rojo): automated porting helper.
-- [Lune](https://github.com/lune-org/lune): scriptable pipelines for large/complex conversions.
-
-### Leaving Rojo
-
-Edit the built place in Studio and stop using the filesystem tree. Rojo produces normal place and model files.
-
-## Plugin settings (behavioral)
-
-From release notes / plugin UX (verify in your plugin version):
-
-- **Open Scripts Externally**: open script edits in the system editor.
-- **Two-Way Sync**: experimental; not reliable for source control.
-- **Patch confirmation** modes (Initial / Always / Large Changes / Unlisted PlaceId).
-- **Sync reminder** when reconnecting to a previously synced place (Forget option in recent plugin).
-- **Auto Connect** / playtest-related options: experimental; may break when Studio changes.
-
-## CI / hermetic builds
-
-Typical pipeline:
-
-1. Install pinned Rojo (Rokit or binary).
-2. `rojo build -o place.rbxlx` (or `.rbxl`).
-3. Upload via Open Cloud (`rojo upload --api_key ... --universe_id ... --asset_id ...`) or your own uploader.
-4. Keep secrets in the CI secret store, never in the repo.
-
-## Combining with other Studio tools
-
-| Tool | Role vs Rojo |
-| --- | --- |
-| **Rojo** | Project file + filesystem middleware → build/serve/syncback. |
-| **Script Sync** | Studio-native folder mapping with its own suffixes (`.server.luau`, `.local.luau`, etc.). Different convention; do not mix naming blindly. |
-| **Studio MCP** | Agent control plane (inspect, execute Luau, playtest). Complements Rojo; does not replace project format. |
-
-See [roblox-mcp/SKILL.md](../../roblox-mcp/SKILL.md) for MCP + Script Sync.
+Typical pipeline (pin versions in `rokit.toml`):
+1. `stylua --check`, `selene`, `rojo sourcemap --output sourcemap.json`, `luau-lsp analyze --platform roblox --sourcemap sourcemap.json`, and headless `lune` unit tests.
+2. `rojo build -o build.rbxl` (for partially managed places, a Lune deploy script can download Dev, strip `PackageLink`s to freeze packages, and upload to Stable).
+3. Publish via Open Cloud (`PATCH https://apis.roblox.com/assets/v1/assets/{placeId}` with `published: true` or `rojo upload --api_key ... --universe_id ... --asset_id ...`):
+   - Requires **`universe:publish`** (and **`universe-places:write`** if also saving unpublished versions with `published: false`).
+   - **Must be a user-owned API key**—group-owned keys cannot be granted `universe:publish`. Store keys and place IDs in CI secrets only.
 
 ## Common failure modes
 
 | Symptom | Check |
 | --- | --- |
-| Plugin won't connect | CLI major matches plugin; `rojo serve` running; host/port; firewall; Host allowlist if non-local. |
-| Wrong place overwritten | Set `servePlaceIds` / `blockedPlaceIds`. |
-| Scripts wrong class | `emitLegacyScripts` and file suffix (`.server` / `.client` / `.plugin`). |
-| Properties missing after sync | Live-sync type limits; rebuild place. |
-| Syncback wrote nothing | Target services missing from project `tree`; path ignore rules too broad. |
-| Nested project ignored syncRules | Sync rules reset per project file; redeclare. |
+| Plugin fails to connect | CLI and plugin both on 7.x; `rojo serve` running; port/firewall; `serveAllowedHosts` if non-local |
+| Scripts get wrong class | `emitLegacyScripts` setting and file suffix (`.server`/`.client`/`.plugin`) |
+| Properties missing after live sync | Live-sync limitation; rebuild with `rojo build` |
+| Syncback produced no files | Target service/model missing from project `tree` or excluded by `ignoreTrees`/`ignorePaths` |

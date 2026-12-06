@@ -1,77 +1,36 @@
 ---
 read_when: "Build 2D particle effects or combine UI with 3D previews"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
-# Particles and effects inside UI
+# Particles and 2D effects in UI
 
-The 3D `ParticleEmitter` belongs under a BasePart or Attachment. It does not render in GUI hierarchies or inside a ViewportFrame's 3D scene.
+**Official sources:**
+- https://create.roblox.com/docs/en-us/ui/2D-particle-emitters
+- https://create.roblox.com/docs/en-us/ui/animated-images
+- https://create.roblox.com/docs/en-us/ui/viewport-frames
 
-## Native UI particles (beta)
+3D `ParticleEmitter`, `Beam`, `Trail`, and `Light` instances do **not** render in `ScreenGui` hierarchies or inside `ViewportFrame`s. Use one of the 2D approaches below.
 
-Enable **UI Particles** in Studio Beta Features. Parent a [ParticleEmitter2D](https://create.roblox.com/docs/en-us/ui/2D-particle-emitters) to a `GuiObject` in a `ScreenGui`, `SurfaceGui`, or `BillboardGui`. Set `Enabled` and `Rate` for continuous effects, or call `Emit()` for a burst. `Size` is an offset-unit sequence; each value is half the rendered particle size. Test on target clients before relying on the beta. If it is unavailable, use the scripted pool below.
+## 1. Native `ParticleEmitter2D` (Studio beta)
 
-## Technique 1: scripted 2D particle pools (most common for HUD/rewards)
+Enable **UI Particles** under **File → Beta Features**. Parent a `ParticleEmitter2D` to any `GuiObject` inside a `ScreenGui`, `SurfaceGui`, or `BillboardGui`:
+- Renders above the parent's `UIStroke` and inset shadows.
+- Configure `TextureContent`, `Color` (`ColorSequence`), `Size` (`NumberSequence` in offset units where each value is **half** the rendered particle size), `Transparency`, `Lifetime`, `Speed`, `Acceleration`, `Drag`, and `Rate`, or trigger bursts via `:Emit()`.
+- Verify client rollout status before shipping; keep a scripted pool fallback when targeting non-beta clients.
 
-Create a small pool of ImageLabel (or Frame with UIGradient/UIStroke) instances, usually inside a CanvasGroup or dedicated "Effects" Frame.
+## 2. Scripted 2D particle pools (production fallback)
 
-On demand (button click, reward, hit marker, level up, etc.):
-- Take a pooled instance.
-- Set its Image, initial Position (scale), Size, Transparency, Rotation, Color.
-- Tween several properties over a short lifetime (Position in a direction or with gravity simulation, Size, Transparency to 1, Rotation).
-- On tween Completed or after a lifetime, reset and return to pool.
+Preallocate a fixed pool of `ImageLabel` instances inside a dedicated effects `Frame` (see `scripts/UIParticlePool.lua`):
+- On burst (click, reward, hit marker, animation marker), grab pooled instances, configure Scale position/size/image/color, tween via `TweenService`, and recycle on completion instead of creating/destroying instances.
+- Cap concurrent particles (30–80 depending on device), use small alpha PNGs, and profile overdraw at Graphics Quality 1.
 
-**Advantages:** Full control, cheap, easy to integrate with UI layouts and tweens from the animation skill.
-**Performance notes:** 
-- Cap the maximum concurrent particles (e.g. 30-80 depending on device).
-- Recycle instead of Destroy/Instance.new every time.
-- Use small, low-resolution textures with alpha.
-- Test at lowest graphics quality: transparent overdraw adds up fast.
+## 3. Animated 2D sprites (`AnimatedImage` + `AnimationPlayer`, Studio beta)
 
-Many community assets exist (Emitter2D style), but a simple hand-rolled pool inside a ModuleScript is more maintainable and customizable.
+Enable **AnimatedImage** under **File → Beta Features** (Studio-only during beta; cannot publish yet). Imports Aseprite (`.aseprite`/`.ase` tags → named clips), GIF, or sliced spritesheets as `Enum.AssetType.AnimatedImage`, played by an `AnimationPlayer` child of an `ImageLabel` (`AnimationContent`, `AutoPlay`, `Loop`, `Speed`, `:Play()`/`:Pause()`/`:Stop()`, `:SetParameter("Clip", "Walk")`).
 
-## Technique 2: ViewportFrame + 3D content (best for "3D in UI")
+## 4. `CanvasGroup`, `UIStroke`, `UIGradient`, and `ViewportFrame` overlays
 
-1. Place a ViewportFrame inside your ScreenGui (or a panel).
-2. Give it a CurrentCamera.
-3. Parent a small "effect world" model directly to the ViewportFrame (there is no separate `.World` property) containing parts, meshes, and optionally a small rigged model playing an AnimationTrack or driven by IKControl.
-4. Tween the ViewportFrame's own Size/Position/GroupTransparency (via a parent CanvasGroup) for entrance/exit.
-5. Or tween things *inside* the viewport (camera CFrame for a sweeping reveal, part positions, rig poses).
-
-**Important:** Real `ParticleEmitter`, `Beam`, `Trail`, and `Light` objects do **not** render inside `ViewportFrame`. Use the viewport's built-in `Ambient`, `LightColor`, and `LightDirection` properties for lighting, or fake particle effects with scripted ImageLabels/CanvasGroup techniques from this reference.
-
-**Gotchas:**
-- ViewportFrames have a non-trivial cost. Don't have 5 of them active and visible at once on mobile.
-- Lighting inside the viewport is independent: match or deliberately contrast with the main scene.
-- Size the internal content appropriately so it doesn't require extreme camera distances.
-
-## Technique 3: CanvasGroup + group effects + UIStroke / gradient animation
-
-- Wrap a panel or icon in a CanvasGroup.
-- Rapidly tween GroupTransparency + GroupColor3 for "flash", "dissolve", or "pop" group effects.
-- Animate a UIStroke's Thickness/Color/Transparency in a loop (or via a short tween sequence) for energy/shimmer borders.
-- Combine with a UIGradient whose offset or color keys are tweened for moving highlight or charging effects.
-
-CanvasGroup allocates a render target proportional to its on-screen size. Compare its cost with individual ImageLabel particles; large or stacked CanvasGroups can be expensive.
-
-## Technique 4: text + MaxVisibleGraphemes + supporting particles
-
-The typewriter effect (detailed in the animation skill's ui-tweens reference) can be augmented with tiny per-character "dust" or "spark" ImageLabels that are created, tweened outward/upward with slight random variation, and then cleaned up.
-
-This gives a very high-production "magical text" or "holographic" feel without heavy cost.
-
-## Integration with the rest of the toolset
-
-- Drive UI particle bursts from AnimationTrack markers (see roblox-animation skill). A "FootStep" or "AbilityCast" marker can call a function that spawns the appropriate 2D reward burst or ViewportFrame effect.
-- Combine with roblox-vfx best practices (flipbooks, proper transparency sequences, low rate + clever size, WindAffectsDrag where relevant) when driving effects from animation markers. Remember that real ParticleEmitters/Beams/Trails do not render inside ViewportFrame.
-- Respect the performance guidance in the roblox-core skill (fill rate, overdraw, mobile caps).
-
-## Concrete starter pattern (2D pool)
-
-See `scripts/UIParticlePool.lua` for a basic example module. Typical API:
-- `pool:emit(config)` where config contains texture, count, lifetime, velocity range, size range, color, etc.
-- Internally grabs from pool, tweens, schedules return.
-
-Always profile. The difference between "a few tasteful particles" and "it looks like a particle bomb went off" is the difference between smooth 60 fps on phone and a slideshow.
-
-These techniques, used judiciously and synchronized via the animation and UI systems, are what make interfaces feel like a living part of the experience rather than static menus.
+- Tween `CanvasGroup.GroupTransparency` / `GroupColor3` for whole-panel flashes or dissolves.
+- Animate `UIGradient.Offset` (with `Linear`/`Radial`/`Elliptical`/`Conical` and `TileMode`) or `UIStroke` thickness/color for shimmer borders and charge meters.
+- Embed 3D rigs/items in a `ViewportFrame` (`CurrentCamera` + `Ambient`/`LightColor`/`LightDirection`) and layer 2D particles over the frame to replace unsupported 3D emitters.

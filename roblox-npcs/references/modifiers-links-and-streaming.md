@@ -1,56 +1,26 @@
 ---
 read_when: "Route NPCs through special regions or handle streamed geometry"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Modifiers, links, and streaming
 
-Official guide: https://create.roblox.com/docs/en-us/characters/pathfinding
+**Official sources:**
+- https://create.roblox.com/docs/en-us/characters/pathfinding
+- https://create.roblox.com/docs/en-us/workspace/streaming
 
 ## PathfindingModifier
 
-A `PathfindingModifier` is an instance placed on an anchored, non-colliding part to influence path cost or traversability.
-
-Properties:
-- `Label`: string key referenced in `CreatePath` `Costs`.
-- `PassThrough`: if `true`, the volume is ignored by the navmesh and treated as traversable empty space. The pathfinder can route straight through it; your NPC code is responsible for actually opening the door, climbing, etc.
-
-### Region modifier example
-
-To mark a dangerous zone that NPCs should avoid:
-
-1. Create an anchored part covering the region.
-2. Set `CanCollide = false`.
-3. Add a `PathfindingModifier` with `Label = "DangerZone"`.
-4. In `CreatePath`:
-
-```lua
-Costs = {
-    DangerZone = math.huge,
-}
-```
-
-### Pass-through example
-
-To let a zombie path through a closed door it cannot actually open:
-
-1. Create an anchored part covering the door.
-2. Set `CanCollide = false`.
-3. Add a `PathfindingModifier` with `PassThrough = true`.
-
-The path will route through the door; your NPC code can then play an animation or sound.
+Place a `PathfindingModifier` inside an `Anchored = true`, `CanCollide = false` part covering a region:
+- `Label`: key matched in `CreatePath({ Costs = { ... } })`. Set cost to `math.huge` to block entry, or `< 1` to prefer the region.
+- `PassThrough = true`: makes the navmesh ignore obstacles inside the volume (e.g. a closed door that the NPC will open on arrival).
 
 ## PathfindingLink
 
-Links connect two `Attachment`s and allow traversal that the navmesh would not normally support.
-
-Setup:
-1. Create `Attachment0` and `Attachment1` on different parts.
-2. Create a `PathfindingLink` in workspace.
-3. Set `Attachment0`, `Attachment1`, and `Label`.
-4. Optionally set `IsBidirectional`.
+Connects `Attachment0` and `Attachment1` across gaps the navmesh cannot walk (boats, teleporters, ladders, one-way jumps):
 
 ```lua
+--!strict
 local link = Instance.new("PathfindingLink")
 link.Attachment0 = attachmentA
 link.Attachment1 = attachmentB
@@ -59,51 +29,9 @@ link.IsBidirectional = true
 link.Parent = workspace
 ```
 
-In your pathfinder:
-
-```lua
-Costs = {
-    Water = 20,
-    UseBoat = 2,
-}
-```
-
-When the waypoint label is `"UseBoat"`, trigger your custom action, then continue along the path:
-
-```lua
-local function onUseBoat(agent, waypoint)
-    local boat = findBoatNear(waypoint.Position)
-    seatAgent(agent, boat)
-    moveBoat(boat, waypoint.Position)
-    unseatAgent(agent)
-end
-
--- In your path follower:
-if waypoint.Label == "UseBoat" then
-    onUseBoat(agent, waypoint)
-end
-```
+Include `UseBoat = 2` in `Costs`, then check `if waypoint.Label == "UseBoat"` in your waypoint follower to run custom traversal before advancing.
 
 ## Streaming compatibility
 
-Server-side pathfinding is unaffected by streaming.
-
-Client-side pathfinding:
-- Compute paths to persistent models when possible.
-- Listen for `workspace.PersistentLoaded`.
-- Recompute paths if streamed obstacles block the way.
-
-```lua
-workspace.PersistentLoaded:Connect(function(persistentModel)
-    if persistentModel.Name == "ImportantDestination" then
-        -- safe to reference now
-    end
-end)
-```
-
-## Limitations recap
-
-- Max direct distance: 3,000 studs.
-- Max nodes: ~20,000.
-- Vertical waypoint range: ±65,536 studs.
-- Parameter incompatibility causes failures.
+- **Server-side pathfinding** sees the entire world regardless of `Workspace.StreamingEnabled`.
+- **Client-side pathfinding** can fail if the target area is streamed out. Mark essential destination models persistent (`ModelStreamingMode = Enum.ModelStreamingMode.Persistent`), listen to `workspace.PersistentLoaded`, and recompute if newly streamed obstacles fire `Path.Blocked`.

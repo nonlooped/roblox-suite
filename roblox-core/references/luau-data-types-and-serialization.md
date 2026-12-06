@@ -1,94 +1,52 @@
 ---
 read_when: "Choose data types or diagnose serialization failures"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Luau data types and serialization rules
 
-**Main sources:** https://create.roblox.com/docs/en-us/luau, https://create.roblox.com/docs/en-us/luau/tables, https://create.roblox.com/docs/en-us/luau/type-checking, https://create.roblox.com/docs/en-us/scripting/attributes
+**Official sources:**
+- https://create.roblox.com/docs/en-us/luau
+- https://create.roblox.com/docs/en-us/luau/tables
+- https://create.roblox.com/docs/en-us/luau/type-checking
+- https://create.roblox.com/docs/en-us/luau/native-code-gen
+- https://create.roblox.com/docs/en-us/reference/engine/libraries/vector
+- https://create.roblox.com/docs/en-us/reference/engine/libraries/buffer
 
-## Primitive types
+## Primitive and value types
 
-- **nil**: The only value that represents "nothing". Different from `false` or `0`. Assigning `nil` to an array index creates a hole; dictionary tables can conceptually hold a nil value for a key, but in practice the key/value pair is removed and `pairs` will not visit it.
-- **boolean**: `true` or `false`.
-- **number**: 64-bit double-precision floating point. Be careful with very large integers and money (consider fixed-point or libraries).
-- **string**: UTF-8 encoded. Must be valid UTF-8 to be stored in DataStores. The `utf8` library iterates Unicode codepoints, not grapheme clusters; for UI text that must respect user-perceived characters, additional handling is required.
-- **Enum** values: `Enum.Foo.Bar` values (Roblox-specific datatypes, not built-in Luau types).
+- **`nil`**: Absence of a value. Assigning `nil` in an array creates a hole; assigning `nil` in a dictionary deletes the key.
+- **`boolean`**, **`number`** (64-bit IEEE-754 float; watch integer precision past `2^53`), **`string`** (UTF-8; `utf8` iterates codepoints, not grapheme clusters—use `MaxVisibleGraphemes` for UI text).
+- **`buffer`**: Mutable raw byte array (`buffer.create`, `writef32`, `readu16`, etc.) for compact networking and binary packing.
+- **`vector` / `Vector3`**: Immutable 3-component vectors (`vector.create`, `vector.zero`, `vector.one`, `vector.magnitude`). Prefer `vector` library operations in tight math loops.
+- **Engine datatypes**: `CFrame`, `UDim2`, `Color3`, `NumberRange`, `NumberSequence`, `ColorSequence`, `PhysicalProperties`, `EnumItem`, `Instance`. Use `typeof(x)` to inspect engine types (`type(x)` returns `"userdata"`).
+- **Attributes vs Value objects**: Prefer `Instance:SetAttribute`/`GetAttribute` over legacy `StringValue`/`NumberValue`/`BoolValue` instances.
 
-## Tables
+## Tables and modern helpers
 
-Use tables as 1-based arrays or dictionaries.
+- 1-based arrays and dictionaries. Avoid mixing numeric and string keys in tables that will cross Remotes or JSON.
+- Prefer `for k, v in tbl` over `pairs`/`ipairs` and `#tbl` over deprecated `table.getn` (`table.foreach` and `table.foreachi` are also deprecated).
+- Use `table.create(n, v)` to preallocate arrays, `table.find`, `table.clone` (shallow), and `table.freeze` / `table.isfrozen` for read-only configs.
 
-Important limitations for storage (DataStores, JSON):
-- No functions
-- No cycles
-- No custom metatables on the table being serialized (metatables are not preserved)
-- Only the supported primitives inside
+## Serialization matrix (DataStores vs Remotes vs TeleportData)
 
-Modern table helpers:
-- `table.create(n, value?)`: preallocate/initialize arrays efficiently.
-- `table.find(t, value, init?)`: linear search.
-- `table.clone(t)`: shallow copy.
-- `table.freeze(t)` / `table.isfrozen(t)`: make a table read-only.
+| Type | DataStores / JSON | `RemoteEvent` / `RemoteFunction` | `TeleportOptions:SetTeleportData` |
+| --- | --- | --- | --- |
+| `nil`, `boolean`, finite `number`, valid UTF-8 `string` | Yes | Yes | Yes |
+| `buffer` | Yes | Yes (compact/compressed) | Yes |
+| Non-finite numbers (`inf`, `-inf`, `nan`) | **No** (Open Cloud wraps legacy values as tagged objects) | Yes (validate finiteness on server!) | Avoid |
+| `Vector3`, `CFrame`, `Color3`, `UDim2`, `EnumItem` | **No** (encode to plain table/numbers) | Yes | Yes |
+| `Instance` | **No** | Yes (replicated instances only) | **No** (stripped) |
+| Functions, threads, metatables, cycles | **No** | **No** (metatables stripped) | **No** |
 
-## Roblox datatypes / instances
+`HttpService:JSONEncode(data)` is a useful dev sanity check, but passing it does not guarantee DataStore acceptance—also check finite numbers, valid UTF-8, ≤ 400 JSON nesting levels, and the ~4 MB serialized limit. Open Cloud represents legacy non-finite numbers as `{"m": null, "t": "numeric", "v": "inf"}` (`"-inf"` / `"nan"`); keep all new data finite.
 
-These are engine objects exposed to Luau:
-- **Instances** (Parts, Models, GUIs, etc.)
-- **Math / value types**: Vector3, CFrame, UDim2, Color3, Ray, Region3, NumberRange, buffer, etc. `typeof()` returns the type name (e.g. `"CFrame"`, `"Vector3"`).
-- **Sequences / physical types**: NumberSequence, ColorSequence, PhysicalProperties: commonly used for particle/beam curves and part physical material settings.
-- **Attributes**: lightweight key/value storage on any Instance via `:SetAttribute`/`:GetAttribute`; prefer over legacy Value objects.
-- **userdata**: Rarely used directly in modern Luau; most engine objects are Instances or datatypes.
+## Type checking and native codegen
 
-These have properties and methods but are opaque for pure Luau operations like `pairs()` in some cases.
-
-## Serialization for DataStores vs networking
-
-**DataStores** store data as JSON. Supported: nil, boolean, number, string, buffer, and tables containing only those types recursively.
-
-**RemoteEvent / RemoteFunction** use Roblox's own binary replication, not JSON. They can pass many Roblox datatypes including `Instance`, `Enum`, `CFrame`, `Vector3`, `Color3`, etc. DataStores cannot store those values directly.
-
-Supported after JSON round-trip (DataStores / HttpService):
-- nil, boolean, number, string, buffer
-- Tables containing only the above (recursively, with no cycles)
-
-**Never store in DataStores / JSON:**
-- `inf`, `-inf`, `nan` (they are not JSON numbers; Open Cloud represents existing values with tagged objects)
-- Functions
-- Threads / coroutines
-- **Instances** or other Roblox datatypes (`Vector3`, `CFrame`, `Color3`, `NumberSequence`, etc.) unless you convert them to plain tables or strings first
-- Invalid UTF-8 byte sequences in strings
-- Cyclic tables
-
-**Debugging tip**:
-```lua
-local HttpService = game:GetService("HttpService")
-print(HttpService:JSONEncode(yourData))
-```
-A clean JSONEncode is a good sanity check, but it does not guarantee DataStore success. In particular, DataStores have their own key/value size limits, quotas, and constraints such as invalid UTF-8 and non-finite numbers. `nil` values become `null` in JSON but are allowed in DataStores.
+- Use `--!strict` per file (or `Workspace.LuauTypeCheckMode` / `.luaurc`). Type-annotate exports and function parameters; narrow `unknown` inputs with `typeof()` guards instead of suppressing warnings with `any`.
+- Under the New Type Solver, initialize empty tables with explicit types (`local items: { string } = {}`) and keep read/write table shapes consistent to avoid variance errors.
+- Use `--!native` or `@native` only on compute-heavy numerical/buffer functions (server scripts and Android clients) after measuring with Script Profiler—native compilation increases memory and does not speed up engine API call overhead.
 
 ## Randomness
 
-Use the `Random` class for deterministic or independent random streams:
-
-```lua
-local rng = Random.new(12345)
-local roll = rng:NextInteger(1, 6)
-```
-
-Avoid global `math.randomseed` in new code; it mutates shared state and can cause surprising interactions across modules.
-
-## Type checking
-
-Luau supports gradual typing:
-- `--!strict` is file-level; add it at the top of a script.
-- A `.luaurc` file is the common way to enable type checking project-wide.
-- Use annotations: `local gold: number = 100`
-- Function signatures: `function grantGold(player: Player, amount: number): boolean`
-
-This catches many bugs at edit time with zero runtime cost.
-
-See the type-checking subpage for more.
-
-
-Open Cloud returns existing non-finite numbers as `{"m": null, "t": "numeric", "v": "inf"}`, with `"-inf"` or `"nan"` for the other cases. Handle these objects explicitly in inspection/export tools; keep new player data finite. Source: https://create.roblox.com/docs/cloud/guides/data-stores#non-finite-numbers.
+Use `Random.new(seed)` for independent or deterministic streams instead of mutating global `math.randomseed`.

@@ -1,93 +1,31 @@
 ---
 read_when: "Synchronize animation markers with gameplay, effects, audio, or UI"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
-# Integration, events, priorities, and cross-system patterns
+# Integration, markers, and simulation timing
 
-## Marker-driven events
+**Official sources:**
+- https://create.roblox.com/docs/en-us/animation/events
+- https://create.roblox.com/docs/en-us/reference/engine/classes/RunService
+- https://create.roblox.com/docs/en-us/projects/server-authority
 
-Use `GetMarkerReachedSignal("MarkerName")` to trigger events at authored times. Prefer it over polling `track.TimePosition` or using the older `KeyframeReached` event.
+## Marker-driven synchronization
 
-Examples of what you can drive purely from authored markers:
-- Footstep sounds + dust ParticleEmitter at the correct foot Attachment.
-- Enable/disable hitboxes or damage volumes exactly when the swing "connects".
-- Spawn muzzle flash, shell ejection, or impact VFX.
-- Trigger camera shake, screen flash, or UI hit markers.
-- Start a secondary animation or IKControl (e.g. "grab" a prop at a specific frame).
-- Play ability VFX or BillboardGui popups synchronized to the animation.
-
-The parameter string on the marker is free-form text you control in the editor. Many teams use a simple convention like "leftFoot,heavy" or even small JSON strings that the connected function parses.
-
-Inside marker handlers, keep work small and use `task.defer` for gameplay side-effects to avoid stalling the animation evaluator.
-
-Because markers are part of the published animation asset, designers can retime or add new events without a programmer touching code (as long as the string names stay stable or are versioned).
+Attach named Animation Events in the Animation Editor and subscribe with `track:GetMarkerReachedSignal("Name")` (replaces polling `TimePosition` and legacy `KeyframeReached`):
+- **VFX & Audio:** Fire a footstep/muzzle/impact marker to emit local particles (`emitter:Emit(n)`) at a rig `Attachment` and play client audio (`AudioPlayer:Play()`).
+- **UI:** Trigger cooldown rings, hit markers, or floating text tweens from markers.
+- **Gameplay timing:** Defer non-trivial work with `task.defer` inside marker handlers, and **validate every damage window, range, and cooldown on the server**—never trust client markers as hit authority.
 
 ## Priority and weight layering
 
-Do not put everything at Action priority.
+- Layer `Idle` + `Movement` + `Action`/`Action2`–`Action4` instead of setting everything to `Action`.
+- Use partial `Weight` (`track:AdjustWeight(0.6)`) for upper-body overlays (aiming while running) and `track:AdjustSpeed(ratio)` to match walk animation speed to velocity.
 
-Typical layering for a character:
-- Core (engine defaults, facial, etc.)
-- Idle (breathing, subtle shifts)
-- Movement (walk, run, strafe; these often blend with each other)
-- Action (attacks, emotes, interact, abilities; these usually want to fully or mostly override lower layers)
+## Fixed simulation and Server Authority rollback
 
-You can play a low-weight "aim" or "upper body" track at Action priority while a walk/run continues at Movement. Use `track:AdjustWeight(0.6)` and `AdjustSpeed(...)` at runtime for fine control (e.g. variable walk speed affecting animation rate).
-
-When a higher priority track starts with a fade time, the engine cross-fades the weights smoothly.
-
-## Server vs client playback decisions
-
-- **Authority matters:** For a player's own character, animations played on the client replicate to the server through the Animator (the asset must be owned by the player or the experience). For NPCs and other players' characters, the server is usually the authority.
-- **Server playback** (recommended for gameplay state): The AnimationTrack runs on the server and state replicates to clients. Good for synchronized attacks, movement abilities, etc. Server can also validate timing via markers or TimePosition if needed.
-- **Client playback**: Purely visual or predictive (cosmetic emotes while moving, client-side reload animations, UI-driven preview animations). Cheaper and more responsive for pure eye candy. The server still needs to know the *intent* and results via Remotes.
-- **Ownership/permissions:** An animation asset must be owned by the player or the experience/creator for a client-played animation on that player's character to replicate. If ownership is wrong, the server will ignore it.
-
-For predictive playback, the client starts the animation immediately. The server runs the authoritative version, and the client corrects or blends if the server disagrees.
-
-**Important:** Markers are timing hints, not authoritative proof. Any gameplay effect (damage, hit registration) must be validated server-side using distance, stance, timing windows, stamina, etc.
-
-## Combining with other systems
-
-**Particles / VFX (see roblox-vfx skill):**
-- Best pattern: Animation marker → in the connected function, find an Attachment on the rig (or create a temporary one) and either :Emit() on a pre-placed ParticleEmitter or parent a one-shot emitter.
-- You can also tween properties on an emitter (Rate, Speed, etc.) from a marker if you want the effect to ramp up or change character during the animation.
-
-**UI (see roblox-user-interfaces skill):**
-- Markers or track events can start UI tweens (cooldown rings, ability icons lighting up, hit number popups).
-- Conversely, a UI button press can start a 3D animation track (with proper server validation for gameplay actions).
-- ViewportFrames inside UI can contain their own rigs playing tracks or being driven by IK: this is how many 3D item previews or emote selectors work.
-
-**Client-server & security:**
-- Never trust client animation state for damage, economy, or progression. Use markers or animation completion as a *hint*, then validate on the server (distance, timing windows, stamina, etc.).
-- Replicate only what is necessary. Full pose data for many players can be expensive.
-- Ensure animation assets are owned by the player or experience so client-played player-character animations replicate correctly.
-
-**Performance notes:**
-- Preload everything.
-- Limit the number of simultaneously playing high-fidelity tracks + complex particle systems + transparent UI.
-- Use the lowest sufficient priority and weight.
-- Stop tracks promptly when they are no longer visible or relevant.
-
-## Practical checklist for a new animated feature
-
-- [ ] Rig has proper Animator.
-- [ ] Animation authored or chosen from catalog with correct priority.
-- [ ] Markers added for all gameplay/VFX/UI sync points (with stable names).
-- [ ] Preload step in loading sequence.
-- [ ] Playback location decided (server for authority, client for cosmetics) and validated where necessary.
-- [ ] IK or constraints added if procedural posing is required.
-- [ ] Connected marker signals do the minimal work (spawn effect, play sound, start a short tween) and clean up after themselves.
-- [ ] Tested with multiple characters and on lower-end devices for frame pacing.
-- [ ] Track cleanup on death/remove or when the action is cancelled (disconnect marker/Stopped/Ended connections).
-
-
-
-## Fixed simulation and animation callbacks
-
-`RunService:BindToAnimation()` runs at a fixed frequency. With `Workspace.UseFixedSimulation` enabled, it runs before Animator updates; otherwise it runs immediately before `BindToSimulation` callbacks, so do not assume pre-animation ordering. The returned connection can be disconnected for cleanup.
-
-Server-authority rollback can replay simulation callbacks and property-change signals. Keep synchronized simulation state separate from one-shot presentation or network side effects; `RunService:IsResimulating()` identifies replay steps where duplicate effects should be suppressed. Unsynchronized property access is restricted inside simulation callbacks.
-
-Source: https://create.roblox.com/docs/reference/engine/classes/RunService.
+- `RunService:BindToAnimation()` runs at a fixed frequency (before `Animator` updates when `Workspace.UseFixedSimulation` is enabled; immediately before `BindToSimulation` otherwise).
+- Under Engine Server Authority (`Workspace.AuthorityMode = Server`), rollbacks can replace predicted `AnimationTrack`s and replay simulation callbacks:
+  - Do **not** cache `AnimationTrack` references across frames—look up live tracks via `Animator:GetTrackByAnimationId()`.
+  - Check `RunService:IsResimulating()` and suppress duplicate one-shot VFX, audio, or Remote triggers during replay frames.
+  - Keep synchronized simulation state separate from `RenderStepped`/`PreRender` presentation effects.

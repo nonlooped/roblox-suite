@@ -1,72 +1,45 @@
 ---
 read_when: "Reduce pathfinding and simulation cost as NPC counts grow"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Performance and scaling
 
-## Throttle pathfinding
+**Official source:** https://create.roblox.com/docs/en-us/characters/pathfinding
 
-Avoid recomputing every frame. Use:
-- Time interval (e.g., every 0.5–1 s).
-- Distance threshold (only recompute if target moved > N studs).
-- Event-driven recomputation (on `path.Blocked`).
+## Time-budgeted AI loop
 
-## Reduce waypoint count
-
-Set `WaypointSpacing = math.huge` to eliminate intermediate waypoints when straight-line movement is acceptable.
-
-## Batch agents
-
-Distribute recomputation across frames using a time budget so a large population cannot stall the frame:
+Avoid running every NPC's pathfinding or perception on the same frame. Round-robin agents within a strict millisecond budget per `Heartbeat`:
 
 ```lua
+--!strict
 local RunService = game:GetService("RunService")
-local agents = {}
-local index = 1
+
 local BUDGET_MS = 2
+local agents: { { think: (any) -> () } } = {}
+local cursor = 1
 
 RunService.Heartbeat:Connect(function()
-    if #agents == 0 then return end
+    if #agents == 0 then
+        return
+    end
+    debug.profilebegin("NPC_Think_Batch")
     local start = os.clock()
     local processed = 0
     repeat
-        local agent = agents[index]
-        agent:think()
-        index = (index % #agents) + 1
+        agents[cursor]:think()
+        cursor = (cursor % #agents) + 1
         processed += 1
     until processed >= #agents or (os.clock() - start) * 1000 >= BUDGET_MS
+    debug.profileend()
 end)
 ```
 
-## Use local patrol paths
+## Scaling levers
 
-For large worlds, split the map into regions. NPCs pick patrol paths within their current region unless chasing a target.
-
-## Avoid pathfinding when unnecessary
-
-If the target is close and visible, move directly. Use raycasts for simple line-of-sight checks.
-
-## Cache paths
-
-If many agents share the same destination, compute once and share waypoints.
-
-## Spatial queries for target detection
-
-Use `workspace:GetPartBoundsInRadius` with an `OverlapParams` whitelist of player characters instead of iterating every player each frame. Validate hits with `FindFirstChild("HumanoidRootPart")` and `Humanoid.Health` checks.
-
-## MicroProfiler
-
-Tag AI work with `debug.profilebegin`/`debug.profileend`:
-
-```lua
-debug.profilebegin("NPC Think")
--- pathfinding and state logic
-debug.profileend()
-```
-
-## Limits to keep in mind
-
-- Max path distance: 3,000 studs.
-- Max nodes: ~20,000.
-- Each `ComputeAsync` is a solver call; treat it as a budgeted operation.
+- **Stagger recomputes:** Combine a 0.5–1s cooldown with a target-displacement threshold and `Path.Blocked`.
+- **Skip pathfinding at close range:** Use a direct raycast line-of-sight check and move straight toward nearby visible targets.
+- **Cut waypoint count:** Set `WaypointSpacing = math.huge` for open straight segments.
+- **Share paths:** Compute once for a squad heading to the same objective.
+- **Spatial queries:** Use `workspace:GetPartBoundsInRadius` (`Enum.RaycastFilterType.Include`) instead of O(N×M) player loops.
+- **Disable unused Humanoid states** on server NPCs (e.g. `Swimming`, `Climbing` if unused) and profile with MicroProfiler (`debug.profilebegin` / `debug.profileend`).

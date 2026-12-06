@@ -15,7 +15,7 @@ The priority is to test and verify the existing skills before adding more.
 
 - [x] Add a versioned evaluation task/check schema.
 - [x] Publish the first reproducible baseline-versus-suite run (Codex / gpt-5.6-sol, 2026-07-16).
-- [ ] Add a scheduled official-doc/API change monitor that opens review issues without rewriting content.
+- [x] Add a scheduled official-doc/API change monitor that opens review issues without rewriting content.
 - [ ] Publish per-skill evaluation and integration-test evidence on the website.
 
 ## Later: feedback and usage

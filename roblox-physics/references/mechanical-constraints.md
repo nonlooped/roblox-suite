@@ -1,142 +1,43 @@
 ---
 read_when: "Connect parts with hinges, springs, ropes, or other mechanical constraints"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Mechanical constraints
 
-Official guide: https://create.roblox.com/docs/physics/mechanical-constraints
+**Official source:** https://create.roblox.com/docs/en-us/physics/mechanical-constraints
 
-## Creating constraints
+All mechanical constraints connect two `Attachment`s (or `Bone`s) except `WeldConstraint` and `NoCollisionConstraint`, which connect `Part0` and `Part1`. Attachment `Axis` (yellow arrow) defines the primary rotation/slide axis; `SecondaryAxis` defines orientation.
 
-Most mechanical constraints require two `Attachment` instances (or `Bone` instances). The constraint's behavior depends on attachment orientation:
-- **Axis** (yellow arrow) defines primary rotation/translation axes.
-- **SecondaryAxis** defines secondary orientation.
+## Reference table
 
-You can create constraints via:
-1. Studio **Constraint Picker** in the Model tab.
-2. Explorer → insert constraint → link `Attachment0`/`Attachment1` (or `Part0`/`Part1` for Weld/NoCollision).
+| Constraint | Behavior & tuning |
+| --- | --- |
+| `WeldConstraint` | Rigid `Part0`/`Part1` lock; deactivates if both parts are anchored in separate assemblies |
+| `RigidConstraint` | Attachment/`Bone`-based rigid weld (supports skinned meshes) |
+| `HingeConstraint` | Single-axis rotation; `Motor` (`AngularVelocity`, `MotorMaxTorque`) or `Servo` (`TargetAngle`, `AngularSpeed`, `ServoMaxTorque`); `LimitsEnabled` (`LowerAngle`/`UpperAngle`/`Restitution`). Align both attachments' `Axis` |
+| `PrismaticConstraint` | Single-axis slide, no rotation; `Motor`/`Servo` + `LimitsEnabled` for elevators/pistons |
+| `CylindricalConstraint` | Combined slide + rotation with independent linear and angular actuators |
+| `SpringConstraint` | Spring-damper (`FreeLength`, `Stiffness`, `Damping`, `MinLength`/`MaxLength`) |
+| `TorsionSpringConstraint` | Rotational spring torque |
+| `BallSocketConstraint` | Free 3-axis rotation at a point with optional cone/twist limits |
+| `UniversalConstraint` | Keeps two axes perpendicular (drive shafts) |
+| `RopeConstraint` | Max distance `Length`; optional `WinchEnabled` motorized length |
+| `RodConstraint` | Fixed separation distance with optional tilt limits |
+| `PlaneConstraint` | Restricts motion to attachment's plane |
+| `NoCollisionConstraint` | Disables collision between `Part0` and `Part1` only |
 
-## Constraint reference
+## Actuator tuning and Studio visualization
 
-### `WeldConstraint`
-
-- Connects `Part0` and `Part1` rigidly.
-- Maintains relative position and orientation.
-- Deactivates if parts are anchored into different assemblies.
-- No attachments needed.
-
-### `RigidConstraint`
-
-- Attachment-based rigid connection.
-- Supports `Bone`s for skinned mesh applications.
-- Same relative transform behavior as WeldConstraint.
-
-### `HingeConstraint`
-
-- Rotates around one shared axis.
-- **Motor** mode: target `AngularVelocity` with acceleration/torque limits.
-- **Servo** mode: target `TargetAngle` with speed/torque limits.
-- `LimitsEnabled` + `LowerAngle`/`UpperAngle`/`Restitution` for swing doors, levers, etc.
-
-**Tip:** make sure both attachments' `Axis` properties point the same direction.
-
-### `PrismaticConstraint`
-
-- Slides along one axis, no rotation.
-- Motor/servo modes for elevators, pistons, drawers.
-- Use `LimitsEnabled` to define slide range.
-
-### `CylindricalConstraint`
-
-- Combines prismatic slide + hinge rotation.
-- Separate linear and angular actuator controls.
-- Useful for landing gear, hydraulic arms, screw mechanisms.
-
-### `SpringConstraint`
-
-- Applies force based on displacement and relative velocity.
-- `FreeLength` is the rest length.
-- `Stiffness` and `Damping` tune oscillation.
-- Optional `MinLength`/`MaxLength`.
-- Units: stiffness ≈ 0.0456 RMU/s² per N/m; damping ≈ 0.0456 RMU/s per N·s/m.
-
-### `TorsionSpringConstraint`
-
-- Applies torque based on angular displacement and velocity.
-- Useful for torsion bars, rotational return springs.
-
-### `BallSocketConstraint`
-
-- Same position, free rotation on all axes.
-- Optional cone/limit constraints.
-
-### `UniversalConstraint`
-
-- Keeps two axes perpendicular.
-- Common in drive shafts and robotics.
-
-### `RopeConstraint`
-
-- Prevents attachments from separating beyond `Length`.
-- `WinchEnabled` allows motorized length change.
-
-### `RodConstraint`
-
-- Maintains fixed separation distance.
-- Optional tilt limits.
-
-### `PlaneConstraint`
-
-- Constrains motion to a plane defined by attachment orientation.
-
-### `NoCollisionConstraint`
-
-- Disables collisions between `Part0` and `Part1`.
-- Both parts still collide with the rest of the world.
-
-## Actuator types
-
-Most powered constraints support:
-- **None**: passive constraint, no force applied.
-- **Motor**: continuous motion toward a velocity.
-- **Servo**: moves to and holds a target position/angle.
-
-Tuning parameters:
-- `MaxForce` / `MaxTorque`: caps applied force.
-- `MotorMaxAcceleration` / `MotorMaxForce`: motor responsiveness.
-- `Responsiveness`: servo stiffness.
-- `Restitution`: bounciness at limits.
-
-## Constraint visualization
-
-Enable in Studio:
-- **Show Welds** (`Alt`+`W` / `⌥`+`W`)
-- **Show Constraint Details** (`Alt`+`D` / `⌥`+`D`)
-- **Assemblies** / **Mechanisms** in Visualization Options
-
-Use these to debug orientation, root parts, and ownership.
-
-## Luau example: powered hinge door
+- Actuators: `None` (passive), `Motor` (target velocity), `Servo` (target angle/position; stricter sleep threshold than passive joints).
+- Debug orientation and root parts in Studio via **Show Welds** (`Alt+W` / `⌥+W`), **Show Constraint Details** (`Alt+D` / `⌥+D`), and Visualization Options (**Assemblies**, **Mechanisms**, **Awake parts**).
 
 ```lua
-local hinge = script.Parent:WaitForChild("HingeConstraint")
-
--- Open 90 degrees
+--!strict
+-- Powered servo door
+local hinge = script.Parent:WaitForChild("HingeConstraint") :: HingeConstraint
 hinge.ActuatorType = Enum.ActuatorType.Servo
 hinge.ServoMaxTorque = 5000
 hinge.AngularSpeed = 2
 hinge.TargetAngle = 90
-
--- Close
-hinge.TargetAngle = 0
-```
-
-## Luau example: spring-damper suspension
-
-```lua
-local spring = script.Parent:WaitForChild("SpringConstraint")
-spring.Stiffness = 5000
-spring.Damping = 500
-spring.FreeLength = 3
 ```

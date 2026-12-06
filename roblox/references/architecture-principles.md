@@ -1,64 +1,35 @@
 ---
 read_when: "Choose authority boundaries, data flow, or project structure across systems"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-06
 ---
 
 # Roblox architecture principles
 
-## Server authority as default posture
+**Official sources:**
+- https://create.roblox.com/docs/en-us/projects/client-server
+- https://create.roblox.com/docs/en-us/scripting/security/security-tactics
+- https://create.roblox.com/docs/en-us/ui/temporary-limits
 
-- The server decides outcomes for anything that affects shared state, economy, progression, or competitive fairness.
-- Client sends intent ("I want to buy this", "I attacked with this swing").
-- Server validates (range, timing, cost, line of sight, cooldowns, etc.) then either applies the change (and lets replication or a targeted Remote carry the result) or rejects it.
-- Replicated display values such as leaderstats are visible to clients, but they remain authoritative on the server and are commonly used to drive server logic. Update them from the server result and never trust the client version for logic.
+## Server authority and boundaries
 
-## Progressive data loading and saving
+- Keep game state, economy, combat resolution, and DataStore writes on the server (`ServerScriptService`). Clients send intent; the server validates type, finiteness, range, cooldown, ancestry, and permissions before applying state.
+- Treat `leaderstats` and replicated `Attributes` as **display only**—authoritative state lives in server tables/DataStores.
+- For competitive physics/movement, evaluate Engine Server Authority (`Workspace.AuthorityMode = Enum.AuthorityMode.Server`; see [roblox-networking](../../roblox-networking/SKILL.md)).
 
-- On join: load from DataStore (with pcall + fresh read option after previous errors), merge defaults, re-verify ownership on PlayerAdded (gamepasses, etc.), sync safe derived state to client.
-- During play: mutate in-memory profile, periodic auto-saves + immediate saves on important events using UpdateAsync for contended values.
-- On leave / BindToClose: final save.
-- Always have a plan for "the write appeared to fail but might have succeeded on the backend". Verify with UseCache=false Get.
+## Persistence and monetization lifecycle
 
-## Asset and code loading discipline
+- Load player profiles on `PlayerAdded` with `pcall` (and `ProfileStore` or atomic same-key `UpdateAsync` session locking), autosave on jittered intervals, and flush on `PlayerRemoving` / `game:BindToClose`.
+- Treat errored DataStore writes as `unknown` and reconcile with `GetAsync(..., { UseCache = false })` before retrying or compensating.
+- Prompt purchases on the client; verify ownership (`GetPassOwnershipAsync(...).Owned`) or process receipts (`ProcessReceipt`, `BindReceiptHandler`) on the server. Never persist live pass/trial access in DataStores.
 
-- Preload animations, sounds, images, important models via ContentProvider:PreloadAsync early in the loading sequence.
-- Use WaitForChild when requiring modules or waiting for services/children whose load order is not guaranteed.
-- Structure: ReplicatedStorage for shared pure modules + asset containers, ServerScriptService for server authority, StarterGui for client UI roots (with LocalScripts or required client modules).
+## Module layout and loading
 
-## Performance mindset
+- `ServerScriptService`: server-only authority; `ServerStorage`: server-only templates/secrets; `ReplicatedStorage`: shared `ModuleScript`s, Remotes, shared assets; `StarterPlayerScripts` / `StarterGui`: client controllers and UI; `ReplicatedFirst`: early loading screen.
+- Preload critical assets (`Animation`, `Sound`, `Image`) via `ContentProvider:PreloadAsync`.
+- Use `CollectionService` tags and `Attributes` for lightweight grouping instead of deep Instance hierarchies.
 
-- Overlapping transparent particles and UI increase GPU fill-rate cost, especially on mobile.
-- Instance count, part count, and streaming matter for world performance.
-- Tween many things or play many complex animations at once? Profile.
-- Use the lowest sufficient animation priority, particle rate, and UI transparency layers.
-- Test at both lowest and highest graphics quality in Studio.
+## Security and moderation hygiene
 
-## Organization that scales
-
-- One data store (or small number) per major domain with key prefixes for organization, rather than hundreds of tiny stores.
-- Consistent key naming (e.g. "PlayerData_" .. userId or "Profiles/" .. userId).
-- Module boundaries that mirror the skills (DataManager, UIManager, AnimationManager, Economy, etc.).
-- Tags (CollectionService) and Attributes for lightweight dynamic grouping instead of deep fragile hierarchies.
-
-## Security basics (applies everywhere)
-
-- No client datastore writes or economy logic.
-- All Marketplace prompts on client; all granting on server with re-verification.
-- Rate limit sensitive Remotes with per-player buckets; track timestamps/counters per `Player.UserId`, not shared globals.
-- Sanitize and validate all input: type checks, range checks, whitelist allowed values, reject malformed payloads before processing.
-- Filter user-generated text with `TextService:FilterStringAsync` / `TextFilterResult` before displaying it anywhere.
-- Keep `HttpService` secrets and API keys server-side; use `SecretsService` to store and retrieve them instead of embedding in scripts.
-- Keep confidential data and anti-cheat parameters server-side; minimize client anti-cheat and assume the client is compromised.
-- Audit third-party assets.
-- Use capabilities where available.
-
-## Testing and deployment hygiene
-
-- Grant Studio backend access only to dedicated test experiences; do not point Studio sessions at production data.
-- Use multiple places or a staging universe for testing data changes.
-- Take snapshots before risky publishes that touch data logic.
-- Monitor Data Stores Dashboard + Manager + general performance stats after every meaningful update.
-
-## Choose a specialist
-
-Use the [hub's specialist list](../SKILL.md) to find the skill that owns the task. Each specialist links to the references for its domain.
+- Store API keys and external secrets in Roblox's **Secrets Store** and retrieve them server-side with `HttpService:GetSecret(...)`—never embed keys in scripts or source control.
+- Filter all player-submitted text with `TextService:FilterStringAsync` before showing it to others. Route player conversations through `TextChatService`, and rate-limit non-chat text surfaces (signs, boards, pet names) server-side to at most 1 submission per 60 seconds to avoid game-wide temporary text limits.
+- Audit third-party assets and use dedicated test experiences for Studio API access and monetization tests.
