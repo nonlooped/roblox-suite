@@ -1,6 +1,6 @@
 --!strict
 -- Status: reviewed
--- Last verified: 2026-07-16
+-- Last verified: 2026-12-06
 -- Test coverage: deterministic regression fixture in tests/RateLimiter.spec.lua
 -- Intended use: example; adapt configuration and enforcement policy before production.
 --[[

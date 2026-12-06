@@ -1,6 +1,6 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
 
@@ -81,7 +81,7 @@ end
 
 local function findTemplates(parent: Instance): { ParticleEmitter }
     local templates: { ParticleEmitter } = {}
-    for _, child in ipairs(parent:GetDescendants()) do
+    for _, child in parent:GetDescendants() do
         if child:IsA("ParticleEmitter") then
             table.insert(templates, child)
         end
@@ -100,8 +100,13 @@ function EffectBurst.emitFrom(parent: Instance?, config: BurstConfig?): { Partic
         return clones
     end
 
-    local templates = findTemplates(parent)
-    for _, templateEmitter in ipairs(templates) do
+    local templates: { ParticleEmitter } = {}
+    if parent:IsA("ParticleEmitter") then
+        table.insert(templates, parent)
+    else
+        templates = findTemplates(parent)
+    end
+    for _, templateEmitter in templates do
         local clone = cloneAndBurst(templateEmitter, resolvedConfig)
         table.insert(clones, clone)
     end

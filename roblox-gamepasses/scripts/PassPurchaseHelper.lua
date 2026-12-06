@@ -1,23 +1,20 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-11-20
+-- Last verified: 2026-12-06
 -- Test coverage: mocked ownership and prompt flow; no Studio integration coverage
 -- Intended use: example; adapt and test before production.
 
 --[[
 PassPurchaseHelper.lua
-Client-side helper for game pass purchase UI state and prompting.
-
-Usage:
-local PassHelper = require(...)
-local helper = PassHelper.new(PASS_ID)
-helper:connectButton(myBuyButton)
-helper:refreshState()
-The helper checks purchase status for display; never use it to authorize perks.
+Client-side helper for game pass purchase UI state and prompting. It uses
+GetPassOwnershipAsync(...).Owned for paid ownership display, so an active free
+trial does not mark the pass as owned. Never use this client state to authorize
+perks; verify access on the server with UserOwnsGamePassAsync.
 ]]
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
 type ProductInfo = {
     IsForSale: boolean,
@@ -27,62 +24,60 @@ type ProductInfo = {
     [string]: any,
 }
 
+type PassPurchaseHelperState = {
+    passID: number,
+    _player: Player,
+    _button: TextButton?,
+    _activatedConnection: RBXScriptConnection?,
+    _promptFinishedConnection: RBXScriptConnection?,
+    _refreshThread: thread?,
+    _refreshVersion: number,
+    _promptInFlight: boolean,
+    _destroyed: boolean,
+}
+
 local PassPurchaseHelper = {}
 PassPurchaseHelper.__index = PassPurchaseHelper
 
 export type PassPurchaseHelper = typeof(setmetatable(
-    {} :: {
-        passID: number,
-        _player: Player?,
-        _button: TextButton?,
-        _activatedConnection: RBXScriptConnection?,
-        _promptFinishedConnection: RBXScriptConnection?,
-    },
+    {} :: PassPurchaseHelperState,
     PassPurchaseHelper
 ))
 
 function PassPurchaseHelper.new(passID: number): PassPurchaseHelper
-    if typeof(passID) ~= "number" or passID <= 0 or passID % 1 ~= 0 then
-        error(
-            "PassPurchaseHelper.new expects a positive integer passID, got " .. tostring(passID),
-            2
-        )
-    end
+    assert(RunService:IsClient(), "PassPurchaseHelper must be required by client code")
+    assert(
+        type(passID) == "number" and passID > 0 and passID % 1 == 0,
+        "PassPurchaseHelper.new expects a positive integer passID"
+    )
+    local player = Players.LocalPlayer
+    assert(player, "PassPurchaseHelper requires Players.LocalPlayer")
 
     local self = setmetatable({
         passID = passID,
-        _player = Players.LocalPlayer,
+        _player = player,
         _button = nil :: TextButton?,
         _activatedConnection = nil :: RBXScriptConnection?,
         _promptFinishedConnection = nil :: RBXScriptConnection?,
+        _refreshThread = nil :: thread?,
+        _refreshVersion = 0,
+        _promptInFlight = false,
+        _destroyed = false,
     }, PassPurchaseHelper) :: PassPurchaseHelper
 
     self._promptFinishedConnection = MarketplaceService.PromptGamePassPurchaseFinished:Connect(
-        function(player: Player, purchasedPassID: number, purchaseSuccess: boolean)
-            if player == self._player and purchaseSuccess and purchasedPassID == self.passID then
-                self:refreshState()
+        function(promptPlayer: Player, purchasedPassID: number, purchaseSuccess: boolean)
+            if promptPlayer == player and purchaseSuccess and purchasedPassID == passID then
+                PassPurchaseHelper.refreshState(self)
             end
         end
     )
 
-    if self._player then
-        task.spawn(function()
-            self:_refreshButtonState()
-        end)
-    else
-        task.spawn(function()
-            self._player = Players.LocalPlayer
-            if not self._player then
-                self._player = Players.PlayerAdded:Wait()
-            end
-            self:_refreshButtonState()
-        end)
-    end
-
+    PassPurchaseHelper.refreshState(self)
     return self
 end
 
-function PassPurchaseHelper:_updateButton(text: string, active: boolean): ()
+function PassPurchaseHelper._updateButton(self: PassPurchaseHelper, text: string, active: boolean)
     local button = self._button
     if not button then
         return
@@ -92,7 +87,9 @@ function PassPurchaseHelper:_updateButton(text: string, active: boolean): ()
     button.AutoButtonColor = active
 end
 
-function PassPurchaseHelper:_getProductInfoAsync(): (boolean, ProductInfo?, string?)
+function PassPurchaseHelper._getProductInfoAsync(
+    self: PassPurchaseHelper
+): (boolean, ProductInfo?, string?)
     local success, productInfo = pcall(function()
         return MarketplaceService:GetProductInfoAsync(self.passID, Enum.InfoType.GamePass)
     end)
@@ -102,13 +99,9 @@ function PassPurchaseHelper:_getProductInfoAsync(): (boolean, ProductInfo?, stri
     return false, nil, tostring(productInfo)
 end
 
-function PassPurchaseHelper:checkOwnership(): (boolean, boolean?, string?)
-    local player = self._player
-    if not player then
-        return false, nil, "LocalPlayer not available"
-    end
+function PassPurchaseHelper.checkOwnership(self: PassPurchaseHelper): (boolean, boolean?, string?)
     local success, result = pcall(function()
-        return MarketplaceService:GetPassOwnershipAsync(player, self.passID)
+        return MarketplaceService:GetPassOwnershipAsync(self._player, self.passID)
     end)
     if not success then
         return false, nil, tostring(result)
@@ -119,117 +112,143 @@ function PassPurchaseHelper:checkOwnership(): (boolean, boolean?, string?)
     return true, result.Owned, nil
 end
 
-function PassPurchaseHelper:promptPurchase(): (boolean, string?)
-    local player = self._player
-    if not player then
-        return false, "LocalPlayer not available"
+function PassPurchaseHelper.promptPurchase(self: PassPurchaseHelper): (boolean, string?)
+    if self._destroyed then
+        return false, "Helper destroyed"
+    end
+    if self._promptInFlight then
+        return false, "Purchase prompt already in progress"
     end
 
-    local ownsSuccess, owns, ownsErr = self:checkOwnership()
+    self._promptInFlight = true
+    local success = false
+    local message: string? = nil
+
+    local ownsSuccess, owns, ownsErr = PassPurchaseHelper.checkOwnership(self)
     if not ownsSuccess then
-        return false, ownsErr or "Ownership check failed"
-    end
-    if owns then
-        return false, "Already owns"
-    end
-
-    local infoSuccess, productInfo, infoErr = self:_getProductInfoAsync()
-    if not infoSuccess then
-        return false, "Unable to verify pass sale status: " .. (infoErr or "unknown")
-    end
-    if not productInfo or not productInfo.IsForSale then
-        return false, "Pass is not for sale"
-    end
-
-    local promptSuccess, promptErr = pcall(function()
-        MarketplaceService:PromptGamePassPurchase(player, self.passID)
-    end)
-    if not promptSuccess then
-        warn("Failed to prompt gamepass purchase:", promptErr)
-        return false, tostring(promptErr)
-    end
-    return true, nil
-end
-
-function PassPurchaseHelper.connectButton(self: PassPurchaseHelper, button: TextButton): ()
-    self._button = button
-
-    local activatedConnection = self._activatedConnection
-    if activatedConnection then
-        activatedConnection:Disconnect()
-    end
-    self._activatedConnection = nil
-
-    self._activatedConnection = button.Activated:Connect(function()
-        local ownsSuccess, owns, ownsErr = self:checkOwnership()
-        if ownsSuccess and not owns then
-            self:promptPurchase()
-        elseif not ownsSuccess then
-            warn("PassPurchaseHelper ownership check failed:", ownsErr)
+        message = ownsErr or "Ownership check failed"
+    elseif owns then
+        message = "Already owns"
+    else
+        local infoSuccess, productInfo, infoErr = PassPurchaseHelper._getProductInfoAsync(self)
+        if not infoSuccess then
+            message = "Unable to verify pass sale status: " .. (infoErr or "unknown")
+        elseif not productInfo or not productInfo.IsForSale then
+            message = "Pass is not for sale"
+        else
+            local promptSuccess, promptErr = pcall(function()
+                MarketplaceService:PromptGamePassPurchase(self._player, self.passID)
+            end)
+            if promptSuccess then
+                success = true
+            else
+                warn("Failed to prompt gamepass purchase:", promptErr)
+                message = tostring(promptErr)
+            end
         end
-    end)
+    end
 
-    task.spawn(function()
-        self:_refreshButtonState()
-    end)
+    self._promptInFlight = false
+    return success, message
 end
 
-function PassPurchaseHelper:_refreshButtonState(): ()
-    local button = self._button
-    if not button then
+function PassPurchaseHelper._isRefreshCurrent(self: PassPurchaseHelper, version: number): boolean
+    return not self._destroyed and self._refreshVersion == version
+end
+
+function PassPurchaseHelper._refreshButtonState(self: PassPurchaseHelper, version: number)
+    if not PassPurchaseHelper._isRefreshCurrent(self, version) or not self._button then
         return
     end
 
-    local player = self._player
-    if not player then
-        self:_updateButton("Loading...", false)
+    local infoSuccess, productInfo, infoErr = PassPurchaseHelper._getProductInfoAsync(self)
+    if not PassPurchaseHelper._isRefreshCurrent(self, version) then
         return
     end
-
-    local infoSuccess, productInfo, infoErr = self:_getProductInfoAsync()
     if not infoSuccess or not productInfo then
         warn("Failed to get product info:", infoErr)
-        self:_updateButton("Not Available", false)
+        PassPurchaseHelper._updateButton(self, "Not Available", false)
         return
     end
 
     if not productInfo.IsForSale then
-        self:_updateButton("Not For Sale", false)
+        PassPurchaseHelper._updateButton(self, "Not For Sale", false)
         return
     end
 
-    local ownsSuccess, owns, ownsErr = self:checkOwnership()
+    local ownsSuccess, owns, ownsErr = PassPurchaseHelper.checkOwnership(self)
+    if not PassPurchaseHelper._isRefreshCurrent(self, version) then
+        return
+    end
     if not ownsSuccess then
         warn("Failed to check gamepass ownership:", ownsErr)
-        self:_updateButton("Check Failed", false)
+        PassPurchaseHelper._updateButton(self, "Check Failed", false)
         return
     end
 
     if owns then
-        self:_updateButton("Owned", false)
+        PassPurchaseHelper._updateButton(self, "Owned", false)
     else
         local price = productInfo.PriceInRobux or "?"
-        self:_updateButton("Purchase " .. price .. "R$", true)
+        PassPurchaseHelper._updateButton(self, `Purchase {price}R$`, true)
     end
 end
 
-function PassPurchaseHelper:refreshState(): ()
-    task.spawn(function()
-        self:_refreshButtonState()
+function PassPurchaseHelper.connectButton(self: PassPurchaseHelper, button: TextButton)
+    assert(not self._destroyed, "PassPurchaseHelper has been destroyed")
+    assert(typeof(button) == "Instance" and button:IsA("TextButton"), "button must be a TextButton")
+    self._button = button
+
+    if self._activatedConnection then
+        self._activatedConnection:Disconnect()
+    end
+    self._activatedConnection = button.Activated:Connect(function()
+        local prompted, promptError = PassPurchaseHelper.promptPurchase(self)
+        if not prompted and promptError ~= "Already owns" then
+            warn("PassPurchaseHelper purchase prompt failed:", promptError)
+        end
+    end)
+
+    PassPurchaseHelper.refreshState(self)
+end
+
+function PassPurchaseHelper.refreshState(self: PassPurchaseHelper)
+    if self._destroyed then
+        return
+    end
+    self._refreshVersion += 1
+    local version = self._refreshVersion
+    if self._refreshThread then
+        task.cancel(self._refreshThread)
+        self._refreshThread = nil
+    end
+    self._refreshThread = task.spawn(function()
+        PassPurchaseHelper._refreshButtonState(self, version)
+        if self._refreshVersion == version then
+            self._refreshThread = nil
+        end
     end)
 end
 
-function PassPurchaseHelper.destroy(self: PassPurchaseHelper): ()
-    local activatedConnection = self._activatedConnection
-    if activatedConnection then
-        activatedConnection:Disconnect()
+function PassPurchaseHelper.destroy(self: PassPurchaseHelper)
+    if self._destroyed then
+        return
     end
-    self._activatedConnection = nil
-    local promptFinishedConnection = self._promptFinishedConnection
-    if promptFinishedConnection then
-        promptFinishedConnection:Disconnect()
+    self._destroyed = true
+    self._refreshVersion += 1
+
+    if self._refreshThread then
+        task.cancel(self._refreshThread)
+        self._refreshThread = nil
     end
-    self._promptFinishedConnection = nil
+    if self._activatedConnection then
+        self._activatedConnection:Disconnect()
+        self._activatedConnection = nil
+    end
+    if self._promptFinishedConnection then
+        self._promptFinishedConnection:Disconnect()
+        self._promptFinishedConnection = nil
+    end
     self._button = nil
 end
 

@@ -1,6 +1,6 @@
 --!strict
 -- Status: reviewed
--- Last verified: 2026-07-16
+-- Last verified: 2026-12-06
 -- Test coverage: write-state regression fixture in tests/SafeDataStore.spec.lua; Studio integration still required.
 -- Intended use: safety-oriented example; adapt and test against a dedicated test experience.
 --[[

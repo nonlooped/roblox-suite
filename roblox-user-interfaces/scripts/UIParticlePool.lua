@@ -1,6 +1,6 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
 
@@ -63,16 +63,10 @@ export type UIParticlePool = typeof(setmetatable(
         _zIndex: number,
         _activeCount: number,
         _destroyed: boolean,
+        _random: Random,
     },
     UIParticlePool
 ))
-
-local function randomInRange(range: NumberRange | number): number
-    if typeof(range) == "NumberRange" then
-        return range.Min + math.random() * (range.Max - range.Min)
-    end
-    return range
-end
 
 local function createLabel(parent: GuiObject, zIndex: number): ImageLabel
     local label = Instance.new("ImageLabel")
@@ -101,9 +95,9 @@ function UIParticlePool.new(parent: GuiObject, options: UIParticlePoolOptions?):
     self._zIndex = resolvedOptions.zIndex or 10
     self._activeCount = 0
     self._destroyed = false
+    self._random = Random.new()
 
-    local initialSize = resolvedOptions.poolSize or math.max(30, self._maxActive)
-    initialSize = math.min(initialSize, self._maxActive)
+    local initialSize = math.min(resolvedOptions.poolSize or 30, self._maxActive)
 
     for _ = 1, initialSize do
         table.insert(self._pool, createLabel(parent, self._zIndex))
@@ -113,7 +107,7 @@ function UIParticlePool.new(parent: GuiObject, options: UIParticlePoolOptions?):
 end
 
 function UIParticlePool._acquire(self: UIParticlePool): ImageLabel?
-    for _, label in ipairs(self._pool) do
+    for _, label in self._pool do
         if not self._active[label] then
             return label
         end
@@ -183,13 +177,15 @@ function UIParticlePool.emit(self: UIParticlePool, config: UIParticleConfig?)
         label.Image = texture
         label.ImageColor3 = color
         label.ImageTransparency = resolvedConfig.startTransparency or 0
-        label.Rotation = resolvedConfig.rotation or math.random(0, 360)
+        label.Rotation = resolvedConfig.rotation or self._random:NextNumber(0, 360)
         label.Size = size
         label.Position = origin
         label.Visible = true
 
-        local angle = math.random() * math.pi * 2
-        local speed = randomInRange(velocityRange)
+        local angle = self._random:NextNumber() * math.pi * 2
+        local speed = if typeof(velocityRange) == "NumberRange"
+            then self._random:NextNumber(velocityRange.Min, velocityRange.Max)
+            else velocityRange
         local distance = speed * lifetime
 
         local offset = UDim2.fromScale(
@@ -199,7 +195,7 @@ function UIParticlePool.emit(self: UIParticlePool, config: UIParticleConfig?)
         local goal = {
             Position = origin + offset,
             ImageTransparency = resolvedConfig.endTransparency or 1,
-            Rotation = label.Rotation + (resolvedConfig.spin or math.random(-90, 90)),
+            Rotation = label.Rotation + (resolvedConfig.spin or self._random:NextNumber(-90, 90)),
         }
 
         local tween = TweenService:Create(label, fadeInfo, goal)
@@ -214,7 +210,7 @@ end
 function UIParticlePool.destroy(self: UIParticlePool)
     self._destroyed = true
 
-    for _, label in ipairs(self._pool) do
+    for _, label in self._pool do
         self:_cleanupTween(label)
         label:Destroy()
     end

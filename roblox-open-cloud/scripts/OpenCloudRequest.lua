@@ -1,6 +1,6 @@
 --!strict
 -- Status: reviewed
--- Last verified: 2026-07-16
+-- Last verified: 2026-12-06
 -- Test coverage: retry-policy regression fixture in tests/OpenCloudRequest.spec.lua; endpoint integration still required.
 -- Intended use: example; confirm endpoint-specific idempotency and authentication requirements.
 --[[

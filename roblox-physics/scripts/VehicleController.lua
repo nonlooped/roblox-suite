@@ -1,28 +1,25 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
 
 --[[
-    VehicleController.lua
-    A client-authoritative vehicle chassis with server-side validation.
+VehicleController.lua
+Server-managed HingeConstraint vehicle controller. Setup requires:
+- one VehicleSeat in the model,
+- drive hinge constraints named "DriveMotor",
+- optional steering hinge constraints named "SteerHinge",
+- an unanchored chassis assembly with freely rotating wheels.
 
-    Setup:
-    - Four wheels as cylinders or spheres, each connected to the chassis via
-      HingeConstraints or bearings (do not rigidly weld drive wheels).
-    - Two HingeConstraints for front wheels (steering).
-    - Two HingeConstraints for drive wheels with Motor actuator.
-    - A VehicleSeat parented to the chassis.
-
-    Usage:
-        local VehicleController = require(path.to.VehicleController)
-        local controller = VehicleController.new(vehicleModel)
-        controller:destroy() -- call when the vehicle is removed
+The occupant receives network ownership for responsive physics while the server
+applies a coarse horizontal-speed sanity check. This check is not a complete
+anti-exploit; competitive experiences need server-authoritative physics or
+stronger rollback validation.
 ]]
 
-local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
 local VehicleController = {}
 VehicleController.__index = VehicleController
@@ -35,147 +32,213 @@ export type VehicleControllerConfig = {
     motorMaxAcceleration: number?,
     servoMaxTorque: number?,
     angularSpeed: number?,
+    validationMultiplier: number?,
+    validationCooldown: number?,
 }
 
 type VehicleControllerState = {
-    model: Model,
-    seat: VehicleSeat,
+    model: Model?,
+    seat: VehicleSeat?,
     maxSpeed: number,
     turnAngle: number,
     wheelRadius: number,
+    validationMultiplier: number,
+    validationCooldown: number,
+    lastOwnershipRevoked: number,
     driveMotors: { HingeConstraint },
     steerHinges: { HingeConstraint },
     heartbeatConnection: RBXScriptConnection?,
-    validationConnection: RBXScriptConnection?,
     occupantConnection: RBXScriptConnection?,
+    destroyed: boolean,
 }
 
 export type VehicleController =
     typeof(setmetatable({} :: VehicleControllerState, VehicleController))
 
+local function positiveNumber(value: number?, fallback: number, name: string): number
+    local resolved = if value == nil then fallback else value
+    assert(
+        resolved > 0 and resolved == resolved and resolved ~= math.huge,
+        `{name} must be positive`
+    )
+    return resolved
+end
+
 function VehicleController.new(model: Model, config: VehicleControllerConfig?): VehicleController
+    assert(RunService:IsServer(), "VehicleController must be created on the server")
+    assert(typeof(model) == "Instance" and model:IsA("Model"), "model must be a Model")
+
     local resolvedConfig: VehicleControllerConfig = config or {}
+    local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+    assert(seat, "vehicle model must contain a VehicleSeat")
+
     local self = setmetatable(
         {
             model = model,
-            seat = model:WaitForChild("VehicleSeat") :: VehicleSeat,
-            maxSpeed = resolvedConfig.maxSpeed or 50,
-            turnAngle = resolvedConfig.turnAngle or 30,
-            wheelRadius = resolvedConfig.wheelRadius or 2,
+            seat = seat,
+            maxSpeed = positiveNumber(resolvedConfig.maxSpeed, 50, "maxSpeed"),
+            turnAngle = positiveNumber(resolvedConfig.turnAngle, 30, "turnAngle"),
+            wheelRadius = positiveNumber(resolvedConfig.wheelRadius, 2, "wheelRadius"),
+            validationMultiplier = positiveNumber(
+                resolvedConfig.validationMultiplier,
+                1.5,
+                "validationMultiplier"
+            ),
+            validationCooldown = positiveNumber(
+                resolvedConfig.validationCooldown,
+                2,
+                "validationCooldown"
+            ),
+            lastOwnershipRevoked = -math.huge,
             driveMotors = {} :: { HingeConstraint },
             steerHinges = {} :: { HingeConstraint },
             heartbeatConnection = nil :: RBXScriptConnection?,
-            validationConnection = nil :: RBXScriptConnection?,
             occupantConnection = nil :: RBXScriptConnection?,
+            destroyed = false,
         } :: VehicleControllerState,
         VehicleController
     )
 
-    for _, obj in ipairs(model:GetDescendants()) do
-        if obj:IsA("HingeConstraint") then
-            if obj.Name == "DriveMotor" then
-                obj.ActuatorType = Enum.ActuatorType.Motor
-                obj.MotorMaxTorque = resolvedConfig.motorMaxTorque or 5000
-                obj.MotorMaxAcceleration = resolvedConfig.motorMaxAcceleration or 1500
-                table.insert(self.driveMotors, obj)
-            elseif obj.Name == "SteerHinge" then
-                obj.ActuatorType = Enum.ActuatorType.Servo
-                obj.ServoMaxTorque = resolvedConfig.servoMaxTorque or 5000
-                obj.AngularSpeed = resolvedConfig.angularSpeed or 3
-                table.insert(self.steerHinges, obj)
+    for _, descendant in model:GetDescendants() do
+        if descendant:IsA("HingeConstraint") then
+            if descendant.Name == "DriveMotor" then
+                descendant.ActuatorType = Enum.ActuatorType.Motor
+                descendant.MotorMaxTorque =
+                    positiveNumber(resolvedConfig.motorMaxTorque, 5000, "motorMaxTorque")
+                descendant.MotorMaxAcceleration = positiveNumber(
+                    resolvedConfig.motorMaxAcceleration,
+                    1500,
+                    "motorMaxAcceleration"
+                )
+                table.insert(self.driveMotors, descendant)
+            elseif descendant.Name == "SteerHinge" then
+                descendant.ActuatorType = Enum.ActuatorType.Servo
+                descendant.ServoMaxTorque =
+                    positiveNumber(resolvedConfig.servoMaxTorque, 5000, "servoMaxTorque")
+                descendant.AngularSpeed =
+                    positiveNumber(resolvedConfig.angularSpeed, 3, "angularSpeed")
+                table.insert(self.steerHinges, descendant)
             end
         end
     end
+    assert(#self.driveMotors > 0, 'vehicle requires at least one hinge named "DriveMotor"')
 
-    self:setupOwnership()
-    self:startLoop()
-
+    VehicleController._setupOwnership(self)
+    VehicleController._startLoop(self)
     return self
 end
 
-function VehicleController.setupOwnership(self: VehicleController)
-    self.occupantConnection = self.seat:GetPropertyChangedSignal("Occupant"):Connect(function()
-        local humanoid = self.seat.Occupant
+function VehicleController._setAssemblyOwnership(self: VehicleController, player: Player?)
+    local seat = self.seat
+    if not seat then
+        return
+    end
+    local ok, err = pcall(function()
+        if player then
+            seat.AssemblyRootPart:SetNetworkOwner(player)
+        else
+            seat.AssemblyRootPart:SetNetworkOwnershipAuto()
+        end
+    end)
+    if not ok then
+        warn("VehicleController failed to update network ownership:", err)
+    end
+end
+
+function VehicleController._setupOwnership(self: VehicleController)
+    local seat = assert(self.seat, "VehicleController has no seat")
+    self.occupantConnection = seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+        local humanoid = seat.Occupant
         if humanoid then
             local player = Players:GetPlayerFromCharacter(humanoid.Parent)
-            if player then
-                self.seat:SetNetworkOwner(player)
-            end
+            VehicleController._setAssemblyOwnership(self, player)
         else
-            self.seat:SetNetworkOwnershipAuto()
+            VehicleController._setAssemblyOwnership(self, nil)
         end
     end)
 end
 
-function VehicleController.validateState(self: VehicleController)
-    if not self.seat:IsDescendantOf(workspace) then
+function VehicleController._validateState(self: VehicleController)
+    local seat = self.seat
+    if not seat or not seat:IsDescendantOf(workspace) then
         return
     end
 
-    local assemblyMass = self.seat.AssemblyMass
-    if assemblyMass == math.huge then
-        return
-    end
-
-    -- Simple server-side sanity check: if the client-owned assembly moves
-    -- much faster than the configured limit, revoke ownership to stop exploits.
-    local speed = self.seat.AssemblyLinearVelocity.Magnitude
-    if speed > self.maxSpeed * 1.5 then
-        self.seat:SetNetworkOwnershipAuto()
-        for _, motor in ipairs(self.driveMotors) do
+    local velocity = seat.AssemblyLinearVelocity
+    local horizontalSpeed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
+    local now = os.clock()
+    if
+        horizontalSpeed > self.maxSpeed * self.validationMultiplier
+        and now - self.lastOwnershipRevoked >= self.validationCooldown
+    then
+        self.lastOwnershipRevoked = now
+        warn(
+            `VehicleController revoked client ownership: horizontal speed {string.format(
+                "%.1f",
+                horizontalSpeed
+            )} exceeds configured sanity limit`
+        )
+        VehicleController._setAssemblyOwnership(self, nil)
+        for _, motor in self.driveMotors do
             motor.AngularVelocity = 0
         end
     end
 end
 
-function VehicleController.startLoop(self: VehicleController)
+function VehicleController._step(self: VehicleController)
+    local seat = self.seat
+    if not seat or not seat:IsDescendantOf(workspace) then
+        VehicleController.destroy(self)
+        return
+    end
+
+    local steer = math.clamp(seat.SteerFloat, -1, 1)
+    local throttle = math.clamp(seat.ThrottleFloat, -1, 1)
+
+    local targetAngle = -steer * self.turnAngle
+    for _, hinge in self.steerHinges do
+        hinge.TargetAngle = targetAngle
+    end
+
+    -- Convert linear speed (studs/s) to angular velocity (rad/s).
+    local targetAngularVelocity = (throttle * self.maxSpeed) / self.wheelRadius
+    for _, motor in self.driveMotors do
+        motor.AngularVelocity = targetAngularVelocity
+    end
+
+    VehicleController._validateState(self)
+end
+
+function VehicleController._startLoop(self: VehicleController)
     self.heartbeatConnection = RunService.Heartbeat:Connect(function()
-        if not self.seat:IsDescendantOf(workspace) then
-            self:destroy()
-            return
-        end
-
-        local steer = math.clamp(self.seat.Steer, -1, 1)
-        local throttle = math.clamp(self.seat.Throttle, -1, 1)
-
-        local targetAngle = -steer * self.turnAngle
-        for _, hinge in ipairs(self.steerHinges) do
-            hinge.TargetAngle = targetAngle
-        end
-
-        -- Convert linear speed (studs/s) to angular velocity (rad/s).
-        local targetLinearVelocity = throttle * self.maxSpeed
-        local targetAngularVelocity = targetLinearVelocity / self.wheelRadius
-        for _, motor in ipairs(self.driveMotors) do
-            motor.AngularVelocity = targetAngularVelocity
-        end
-    end)
-
-    self.validationConnection = RunService.Heartbeat:Connect(function()
-        self:validateState()
+        VehicleController._step(self)
     end)
 end
 
 function VehicleController.destroy(self: VehicleController)
+    if self.destroyed then
+        return
+    end
+    self.destroyed = true
+
     if self.heartbeatConnection then
         self.heartbeatConnection:Disconnect()
         self.heartbeatConnection = nil
-    end
-    if self.validationConnection then
-        self.validationConnection:Disconnect()
-        self.validationConnection = nil
     end
     if self.occupantConnection then
         self.occupantConnection:Disconnect()
         self.occupantConnection = nil
     end
 
-    for _, motor in ipairs(self.driveMotors) do
+    for _, motor in self.driveMotors do
         motor.AngularVelocity = 0
     end
-    for _, hinge in ipairs(self.steerHinges) do
+    for _, hinge in self.steerHinges do
         hinge.TargetAngle = 0
     end
+
+    self.model = nil
+    self.seat = nil
 end
 
 return VehicleController

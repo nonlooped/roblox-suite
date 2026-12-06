@@ -54,10 +54,6 @@ Prefer explicit `BaseScript.RunContext` (`Server`, `Client`, `Plugin`) over loca
 
 Read [script-locations-contexts-and-architecture.md](references/script-locations-contexts-and-architecture.md) for folder layout, Parallel Luau, and load-order rules, and [services-catalog-and-usage.md](references/services-catalog-and-usage.md) for service selection.
 
-## Scripts
-
-- `scripts/ServiceHelper.lua`: experimental helpers for acquiring services and requiring modules with timeouts.
-
 <!-- catalog:references:start -->
 ## Reference index
 

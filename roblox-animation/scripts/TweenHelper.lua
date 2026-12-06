@@ -1,8 +1,17 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
+
+--[[
+TweenHelper.lua
+Thin TweenService helpers with correct completion semantics. tweenAsync and
+sequence yield; repeatCount = -1 or an infinitely repeating tween never
+finishes, so only await finite tweens.
+]]
+
+local TweenService = game:GetService("TweenService")
 
 local TweenHelper = {}
 
@@ -15,7 +24,11 @@ export type TweenConfig = {
     delayTime: number?,
 }
 
-local TweenService: TweenService = game:GetService("TweenService")
+export type TweenStep = {
+    instance: Instance,
+    properties: { [string]: any },
+    config: TweenConfig,
+}
 
 local function buildTweenInfo(config: TweenConfig): TweenInfo
     return TweenInfo.new(
@@ -33,8 +46,7 @@ function TweenHelper.tween(
     properties: { [string]: any },
     config: TweenConfig
 ): Tween
-    local info = buildTweenInfo(config)
-    local tween = TweenService:Create(instance, info, properties)
+    local tween = TweenService:Create(instance, buildTweenInfo(config), properties)
     tween:Play()
     return tween
 end
@@ -43,46 +55,20 @@ function TweenHelper.tweenAsync(
     instance: Instance,
     properties: { [string]: any },
     config: TweenConfig
-): boolean
+): (boolean, Enum.PlaybackState)
     local tween = TweenHelper.tween(instance, properties, config)
-    local completed = false
-    local conn: RBXScriptConnection?
-    conn = tween.Completed:Connect(function()
-        completed = true
-        if conn then
-            conn:Disconnect()
-        end
-    end)
-    while not completed do
-        task.wait()
-    end
-    return completed
+    local state = tween.Completed:Wait()
+    return state == Enum.PlaybackState.Completed, state
 end
 
-function TweenHelper.sequence(steps: {
-    {
-        instance: Instance,
-        properties: { [string]: any },
-        config: TweenConfig,
-    }
-}): ()
-    local current = 1
-    local function playNext()
-        if current > #steps then
-            return
+function TweenHelper.sequence(steps: { TweenStep }): (boolean, Enum.PlaybackState?)
+    for _, step in steps do
+        local completed, state = TweenHelper.tweenAsync(step.instance, step.properties, step.config)
+        if not completed then
+            return false, state
         end
-        local step = steps[current]
-        current += 1
-        local tween = TweenHelper.tween(step.instance, step.properties, step.config)
-        local conn: RBXScriptConnection?
-        conn = tween.Completed:Once(function()
-            if conn then
-                conn:Disconnect()
-            end
-            playNext()
-        end)
     end
-    playNext()
+    return true, nil
 end
 
 return TweenHelper

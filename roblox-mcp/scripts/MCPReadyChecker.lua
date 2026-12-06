@@ -1,21 +1,18 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
 
 --[[
-    MCPReadyChecker.lua
-    Diagnostic utilities for verifying Roblox Studio MCP + Script Sync readiness.
-
-    Usage with MCP execute_luau:
-        local checker = require(game.ReplicatedStorage.MCPReadyChecker)
-        print(checker.getReport())
-
-    Or copy the functions into an execute_luau prompt for a quick one-off check.
+MCPReadyChecker.lua
+Diagnostic report for use through Studio MCP execute_luau. Successfully running
+this code already proves that the MCP execution path is available; the report
+focuses on Studio mode, core services, script counts, and Script Sync state.
 ]]
 
 local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
 
 local MCPReadyChecker = {}
 
@@ -28,33 +25,43 @@ type ServiceSummary = {
     childCount: number,
 }
 
+type ServicePresence = {
+    present: boolean,
+    childCount: number?,
+    error: string?,
+}
+
 type ScriptSyncSummary = {
     available: boolean,
     error: string?,
 }
 
--- Summarize a service: script count, module count, sync status if available.
-function MCPReadyChecker.summarizeService(service: Instance): ServiceSummary
-    local syncStatus = "n/a"
-    local ok, syncService = pcall(function()
+local function getScriptSyncService(): Instance?
+    local ok, service = pcall(function()
         return game:GetService("InstanceFileSyncService")
     end)
+    if ok then
+        return service
+    end
+    return nil
+end
 
-    if ok and syncService and syncService.GetStatus then
+function MCPReadyChecker.summarizeService(service: Instance): ServiceSummary
+    local syncStatus = "unavailable"
+    local syncService = getScriptSyncService()
+    if syncService then
         local statusOk, status = pcall(function()
-            return syncService:GetStatus(service)
+            return (syncService :: any):GetStatus(service)
         end)
-        if statusOk then
-            syncStatus = tostring(status)
-        end
+        syncStatus = if statusOk then tostring(status) else "error: " .. tostring(status)
     end
 
     local scriptCount = 0
     local moduleCount = 0
-    for _, desc in ipairs(service:GetDescendants()) do
-        if desc:IsA("Script") or desc:IsA("LocalScript") then
+    for _, descendant in service:GetDescendants() do
+        if descendant:IsA("Script") or descendant:IsA("LocalScript") then
             scriptCount += 1
-        elseif desc:IsA("ModuleScript") then
+        elseif descendant:IsA("ModuleScript") then
             moduleCount += 1
         end
     end
@@ -69,9 +76,8 @@ function MCPReadyChecker.summarizeService(service: Instance): ServiceSummary
     }
 end
 
--- Check key Studio services and whether they are present.
-function MCPReadyChecker.checkServices()
-    local services = {
+function MCPReadyChecker.checkServices(): { [string]: ServicePresence }
+    local serviceNames = {
         "Workspace",
         "ServerScriptService",
         "ReplicatedStorage",
@@ -81,27 +87,27 @@ function MCPReadyChecker.checkServices()
         "Players",
     }
 
-    local result = {}
-    for _, name in ipairs(services) do
+    local result: { [string]: ServicePresence } = {}
+    for _, name in serviceNames do
         local ok, service = pcall(function()
             return game:GetService(name)
         end)
-        result[name] = ok
-                and {
-                    present = true,
-                    childCount = #service:GetChildren(),
-                }
-            or {
+        if ok then
+            result[name] = {
+                present = true,
+                childCount = #(service :: Instance):GetChildren(),
+            }
+        else
+            result[name] = {
                 present = false,
                 error = tostring(service),
             }
+        end
     end
-
     return result
 end
 
--- Build a full readiness report as a table.
-function MCPReadyChecker.buildReport()
+function MCPReadyChecker.buildReport(): { [string]: any }
     local starterPlayer = game:GetService("StarterPlayer")
     local starterPlayerScripts = starterPlayer:FindFirstChild("StarterPlayerScripts")
     local starterSummary: ServiceSummary | { name: string, present: boolean }
@@ -111,22 +117,26 @@ function MCPReadyChecker.buildReport()
         starterSummary = { name = "StarterPlayerScripts", present = false }
     end
 
-    local report = {
-        placeName = workspace.Name,
+    local scriptSync: ScriptSyncSummary
+    local syncService = getScriptSyncService()
+    if syncService then
+        scriptSync = { available = true }
+    else
+        scriptSync = {
+            available = false,
+            error = "InstanceFileSyncService unavailable (Script Sync beta may be disabled)",
+        }
+    end
+
+    return {
+        dataModelName = game.Name,
         placeId = game.PlaceId,
         gameId = game.GameId,
-        studioRuntime = "Roblox Studio",
+        isStudio = RunService:IsStudio(),
+        isRunning = RunService:IsRunning(),
+        isEditMode = RunService:IsStudio() and not RunService:IsRunning(),
         services = MCPReadyChecker.checkServices(),
-        scriptSync = (function(): ScriptSyncSummary
-            local ok, err = pcall(function()
-                return game:GetService("InstanceFileSyncService")
-            end)
-            if not ok then
-                warn("InstanceFileSyncService unavailable: " .. tostring(err))
-                return { available = false, error = tostring(err) }
-            end
-            return { available = true }
-        end)(),
+        scriptSync = scriptSync,
         keyServices = {
             ServerScriptService = MCPReadyChecker.summarizeService(
                 game:GetService("ServerScriptService")
@@ -137,22 +147,17 @@ function MCPReadyChecker.buildReport()
             StarterPlayerScripts = starterSummary,
         },
     }
-
-    return report
 end
 
--- Return the report as a pretty-printed JSON string for MCP output.
-function MCPReadyChecker.getReport()
+function MCPReadyChecker.getReport(): string
     local report = MCPReadyChecker.buildReport()
     local ok, encoded = pcall(function()
         return HttpService:JSONEncode(report)
     end)
     if ok then
         return encoded
-    else
-        warn("MCPReadyChecker JSON encoding failed: " .. tostring(encoded))
-        return "Error encoding report: " .. tostring(encoded)
     end
+    return "Error encoding report: " .. tostring(encoded)
 end
 
 return MCPReadyChecker

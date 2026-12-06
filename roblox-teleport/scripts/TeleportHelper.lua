@@ -1,6 +1,6 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-11-16
+-- Last verified: 2026-12-06
 -- Test coverage: concurrent-allocation fixture in tests/TeleportHelper.spec.lua; Studio integration still required.
 -- Experimental GUID routing migration pending second human review and Studio integration.
 -- Intended use: example; choose DataStore or MemoryStore coordination for your matchmaking lifetime.

@@ -39,10 +39,9 @@ An **assembly** is one or more parts connected by rigid welds (`WeldConstraint`,
 
 ## Scripts
 
-- `scripts/VehicleController.lua`: experimental chassis with `HingeConstraint` steering/drive, client ownership, and server validation.
+- `scripts/VehicleController.lua`: experimental chassis with `HingeConstraint` steering/drive, assembly-root client ownership, and coarse server validation.
 - `scripts/DoorHinge.lua`: experimental servo door with angle limits.
-- `scripts/PlatformMover.lua`: experimental `AlignPosition` + `AlignOrientation` waypoint platform.
-- `scripts/Suspension.lua`: experimental `SpringConstraint` suspension setup.
+- `scripts/PlatformMover.lua`: experimental server-owned `AlignPosition` + `AlignOrientation` waypoint platform with arrival detection.
 
 <!-- catalog:references:start -->
 ## Reference index

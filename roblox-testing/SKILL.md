@@ -35,7 +35,7 @@ Read [testing-patterns.md](references/testing-patterns.md) for Jest-Lua, Lune, `
 
 - **Developer Console (`F9` / `/console`):** Inspect Client vs Server logs, Memory (`PlaceMemory` + Luau heap), Network (HTTP/service timings), Server Stats (Heartbeat FPS, ping vs data ping), Script Profiler, and server MicroProfiler dumps.
 - **Studio Output & Team Test collaborator logs:** Filter **Sources** / **Remote Client** during Team Test, or call `LogService:GetLogHistoryAsync(user)` (`Player.User` or `User.fromId(0)` for server; Team Test client only, up to 512 entries, wrap in `pcall`).
-- **Stack traces & logging:** Use `xpcall(fn, debug.traceback)` at entry points and callbacks where `pcall` drops stacks. Rate-limit hot logs and never log secrets or PII. For structured logging, evaluate Roblox's `LogService:GetLogger()` or `scripts/Logger.lua`.
+- **Stack traces & logging:** Use `xpcall(fn, debug.traceback)` at entry points and callbacks where `pcall` drops stacks. Rate-limit hot logs and never log secrets or PII. For structured logging, use Roblox's `LogService:GetLogger()` and nested `Logger` instances.
 - **Connection & instance leaks:** Disconnect `RBXScriptConnection`s via a Janitor/Maid collector or `Instance.Destroying`, use `:Once()` for one-shot events, and compare Developer Console memory snapshots + **Scene Analysis → Unparented instances**.
 
 Read [debugging-tools.md](references/debugging-tools.md) for debugger setup, Output/LogService, and visual debugging, and [common-bugs-and-fixes.md](references/common-bugs-and-fixes.md) for symptom-to-cause triage.
@@ -52,8 +52,6 @@ Read [performance-profiling.md](references/performance-profiling.md) for frame b
 
 ## Scripts
 
-- `scripts/TestRunner.lua`: experimental minimal fallback runner when Jest-Lua/TestEZ is unavailable.
-- `scripts/Logger.lua`: experimental structured logger with level filtering and guarded formatting.
 - `scripts/DebugDraw.lua`: experimental 3D ray/point/box visual debugging utility.
 
 <!-- catalog:references:start -->

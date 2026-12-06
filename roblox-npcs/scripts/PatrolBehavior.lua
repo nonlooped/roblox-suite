@@ -1,6 +1,6 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
 
@@ -42,6 +42,7 @@ export type PatrolBehaviorConfig = {
     recomputeInterval: number?,
     recomputeMinDistance: number?,
     attackCooldown: number?,
+    onAttack: ((npc: Model, target: Model) -> ())?,
 }
 
 type PathFollower = NPCPathFollower.NPCPathFollower
@@ -64,6 +65,7 @@ type PatrolBehaviorState = {
     chaseTimer: number,
     follower: PathFollower?,
     connection: RBXScriptConnection?,
+    diedConnection: RBXScriptConnection?,
     destroyed: boolean,
     lastRecomputeTime: number,
     lastRecomputePosition: Vector3?,
@@ -92,20 +94,21 @@ function PatrolBehavior.new(model: Model, config: PatrolBehaviorConfig?): Patrol
             recomputeMinDistance = resolvedConfig.recomputeMinDistance or 4,
             attackCooldown = resolvedConfig.attackCooldown or 1,
             state = "Idle" :: PatrolState,
-            patrolIndex = 1,
+            patrolIndex = 0,
             target = nil :: Model?,
             chaseTimer = 0,
             follower = nil :: PathFollower?,
             connection = nil :: RBXScriptConnection?,
+            diedConnection = nil :: RBXScriptConnection?,
             destroyed = false,
-            lastRecomputeTime = 0,
+            lastRecomputeTime = -math.huge,
             lastRecomputePosition = nil :: Vector3?,
-            lastAttackTime = 0,
+            lastAttackTime = -math.huge,
         } :: PatrolBehaviorState,
         PatrolBehavior
     )
 
-    humanoid.Died:Connect(function()
+    self.diedConnection = humanoid.Died:Connect(function()
         self:Destroy()
     end)
 
@@ -137,7 +140,7 @@ function PatrolBehavior.stop(self: PatrolBehavior)
         self.connection = nil
     end
     if self.follower then
-        self.follower:stop()
+        self.follower:Destroy()
         self.follower = nil
     end
 end
@@ -148,6 +151,10 @@ function PatrolBehavior.Destroy(self: PatrolBehavior)
     end
     self.destroyed = true
     self:stop()
+    if self.diedConnection then
+        self.diedConnection:Disconnect()
+        self.diedConnection = nil
+    end
     self.model = nil
     self.humanoid = nil
     self.rootPart = nil
@@ -166,16 +173,21 @@ function PatrolBehavior.setState(self: PatrolBehavior, newState: PatrolState)
             humanoid:Move(Vector3.zero)
         end
         if self.follower then
-            self.follower:stop()
+            self.follower:Destroy()
             self.follower = nil
         end
     elseif newState == "Chase" then
-        self.lastRecomputeTime = 0
+        self.lastRecomputeTime = -math.huge
         self.lastRecomputePosition = nil
         self.chaseTimer = 0
+    elseif newState == "Attack" then
+        if self.follower then
+            self.follower:Destroy()
+            self.follower = nil
+        end
     elseif newState == "Return" then
         self.target = nil
-        self.lastRecomputeTime = 0
+        self.lastRecomputeTime = -math.huge
         self.lastRecomputePosition = nil
     end
 end
@@ -203,7 +215,7 @@ function PatrolBehavior.moveTo(self: PatrolBehavior, position: Vector3)
     if follower then
         follower:follow(position)
     end
-    self.lastRecomputeTime = time()
+    self.lastRecomputeTime = os.clock()
     self.lastRecomputePosition = position
 end
 
@@ -217,7 +229,7 @@ function PatrolBehavior.findTarget(self: PatrolBehavior): Model?
     local closestDist = self.detectionRange
 
     local characters: { Instance } = {}
-    for _, player in ipairs(Players:GetPlayers()) do
+    for _, player in Players:GetPlayers() do
         if player.Character then
             table.insert(characters, player.Character)
         end
@@ -232,7 +244,7 @@ function PatrolBehavior.findTarget(self: PatrolBehavior): Model?
     params.MaxParts = 100
 
     local parts = workspace:GetPartBoundsInRadius(rootPart.Position, self.detectionRange, params)
-    for _, part in ipairs(parts) do
+    for _, part in parts do
         local character = part:FindFirstAncestorOfClass("Model")
         if not character or character == model then
             continue
@@ -252,17 +264,14 @@ function PatrolBehavior.findTarget(self: PatrolBehavior): Model?
 end
 
 function PatrolBehavior.shouldRecompute(self: PatrolBehavior, position: Vector3): boolean
-    local now = time()
+    local now = os.clock()
     if (now - self.lastRecomputeTime) < self.recomputeInterval then
         return false
     end
-    if
-        self.lastRecomputePosition
-        and (position - self.lastRecomputePosition).Magnitude < self.recomputeMinDistance
-    then
-        return false
+    if not self.lastRecomputePosition then
+        return true
     end
-    return true
+    return (position - self.lastRecomputePosition).Magnitude >= self.recomputeMinDistance
 end
 
 function PatrolBehavior.tick(self: PatrolBehavior, dt: number)
@@ -331,10 +340,20 @@ function PatrolBehavior.tick(self: PatrolBehavior, dt: number)
             return
         end
 
-        local now = time()
+        local now = os.clock()
         if now - self.lastAttackTime >= self.attackCooldown then
             self.lastAttackTime = now
-            -- trigger server-side attack logic
+            local onAttack = self.config.onAttack
+            local model = self.model
+            if onAttack and model then
+                local attackOk, attackError = pcall(function()
+                    onAttack(model, self.target :: Model)
+                    return nil
+                end)
+                if not attackOk then
+                    warn("PatrolBehavior onAttack failed:", attackError)
+                end
+            end
         end
     elseif self.state == "Return" then
         self.target = nil

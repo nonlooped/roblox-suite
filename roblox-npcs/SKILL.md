@@ -57,8 +57,7 @@ Read [npc-behavior-patterns.md](references/npc-behavior-patterns.md) for state m
 ## Scripts
 
 - `scripts/NPCPathFollower.lua`: experimental Humanoid path follower with blocked-path recompute, custom link handlers, and cleanup.
-- `scripts/PatrolBehavior.lua`: experimental state-driven patrol/chase behavior.
-- `scripts/PathfindingUtility.lua`: experimental helpers for throttled recomputation and waypoints.
+- `scripts/PatrolBehavior.lua`: experimental state-driven patrol/chase behavior with lifecycle cleanup and an injectable server-side attack callback.
 
 <!-- catalog:references:start -->
 ## Reference index

@@ -141,13 +141,8 @@
       "risk": "medium",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/ServiceHelper.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-12-06"
     },
@@ -782,10 +777,6 @@
             "status": "experimental"
           },
           {
-            "path": "scripts/Suspension.lua",
-            "status": "experimental"
-          },
-          {
             "path": "scripts/VehicleController.lua",
             "status": "experimental"
           }
@@ -829,10 +820,6 @@
         "files": [
           {
             "path": "scripts/NPCPathFollower.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/PathfindingUtility.lua",
             "status": "experimental"
           },
           {
@@ -904,14 +891,6 @@
         "files": [
           {
             "path": "scripts/DebugDraw.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/Logger.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/TestRunner.lua",
             "status": "experimental"
           }
         ]

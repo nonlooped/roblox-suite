@@ -1,18 +1,14 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
 
 --[[
-    StudioModelProbe.lua
-    A reusable utility for summarizing the Roblox data model.
-
-    Usage with MCP execute_luau:
-        local probe = require(game.ReplicatedStorage.StudioModelProbe)
-        print(probe.summarize(game.Workspace, { maxDepth = 2 }))
-
-    This is a pattern you can adapt when asking an agent to explore a large place.
+StudioModelProbe.lua
+Bounded game-tree summarizer for Studio MCP exploration prompts. Depth and
+child limits are mandatory so large places do not produce unbounded output.
+Values that JSON cannot represent are converted with tostring().
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -51,7 +47,6 @@ local DEFAULT_OPTIONS: ResolvedOptions = {
     includeProperties = false,
     propertyNames = {
         "Archivable",
-        "Locked",
         "Enabled",
         "Visible",
         "Transparency",
@@ -63,10 +58,17 @@ local DEFAULT_OPTIONS: ResolvedOptions = {
     maxChildren = 50,
 }
 
+local function positiveInteger(value: number?, fallback: number): number
+    local resolved = if value == nil then fallback else value
+    assert(resolved > 0 and resolved % 1 == 0, "probe limits must be positive integers")
+    return resolved
+end
+
 local function mergeOptions(options: ProbeOptions?): ResolvedOptions
     local source: ProbeOptions = options or {}
+    local maxDepth = positiveInteger(source.maxDepth, DEFAULT_OPTIONS.maxDepth)
     return {
-        maxDepth = source.maxDepth or DEFAULT_OPTIONS.maxDepth,
+        maxDepth = maxDepth,
         includeProperties = if source.includeProperties == nil
             then DEFAULT_OPTIONS.includeProperties
             else source.includeProperties,
@@ -74,22 +76,23 @@ local function mergeOptions(options: ProbeOptions?): ResolvedOptions
         includeAttributes = if source.includeAttributes == nil
             then DEFAULT_OPTIONS.includeAttributes
             else source.includeAttributes,
-        maxChildren = source.maxChildren or DEFAULT_OPTIONS.maxChildren,
+        maxChildren = positiveInteger(source.maxChildren, DEFAULT_OPTIONS.maxChildren),
     }
 end
 
--- Recursively summarize an instance tree.
-function StudioModelProbe.summarize(
+local function jsonSafe(value: any): any
+    local valueType = typeof(value)
+    if valueType == "string" or valueType == "number" or valueType == "boolean" then
+        return value
+    end
+    return tostring(value)
+end
+
+local function summarizeRecursive(
     instance: Instance,
-    options: ProbeOptions?,
-    currentDepth: number?
+    options: ResolvedOptions,
+    depth: number
 ): InstanceSummary
-    local resolvedOptions = mergeOptions(options)
-    local depth = currentDepth or 0
-
-    local maxDepth = resolvedOptions.maxDepth
-    local maxChildren = resolvedOptions.maxChildren
-
     local entry: InstanceSummary = {
         name = instance.Name,
         className = instance.ClassName,
@@ -97,78 +100,58 @@ function StudioModelProbe.summarize(
         childCount = 0,
     }
 
-    if resolvedOptions.includeAttributes then
+    if options.includeAttributes then
         local attributes: { [string]: any } = {}
-        for name, value in pairs(instance:GetAttributes()) do
-            local valueType = typeof(value)
-            if
-                valueType == "string"
-                or valueType == "number"
-                or valueType == "boolean"
-                or value == nil
-            then
-                attributes[name] = value
-            else
-                attributes[name] = tostring(value)
-            end
+        for name, value in instance:GetAttributes() do
+            attributes[name] = jsonSafe(value)
         end
         if next(attributes) then
             entry.attributes = attributes
         end
     end
 
-    if resolvedOptions.includeProperties then
-        local props: { [string]: any } = {
-            Parent = instance.Parent and instance.Parent.Name or nil,
-        }
-        for _, propName in ipairs(resolvedOptions.propertyNames) do
-            local propOk, propValue = pcall(function()
-                return (instance :: any)[propName]
+    if options.includeProperties then
+        local properties: { [string]: any } = {}
+        if instance.Parent then
+            properties.Parent = instance.Parent.Name
+        end
+        for _, propertyName in options.propertyNames do
+            local propertyOk, propertyValue = pcall(function()
+                return (instance :: any)[propertyName]
             end)
-            if propOk then
-                local valueType = typeof(propValue)
-                if
-                    valueType == "string"
-                    or valueType == "number"
-                    or valueType == "boolean"
-                    or propValue == nil
-                then
-                    props[propName] = propValue
-                elseif valueType ~= "Instance" then
-                    props[propName] = tostring(propValue)
-                end
+            if propertyOk and propertyValue ~= nil then
+                properties[propertyName] = jsonSafe(propertyValue)
             end
         end
-        if next(props) then
-            entry.properties = props
+        if next(properties) then
+            entry.properties = properties
         end
     end
 
-    if depth < maxDepth then
-        local children = instance:GetChildren()
-        local childSummaries = {}
-        for i = 1, math.min(#children, maxChildren) do
-            table.insert(
-                childSummaries,
-                StudioModelProbe.summarize(children[i], resolvedOptions, depth + 1)
-            )
+    local children = instance:GetChildren()
+    entry.childCount = #children
+    if depth < options.maxDepth then
+        local childSummaries: { InstanceSummary } = {}
+        for index = 1, math.min(#children, options.maxChildren) do
+            table.insert(childSummaries, summarizeRecursive(children[index], options, depth + 1))
         end
         entry.children = childSummaries
-        entry.childCount = #children
-        entry.truncated = #children > maxChildren
-    else
-        entry.childCount = #instance:GetChildren()
+        entry.truncated = #children > options.maxChildren
     end
 
     return entry
 end
 
--- Summarize multiple top-level services at once.
+function StudioModelProbe.summarize(instance: Instance, options: ProbeOptions?): InstanceSummary
+    assert(typeof(instance) == "Instance", "instance must be an Instance")
+    return summarizeRecursive(instance, mergeOptions(options), 0)
+end
+
 function StudioModelProbe.summarizeServices(
     serviceNames: { string }?,
     options: ProbeOptions?
 ): { [string]: any }
-    local resolvedServiceNames = serviceNames
+    local resolvedServiceNames: { string } = serviceNames
         or {
             "Workspace",
             "ServerScriptService",
@@ -179,9 +162,10 @@ function StudioModelProbe.summarizeServices(
         }
 
     local result: { [string]: any } = {
-        placeName = workspace.Name,
+        dataModelName = game.Name,
+        placeId = game.PlaceId,
     }
-    for _, name in ipairs(resolvedServiceNames) do
+    for _, name in resolvedServiceNames do
         local ok, service = pcall(function()
             return game:GetService(name)
         end)
@@ -194,33 +178,25 @@ function StudioModelProbe.summarizeServices(
     return result
 end
 
--- Encode a summary as JSON for easy MCP consumption.
-function StudioModelProbe.summarizeAsJson(instance: Instance, options: ProbeOptions?): string
-    local summary = StudioModelProbe.summarize(instance, options)
+local function encodeJson(value: any, label: string): string
     local ok, encoded = pcall(function()
-        return HttpService:JSONEncode(summary)
+        return HttpService:JSONEncode(value)
     end)
     if ok then
         return encoded
     end
-    warn("StudioModelProbe JSON encoding failed: " .. tostring(encoded))
-    return "Error encoding summary: " .. tostring(encoded)
+    return `Error encoding {label}: {tostring(encoded)}`
 end
 
--- Encode multiple service summaries as JSON.
+function StudioModelProbe.summarizeAsJson(instance: Instance, options: ProbeOptions?): string
+    return encodeJson(StudioModelProbe.summarize(instance, options), "summary")
+end
+
 function StudioModelProbe.summarizeServicesAsJson(
     serviceNames: { string }?,
     options: ProbeOptions?
 ): string
-    local summary = StudioModelProbe.summarizeServices(serviceNames, options)
-    local ok, encoded = pcall(function()
-        return HttpService:JSONEncode(summary)
-    end)
-    if ok then
-        return encoded
-    end
-    warn("StudioModelProbe JSON encoding failed: " .. tostring(encoded))
-    return "Error encoding summary: " .. tostring(encoded)
+    return encodeJson(StudioModelProbe.summarizeServices(serviceNames, options), "service summary")
 end
 
 return StudioModelProbe

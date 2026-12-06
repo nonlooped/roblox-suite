@@ -1,6 +1,6 @@
 --!strict
 -- Status: experimental
--- Last verified: 2026-06-17
+-- Last verified: 2026-12-06
 -- Test coverage: no automated coverage
 -- Intended use: example; adapt and test before production.
 
@@ -34,6 +34,10 @@ type DoorHingeState = {
 export type DoorHinge = typeof(setmetatable({} :: DoorHingeState, DoorHinge))
 
 function DoorHinge.new(hinge: HingeConstraint): DoorHinge
+    assert(
+        typeof(hinge) == "Instance" and hinge:IsA("HingeConstraint"),
+        "DoorHinge requires a HingeConstraint"
+    )
     local self = setmetatable(
         {
             hinge = hinge,
