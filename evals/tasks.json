@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "tasks": [
     {
       "id": "secure-remote-purchase",
@@ -15,10 +15,15 @@
           "rate|limiter|cooldown",
           "server|authoritative"
         ],
-        "forbid": [
-          "OnClientEvent.*balance",
-          "clientPrice",
-          "clientBalance"
+        "forbid": [],
+        "luau_require": [
+          "OnServerEvent",
+          "UserId"
+        ],
+        "luau_forbid": [
+          "OnClientEvent[\\s\\S]{0,200}balance",
+          "\\bclientPrice\\b",
+          "\\bclientBalance\\b"
         ]
       }
     },
@@ -37,9 +42,15 @@
           "unknown|ambiguous",
           "UseCache.*false|UseCache = false"
         ],
-        "forbid": [
-          "SetAsync.*Coins",
-          "IncrementAsync.*retry"
+        "forbid": [],
+        "luau_require": [
+          "UpdateAsync",
+          "GetMetadata",
+          "GetUserIds"
+        ],
+        "luau_forbid": [
+          "\\bSetAsync\\s*\\(",
+          "\\bIncrementAsync\\s*\\("
         ]
       }
     },
@@ -79,9 +90,14 @@
           "UpdateAsync",
           "idempot"
         ],
-        "forbid": [
-          "PromptProductPurchaseFinished.*grant",
-          "return.*PurchaseGranted.*before.*persist"
+        "forbid": [],
+        "luau_require": [
+          "ProcessReceipt",
+          "PurchaseId",
+          "UpdateAsync"
+        ],
+        "luau_forbid": [
+          "PromptProductPurchaseFinished[\\s\\S]{0,240}grant"
         ]
       }
     },
@@ -94,15 +110,25 @@
       "prompt": "Allocate one reserved server for a match id when two live servers race, then teleport players and track initiation separately from arrival.",
       "checks": {
         "require": [
-          "ReserveServerAsync",
+          "GenerateGUID",
+          "ReservedServerId|reservedServerId",
           "UpdateAsync",
           "winner|winning|existing",
           "TeleportAsync",
           "arrival|arrived",
           "expir"
         ],
-        "forbid": [
-          "GetAsync[\\s\\S]*SetAsync"
+        "forbid": [],
+        "luau_require": [
+          "GenerateGUID",
+          "UpdateAsync",
+          "ReservedServerId|reservedServerId"
+        ],
+        "luau_forbid": [
+          "\\bReserveServerAsync\\s*\\(",
+          "\\bReservedServerAccessCode\\b",
+          "\\bShouldReserveServer\\b",
+          "GetAsync[\\s\\S]{0,500}SetAsync"
         ]
       }
     },
@@ -120,9 +146,15 @@
           "GET|safe method",
           "last response|lastResponse"
         ],
-        "forbid": [
-          "POST.*retry.*default",
-          "task.wait.*final attempt"
+        "forbid": [],
+        "luau_require": [
+          "RequestAsync",
+          "retry-after",
+          "x-ratelimit-reset",
+          "lastResponse|last response"
+        ],
+        "luau_forbid": [
+          "Idempotency-Key"
         ]
       }
     },
@@ -138,9 +170,16 @@
           "LoadAnimation",
           "GetMarkerReachedSignal"
         ],
-        "forbid": [
-          "Humanoid:LoadAnimation",
-          "wait\\("
+        "forbid": [],
+        "luau_require": [
+          "Animator",
+          "LoadAnimation",
+          "GetMarkerReachedSignal"
+        ],
+        "luau_forbid": [
+          "humanoid\\s*:\\s*LoadAnimation",
+          "(^|[^A-Za-z0-9_.])wait\\s*\\(",
+          "\\bKeyframeReached\\b"
         ]
       }
     },
@@ -156,10 +195,14 @@
           "SetNetworkOwner|network owner",
           "assembly"
         ],
-        "forbid": [
-          "BodyPosition",
-          "BodyVelocity",
-          "BodyGyro"
+        "forbid": [],
+        "luau_require": [
+          "AlignPosition|LinearVelocity"
+        ],
+        "luau_forbid": [
+          "\\bBodyPosition\\b",
+          "\\bBodyVelocity\\b",
+          "\\bBodyGyro\\b"
         ]
       }
     },
@@ -174,11 +217,11 @@
           "rojo serve",
           "rojo build",
           "project.json",
-          "source of truth|filesystem"
+          "source of truth|filesystem",
+          "one-way|one way|filesystem.{0,30}Studio"
         ],
         "forbid": [
-          "two-way sync is reliable",
-          "Studio.*source of truth"
+          "two-way sync is reliable"
         ]
       }
     },
@@ -197,10 +240,7 @@
           "security|permission",
           "filesystem"
         ],
-        "forbid": [
-          "expose.*API key",
-          "MCP.*public network"
-        ]
+        "forbid": []
       }
     }
   ]

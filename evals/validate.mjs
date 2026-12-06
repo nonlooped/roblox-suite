@@ -1,57 +1,78 @@
 #!/usr/bin/env node
-import { createHash } from "node:crypto";
-import { access, readdir, readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { evaluateResponse, hashText, validateTaskSet } from "./lib/evaluate.mjs";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const taskSource = await readFile(path.join(root, "tasks.json"), "utf8");
-const parsed = JSON.parse(taskSource);
 const errors = [];
-if (parsed.schema_version !== 1 || !Array.isArray(parsed.tasks) || parsed.tasks.length === 0) {
-  errors.push("tasks.json must contain schema_version 1 and a non-empty tasks array");
-}
-const ids = new Set();
-for (const task of parsed.tasks ?? []) {
-  if (!/^[a-z0-9-]+$/.test(task.id ?? "")) errors.push(`invalid task id ${task.id}`);
-  if (ids.has(task.id)) errors.push(`duplicate task id ${task.id}`);
-  ids.add(task.id);
-  if (!task.prompt || !Array.isArray(task.specialists) || task.specialists.length === 0) {
-    errors.push(`${task.id} is missing prompt or specialists`);
+
+async function readTaskSet(relativePath) {
+  let source;
+  try {
+    source = await readFile(path.join(root, relativePath), "utf8");
+  } catch (error) {
+    errors.push(`evals/${relativePath} is unreadable: ${error.message}`);
+    return null;
   }
-  for (const group of [task.checks?.require, task.checks?.forbid]) {
-    if (!Array.isArray(group)) {
-      errors.push(`${task.id} has invalid checks`);
-      continue;
-    }
-    for (const pattern of group) {
-      try { new RegExp(pattern, "im"); } catch (error) { errors.push(`${task.id} invalid regex ${pattern}: ${error}`); }
-    }
+  let parsed;
+  try {
+    parsed = JSON.parse(source);
+  } catch (error) {
+    errors.push(`evals/${relativePath} is invalid JSON: ${error.message}`);
+    return null;
+  }
+  errors.push(...validateTaskSet(parsed, `evals/${relativePath}`));
+  return { relativePath, source, parsed, hash: hashText(source) };
+}
+
+const taskSets = new Map();
+function addTaskSet(taskSet) {
+  if (taskSet && !taskSets.has(taskSet.hash)) taskSets.set(taskSet.hash, taskSet);
+}
+
+const current = await readTaskSet("tasks.json");
+addTaskSet(current);
+
+let archivedEntries = [];
+try {
+  archivedEntries = await readdir(path.join(root, "tasksets"), { withFileTypes: true });
+} catch {
+  errors.push("evals/tasksets is missing; archive immutable task definitions before changing tasks.json");
+}
+for (const entry of archivedEntries) {
+  if (entry.isFile() && entry.name.endsWith(".json")) {
+    addTaskSet(await readTaskSet(path.posix.join("tasksets", entry.name)));
   }
 }
 
-const evaluateResponse = (task, response) => {
-  const code = [...response.matchAll(/```(?:lua|luau|json|sh|bash|text)?\s*\n([\s\S]*?)```/gi)]
-    .map((match) => match[1])
-    .join("\n");
-  const failures = [];
-  for (const pattern of task.checks.require) {
-    if (!new RegExp(pattern, "is").test(response)) failures.push(`missing required pattern: ${pattern}`);
-  }
-  for (const pattern of task.checks.forbid) {
-    if (new RegExp(pattern, "im").test(code)) failures.push(`matched forbidden code pattern: ${pattern}`);
-  }
-  return failures;
-};
+let runEntries = [];
+try {
+  runEntries = await readdir(path.join(root, "runs"), { withFileTypes: true });
+} catch {
+  errors.push("evals/runs is missing or unreadable");
+}
 
-const taskHash = createHash("sha256").update(taskSource).digest("hex");
-const runsDir = path.join(root, "runs");
-for (const runName of await readdir(runsDir)) {
-  const run = path.join(runsDir, runName);
-  const metadata = JSON.parse(await readFile(path.join(run, "metadata.json"), "utf8"));
-  const report = JSON.parse(await readFile(path.join(run, "report.json"), "utf8"));
-  if (metadata.task_sha256 !== taskHash) errors.push(`${runName} metadata uses a stale task hash`);
-  if (report.task_sha256 !== taskHash) errors.push(`${runName} report uses a stale task hash`);
+for (const entry of runEntries) {
+  if (!entry.isDirectory()) continue;
+  const runName = entry.name;
+  const run = path.join(root, "runs", runName);
+  let metadata;
+  let report;
+  try {
+    metadata = JSON.parse(await readFile(path.join(run, "metadata.json"), "utf8"));
+    report = JSON.parse(await readFile(path.join(run, "report.json"), "utf8"));
+  } catch (error) {
+    errors.push(`${runName} metadata/report is unreadable: ${error.message}`);
+    continue;
+  }
+
+  const taskSet = taskSets.get(metadata.task_sha256);
+  if (!taskSet) {
+    errors.push(`${runName} metadata references unknown task hash ${metadata.task_sha256}; archive that task set under evals/tasksets/`);
+    continue;
+  }
+  if (report.task_sha256 !== metadata.task_sha256) errors.push(`${runName} report task hash does not match metadata`);
   for (const field of ["run_id", "agent", "model", "commit", "protocol", "tool_access", "suite_context_sha256"]) {
     if (!metadata[field]) errors.push(`${runName} metadata is missing ${field}`);
     if (report[field] !== metadata[field]) errors.push(`${runName} report metadata does not match ${field}`);
@@ -60,25 +81,26 @@ for (const runName of await readdir(runsDir)) {
     errors.push(`${runName} report metadata does not match suite_enabled`);
   }
 
+  const tasks = taskSet.parsed.tasks;
+  const ids = new Set(tasks.map((task) => task.id));
   const reportedResults = new Map((report.results ?? []).map((result) => [result.id, result]));
   let passed = 0;
-  for (const task of parsed.tasks) {
+  for (const task of tasks) {
     const responsePath = path.join(run, "responses", `${task.id}.md`);
     try {
-      await access(responsePath);
       const response = await readFile(responsePath, "utf8");
-      const failures = evaluateResponse(task, response);
+      const failures = evaluateResponse(task, response, taskSet.parsed.schema_version);
       const expectedPassed = failures.length === 0;
       const result = reportedResults.get(task.id);
       if (!result) {
         errors.push(`${runName} report is missing result ${task.id}`);
         continue;
       }
-      if (result.response_sha256 !== createHash("sha256").update(response).digest("hex")) {
+      if (result.response_sha256 !== hashText(response)) {
         errors.push(`${runName} report has a stale response hash for ${task.id}`);
       }
       if (result.passed !== expectedPassed || JSON.stringify(result.failures) !== JSON.stringify(failures)) {
-        errors.push(`${runName} report has stale checks for ${task.id}`);
+        errors.push(`${runName} report has stale checks for ${task.id} using ${taskSet.relativePath}`);
       }
       if (expectedPassed) passed += 1;
     } catch {
@@ -95,4 +117,4 @@ if (errors.length) {
   console.error(`Evaluation validation failed:\n- ${errors.join("\n- ")}`);
   process.exit(1);
 }
-console.log(`Evaluation validation passed for ${ids.size} tasks.`);
+console.log(`Evaluation validation passed for ${current.parsed.tasks.length} current tasks and ${taskSets.size} task set version(s).`);

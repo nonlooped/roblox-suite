@@ -21,13 +21,9 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
 
-      - name: Install pinned site/content dependencies
+      - name: Install pinned site dependencies
         working-directory: site
         run: npm ci
-
-      - name: Validate catalog, manifest, frontmatter, routing, and deprecations
-        working-directory: site
-        run: npm run check:content
 
       - name: Type-check Astro
         working-directory: site
@@ -40,6 +36,21 @@ jobs:
       - name: Smoke-test generated catalog and internal routes
         working-directory: site
         run: npm run check:dist
+
+      - name: Validate catalog, manifest, frontmatter, routing, freshness, maturity, and deprecations
+        run: node scripts/validate-content.mjs
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Validate evaluation harness and archived runs
+        run: node evals/validate.mjs
 
   luau:
     runs-on: ubuntu-latest
@@ -65,6 +76,9 @@ jobs:
 
       - name: Analyze every Luau example and regression fixture in Roblox mode
         run: find roblox* tests -type f -name '*.lua' -print0 | xargs -0 luau-lsp analyze --platform roblox --definitions:@roblox=types/globalTypes.None.d.luau --sourcemap sourcemap.json
+
+      - name: Run headless Luau regression fixtures
+        run: lune run tests/RunRegressionTests.luau
 
   links-and-spelling:
     runs-on: ubuntu-latest
