@@ -15,7 +15,7 @@ export const site = {
   name: "Roblox Suite",
   tagline: "Teach your AI Roblox.",
   description:
-    "Free skills that teach Claude Code, Cursor, Codex and other AI tools how Roblox really works, so the scripts they write run the first time.",
+    "Free skills that teach Claude Code, Cursor, Codex, and other coding AIs how Roblox actually works, so their scripts stop breaking in playtest.",
   installs: "18,000+",
   installsWhere: "skills.sh",
   disclaimer: "Free and open source under the MIT license. Not affiliated with Roblox Corporation.",
@@ -33,23 +33,21 @@ export const home = {
   title: "Roblox Suite · Teach your AI Roblox",
   headline: ["Teach", "your AI", "*Roblox.*"],
   lede:
-    "Your AI writes code fast. It just keeps getting Roblox wrong. Roblox Suite gives it {count} skills so the scripts it writes actually work in your game.",
-  facts: ["{count} skills, all free", "Claude Code, Cursor, Codex and more", "{installs} installs on {where}"],
-  copyHint: "Paste in your project folder",
-  installLink: "Step by step",
-  cornerLeft: "Open source",
-  cornerRight: "Flip the switch",
+    "Coding AIs love reaching for outdated Roblox APIs and scripts that break when you hit Play. Give yours {count} free skills so it gets Roblox right.",
+  facts: ["{count} skills, all free", "Claude Code, Cursor, Codex, and more", "{installs} installs on {where}"],
+  installLink: "Install guide",
+  cornerRight: "See the difference",
 
-  demoKicker: "Same ask, two answers",
+  demoKicker: "Before and after",
   demoTitle: "Flip it *on.*",
-  demoLede: "Pick something to build. Then switch Roblox Suite on and watch your AI's answer change.",
+  demoLede: "Pick a prompt below, then flip the switch to see how the script changes.",
   demoSwitch: "Roblox Suite",
   demoOff: "Off",
   demoOn: "On",
   demoYou: "You",
   demoAi: "Your AI",
 
-  indexKicker: "What it knows",
+  indexKicker: "What's inside",
   indexTitle: "One skill for every part of your *game.*",
   indexLink: "Browse all {count} skills",
 };
@@ -72,7 +70,7 @@ export const demos: Demo[] = [
       code: `Players.PlayerRemoving:Connect(function(player)
 	store:SetAsync(player.UserId, coins[player])
 end)`,
-      note: "Looks fine. But if a save fails or the server closes, those coins are gone.",
+      note: "If a save fails or the server shuts down, those coins get wiped.",
     },
     on: {
       code: `local function save(player)
@@ -90,7 +88,7 @@ game:BindToClose(function()
 		save(player)
 	end
 end)`,
-      note: "Checks that every save worked, and still saves when the server shuts down.",
+      note: "Catches failed saves and still writes everyone's coins before the server shuts down.",
       lit: [1, 2, 6, 10, 11, 12, 13, 14],
     },
   },
@@ -104,7 +102,7 @@ local owns = MarketplaceService:UserOwnsGamePassAsync(player.UserId, VIP_ID)
 if owns then
 	GiveVip:FireServer()
 end`,
-      note: "The game asks the player if they paid. A cheater just says yes.",
+      note: "Trusts the player's client to say they paid. An exploiter can fake it for free.",
     },
     on: {
       code: `-- Script in ServerScriptService
@@ -117,7 +115,7 @@ Players.PlayerAdded:Connect(function(player)
 		grantVip(player)
 	end
 end)`,
-      note: "The server checks the purchase itself. No free VIP for cheaters.",
+      note: "The server checks the game pass itself before handing out VIP perks.",
       lit: [0, 1, 2, 3, 4, 5, 6],
     },
   },
@@ -129,14 +127,14 @@ end)`,
       code: `local humanoid = character:WaitForChild("Humanoid")
 local track = humanoid:LoadAnimation(waveAnim)
 track:Play()`,
-      note: "Uses an old way of playing animations that Roblox has replaced.",
+      note: "Uses the old Humanoid:LoadAnimation call that Roblox retired.",
     },
     on: {
       code: `local humanoid = character:WaitForChild("Humanoid")
 local animator = humanoid:WaitForChild("Animator")
 local track = animator:LoadAnimation(waveAnim)
 track:Play()`,
-      note: "Plays it through the Animator, the way Roblox does it today.",
+      note: "Loads the track through Animator so it plays and replicates properly.",
       lit: [1, 2],
     },
   },
@@ -144,20 +142,19 @@ track:Play()`,
 
 export const skillsPage = {
   title: "All skills · Roblox Suite",
-  description: "Browse every Roblox Suite skill: what it teaches your AI and what to ask for.",
-  kicker: "The catalog",
+  description: "Browse every Roblox Suite skill, see what it helps your AI build, and grab example prompts for Studio.",
+  kicker: "Skill library",
   headline: "{count} skills. Pick what you're *building.*",
-  lede: "Install them all at once or just the ones you need. Your AI picks up the right one when it needs it.",
+  lede: "Install the whole pack or grab just the ones you want. Your AI pulls in the right skill as you work.",
   start: "Start here",
 };
 
 export const skillPage = {
   back: "All skills",
-  installTitle: "Add just this one",
-  asksTitle: "Ask your AI things like",
-  coversTitle: "What it teaches",
-  sourcesTitle: "Checked against Roblox's own docs",
-  sourcesLede: "Every tip in this skill links back to the official page it came from.",
+  asksTitle: "Try asking your AI",
+  coversTitle: "What your AI learns",
+  sourcesTitle: "Checked against official docs",
+  sourcesLede: "Every point above links straight to the official doc page it came from.",
   checked: "Checked",
   updated: "Updated",
   readOnGitHub: "Read the skill on GitHub",
@@ -169,62 +166,66 @@ export const skillPage = {
 
 export const installPage = {
   title: "Install · Roblox Suite",
-  description: "Add Roblox Suite to your AI tool in about a minute. One command, then restart.",
+  description: "Add Roblox Suite to your coding AI in about a minute. Run one command, restart, and start prompting.",
   kicker: "Setup",
   headline: "Up and running in a *minute.*",
   steps: [
     {
-      title: "Open your game's folder",
-      text: "Open a terminal in the project folder your AI works in.",
+      title: "Open your project folder",
+      text: "Open a terminal in the folder where your Roblox project lives.",
     },
     {
-      title: "Paste this, press Enter",
-      text: "The installer asks which AI tools you use. Pick yours and you're done.",
+      title: "Run the install command",
+      text: "Paste this in and hit Enter. The installer will ask which coding AI you use, so just pick yours.",
     },
     {
       title: "Restart your AI tool",
-      text: "It loads the new skills when it starts up. Then just ask for what you want to build.",
+      text: "Close and reopen your editor or CLI so it picks up the new skills. After that, just start prompting.",
     },
   ],
-  askTitle: "Rather not touch the terminal?",
-  askText: "Paste this into your AI chat. It will run the install for you.",
+  askTitle: "Don't want to use the terminal?",
+  askText: "Paste this into your AI chat and let it run the install for you.",
   askPrompt:
-    "Install Roblox Suite in this project. Run: npx skills add nonlooped/roblox-suite --skill '*' -y -a <your agent name, like claude-code, cursor or codex>. Then remind me to restart you.",
-  oneTitle: "Only want one skill?",
-  oneText: "Pick it here and copy the command.",
+    "Install Roblox Suite in this project. Run: npx skills add nonlooped/roblox-suite --skill '*' -y -a <your agent name, like claude-code, cursor, or codex>. Then remind me to restart you.",
+  oneTitle: "Just want one skill?",
+  oneText: "Pick the one you need and copy its install command.",
   oneLabel: "Skill",
   handyTitle: "Handy later",
   handy: [
     { label: "See what's installed", command: "npx skills list" },
-    { label: "Get the latest tips", command: "npx skills update" },
+    { label: "Update your skills", command: "npx skills update" },
     { label: "Remove one skill", command: "npx skills remove roblox-datastores" },
-    { label: "Remove everything", command: "npx skills remove --all" },
+    { label: "Remove all skills", command: "npx skills remove --all" },
   ],
   faqTitle: "Questions",
   faq: [
     {
-      q: "Which AI tools does it work with?",
-      a: "Anything the skills installer supports. That includes Claude Code, Cursor, Codex, Windsurf, GitHub Copilot, Gemini CLI, Cline and OpenCode.",
+      q: "Which AI tools work with this?",
+      a: "Any coding AI supported by the skills CLI, including Claude Code, Cursor, Codex, Windsurf, GitHub Copilot, Gemini CLI, Cline, and OpenCode.",
     },
     {
-      q: "It says npx was not found.",
-      a: "npx comes with Node.js. Install Node.js from nodejs.org, open a new terminal, and run the command again.",
+      q: "Can my AI work directly with Roblox Studio?",
+      a: "Yes. Pair Roblox Suite with Roblox's official Studio MCP server (covered in the Studio connection skill) or sync local files with Rojo.",
     },
     {
-      q: "My AI doesn't seem to use the skills.",
-      a: "Restart your AI tool first. If it still can't see them, run npx skills list to check they landed in the right project.",
+      q: "I got an error saying npx wasn't found.",
+      a: "npx comes bundled with Node.js. Grab the LTS installer from nodejs.org, open a fresh terminal window, and run the command again.",
     },
     {
-      q: "Does it cost anything?",
-      a: "No. Roblox Suite is free and open source. You can read every skill on GitHub.",
+      q: "My AI doesn't seem to be using the skills.",
+      a: "Restart your editor or AI tool first so it reloads its skills. Still nothing? Run npx skills list in your project folder to make sure they installed in the right place.",
+    },
+    {
+      q: "Is Roblox Suite free?",
+      a: "Yep, 100% free and MIT open source. You can read every skill and example script on GitHub.",
     },
   ],
 };
 
 export const notFound = {
-  title: "Lost in the void · Roblox Suite",
-  headline: "Fell off the *map.*",
-  text: "This page doesn't exist. Respawn somewhere safer.",
+  title: "Out of bounds · Roblox Suite",
+  headline: "Out of *bounds.*",
+  text: "You wandered past the baseplate. Respawn somewhere safer.",
   home: "Back home",
   skills: "Browse skills",
 };
@@ -245,12 +246,12 @@ export interface GroupCopy {
 }
 
 export const groupCopy: Record<string, GroupCopy> = {
-  "core": { title: "The basics", blurb: "How a Roblox game fits together." },
-  "gameplay": { title: "Gameplay", blurb: "Things that move, chase and travel." },
-  "presentation": { title: "Look and feel", blurb: "Screens, motion, effects and sound." },
-  "systems": { title: "Saving and selling", blurb: "Player data, purchases and outside tools." },
-  "quality": { title: "Fixing bugs", blurb: "Finding what broke and why it's slow." },
-  "agent-workflows": { title: "Your setup", blurb: "Connecting your AI to Studio and your files." },
+  "core": { title: "The basics", blurb: "How scripts, servers, and Roblox games fit together." },
+  "gameplay": { title: "Gameplay", blurb: "Vehicles, NPCs, and moving players between places." },
+  "presentation": { title: "Look and feel", blurb: "UI, animations, particles, and sound." },
+  "systems": { title: "Saving and selling", blurb: "Player saves, game passes, and outside web tools." },
+  "quality": { title: "Fixing bugs", blurb: "Tracking down errors, lag spikes, and broken scripts." },
+  "agent-workflows": { title: "Your setup", blurb: "Connecting your AI straight to Studio and local files." },
 };
 
 export interface SkillCopy {
@@ -265,146 +266,146 @@ export interface SkillCopy {
 export const skillCopy: Record<string, SkillCopy> = {
   "roblox": {
     name: "Game plan",
-    does: "Helps your AI plan the whole game and pick the right skill for each job.",
+    does: "Helps your AI plan out your game and pick the right skill for each feature.",
     asks: [
-      "Plan a round based obby with a lobby and a shop",
+      "Plan a round-based obby with a lobby, timer, and coin shop",
       "Which parts of my tycoon should run on the server?",
-      "Set up daily rewards that save and show a pop up",
+      "Set up daily rewards that save properly and show a pop-up",
     ],
   },
   "roblox-core": {
     name: "Scripting basics",
-    does: "Gets the everyday stuff right: where scripts go and how they talk to Roblox.",
+    does: "Gets the Luau fundamentals right: where scripts live, how services load, and clean types.",
     asks: [
-      "Where should this script live so it runs?",
-      "Add types to my inventory module",
-      "Swap my old wait() calls for the new way",
+      "Where should I put this script so it runs on the server?",
+      "Add Luau types to my inventory ModuleScript",
+      "Replace my old wait() calls with task.wait()",
     ],
   },
   "roblox-networking": {
     name: "Client and server",
-    does: "Keeps your game in charge so players can't cheat through your remotes.",
+    does: "Keeps your server in charge so exploiters can't fake hits, money, or remotes.",
     asks: [
-      "Make sure the shop checks prices on the server",
-      "Can a cheater abuse this RemoteEvent?",
-      "Stop players from spamming my attack button",
+      "Make sure my shop checks prices and coins on the server",
+      "Can an exploiter abuse this RemoteEvent?",
+      "Stop players from spamming my sword swing remote",
     ],
   },
   "roblox-physics": {
     name: "Physics",
-    does: "Builds cars, doors and anything that moves without fighting the engine.",
+    does: "Builds cars, doors, and moving platforms that feel smooth instead of glitching out.",
     asks: [
-      "Build a car with bouncy suspension",
-      "Make a door that swings on a hinge",
-      "My moving platform stutters for players",
+      "Build a car with spring suspension that doesn't flip over",
+      "Make a door that swings open smoothly on a hinge",
+      "Why does my moving platform stutter when players stand on it?",
     ],
   },
   "roblox-npcs": {
     name: "NPCs",
-    does: "Makes characters walk around, patrol and chase players without getting stuck.",
+    does: "Gets enemies and NPCs walking, patrolling, and chasing players without getting stuck.",
     asks: [
-      "Make a zombie chase the closest player",
-      "Have guards patrol between points",
-      "My NPC keeps getting stuck in doorways",
+      "Make a zombie that chases the closest player",
+      "Set up guards that patrol between waypoints",
+      "My NPC keeps getting stuck in doorways and stairs",
     ],
   },
   "roblox-teleport": {
     name: "Teleporting",
-    does: "Moves players between places and servers, and handles it when a trip fails.",
+    does: "Moves parties between lobbies and private matches, and retries when teleports fail.",
     asks: [
-      "Send a party from the lobby into a private match",
-      "Try again when a teleport fails",
-      "Carry a player's loadout into the next place",
+      "Send a squad from the lobby into a private match server",
+      "Retry safely if a player's teleport fails",
+      "Carry a player's loadout safely into the next place",
     ],
   },
   "roblox-user-interfaces": {
     name: "Menus and HUDs",
-    does: "Builds screens that look right on phones, PCs and controllers.",
+    does: "Builds shops, HUDs, and pop-ups that scale cleanly on phones, PCs, and controllers.",
     asks: [
-      "Make a shop menu that fits on phones",
-      "Put a health bar over each player's head",
-      "Let controller players move through my menu",
+      "Make a shop UI that doesn't get cut off on mobile",
+      "Put a health bar above every player's head",
+      "Make my inventory menu work on Xbox and PlayStation controllers",
     ],
   },
   "roblox-animation": {
     name: "Animation",
-    does: "Plays character animations and smooth tweens the current Roblox way.",
+    does: "Plays rig animations through Animator, sets up IK, and tweens UI and parts smoothly.",
     asks: [
-      "Play a sword swing when I click",
-      "Make the hands grab the door handle",
-      "Slide my menu in smoothly",
+      "Play a sword swing animation when the player clicks",
+      "Have the character's hand reach for the door handle",
+      "Tween my shop menu in smoothly when it opens",
     ],
   },
   "roblox-vfx": {
-    name: "Effects",
-    does: "Adds sparks, trails and beams that still run smoothly on phones.",
+    name: "Visual FX",
+    does: "Builds sparks, weapon trails, and beams that look sharp without tanking mobile FPS.",
     asks: [
-      "Burst sparkles when a coin is picked up",
-      "Add a trail to my sword while it swings",
-      "My effects lag on mobile",
+      "Burst sparkles whenever a player grabs a coin",
+      "Add a glowing trail while my sword swings",
+      "My particle effects are lagging players on mobile",
     ],
   },
   "roblox-audio": {
     name: "Sound",
-    does: "Handles music, footsteps and sound effects with Roblox's newer audio tools.",
+    does: "Sets up music, footsteps, and 3D sound effects using Roblox's modern audio system.",
     asks: [
-      "Fade the music when players change zones",
-      "Make footsteps sound like they come from the player",
-      "Update my old Sound objects",
+      "Crossfade the background music when players enter a new zone",
+      "Make footsteps sound 3D around each character",
+      "Switch my old Sound objects to the new AudioPlayer setup",
     ],
   },
   "roblox-datastores": {
     name: "Saving data",
-    does: "Saves player progress so coins and items never go missing.",
+    does: "Saves coins, inventories, and leaderboards safely so player progress doesn't get wiped.",
     asks: [
-      "Save my players' coins when they leave",
-      "Make a leaderboard for most wins",
-      "Give a player back yesterday's save",
+      "Save my players' coins and inventory when they leave",
+      "Build a global leaderboard for most wins",
+      "Restore a player's save from yesterday",
     ],
   },
   "roblox-gamepasses": {
     name: "Game passes",
-    does: "Sells passes and items the safe way, checked by the server.",
+    does: "Handles VIP passes, coin packs, and subscriptions with real server checks.",
     asks: [
-      "Give VIP perks to pass owners",
-      "Sell coin packs players can buy again",
-      "Check passes when a player joins",
+      "Give VIP perks to players who own my game pass",
+      "Sell coin packs players can buy more than once",
+      "Check game pass ownership safely when a player joins",
     ],
   },
   "roblox-open-cloud": {
     name: "Open Cloud",
-    does: "Connects your game to websites, bots and tools outside Roblox.",
+    does: "Connects your game to websites, bots, and external scripts without leaking API keys.",
     asks: [
-      "Read a player's save from my website",
-      "Upload my game's images from a script",
-      "Keep my API key out of my code",
+      "Read a player's DataStore save from my web dashboard",
+      "Upload my game's icons and decals from a script",
+      "Store my Open Cloud API key safely instead of hardcoding it",
     ],
   },
   "roblox-testing": {
     name: "Bugs and lag",
-    does: "Tracks down what's broken or slow and writes tests so it stays fixed.",
+    does: "Helps you hunt down Studio errors, fix lag spikes, and catch bugs before players do.",
     asks: [
-      "Find out why my server lags",
-      "Write tests for my inventory",
-      "This bug only happens in live servers",
+      "Help me find what's making my server lag",
+      "Set up playtest checks for my shop and inventory",
+      "Why does this bug only happen in live servers and not Studio?",
     ],
   },
   "roblox-rojo": {
     name: "Rojo",
-    does: "Lets your AI work on your game as regular files, synced into Studio.",
+    does: "Syncs local Luau files straight into Roblox Studio so your AI can edit your whole project.",
     asks: [
-      "Set up Rojo for my game",
-      "Why didn't my change show up in Studio?",
-      "Organize my project folders",
+      "Set up a new Rojo project for my Roblox game",
+      "Why didn't my script edits sync into Studio?",
+      "Clean up my Rojo project folder layout",
     ],
   },
   "roblox-mcp": {
     name: "Studio connection",
-    does: "Lets your AI look inside and change your open Studio place.",
+    does: "Lets your AI inspect your open Studio place, edit scripts, and check playtest errors.",
     asks: [
-      "Connect my AI to Roblox Studio",
-      "Look at my Workspace and find the broken door",
-      "Run my game and tell me what errors show up",
+      "Connect my coding AI to Roblox Studio",
+      "Look through Workspace and find why this door won't open",
+      "Playtest my place and tell me what errors show up in Output",
     ],
   },
 };
