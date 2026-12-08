@@ -25,7 +25,7 @@ A maintainer may not self-approve a critical behavior or policy change. If a sec
 
 ## Freshness
 
-CI fails when the oldest guidance-file verification exceeds 120 days for critical skills or 180 days for other skills. Editing prose does not reset verification; update `last_reviewed` only after checking every affected claim against its listed sources.
+Re-verify guidance files within 120 days for critical skills and 180 days for other skills (this is a review policy; CI does not currently check freshness dates). Editing prose does not reset verification; update `last_reviewed` only after checking every affected claim against its listed sources.
 
 ## Script maturity
 

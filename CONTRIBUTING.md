@@ -80,9 +80,11 @@ For documentation, catalog, or site changes:
 ```sh
 node scripts/generate-catalog-artifacts.mjs --check
 node scripts/check-hub-refs.mjs
-cd site && npm ci && npm test
+cd site && npm test
 ```
 
-For Luau changes, install the pinned tools with Rokit and run the Luau checks in [validate.yml](.github/workflows/validate.yml). Run relevant regression fixtures as described in [tests/README.md](tests/README.md). CI also checks Markdown links and spelling and uses the vendored schema under `schemas/`.
+Run `npm ci` in `site/` first if dependencies are not installed or `site/package-lock.json` changed.
 
-Before submitting, confirm that source citations support changed claims, verification dates reflect actual source checks, generated files are synchronized, and checks relevant to the change pass. Report any missing Studio integration tests in the pull request. Critical changes need the review specified in [REVIEW_POLICY.md](REVIEW_POLICY.md).
+For Luau changes, install the pinned tools with Rokit and run the Luau checks in [validate.yml](.github/workflows/validate.yml). Run relevant regression fixtures as described in [tests/README.md](tests/README.md). CI also checks Markdown links and spelling.
+
+Report any missing Studio integration tests in the pull request. Critical changes need the review specified in [REVIEW_POLICY.md](REVIEW_POLICY.md).
