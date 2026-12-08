@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.15.1 — 2026-12-09
+
+### Guidance
+
+- Removed `AudioFDNReverb` and its dead Engine Reference link from `roblox-audio/references/audio-effects.md` after Roblox removed the class page from Creator Docs (`Roblox/creator-docs@5a1a9b40`).
+
+### Verification
+
+- Catalog sync, hub reference routing, and `site/` content, type, build, and route checks pass.
+
 ## 1.15.0 — 2026-11-20
 
 ### Website
