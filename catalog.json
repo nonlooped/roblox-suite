@@ -89,17 +89,17 @@
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Docs index for agents (llms.txt)",
           "url": "https://create.roblox.com/docs/llms.txt",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API index for agents",
           "url": "https://create.roblox.com/docs/reference/engine/llms.txt",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "lower",
@@ -108,7 +108,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-core",
@@ -137,27 +137,27 @@
         {
           "label": "Luau",
           "url": "https://create.roblox.com/docs/en-us/luau",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Script locations & contexts",
           "url": "https://create.roblox.com/docs/en-us/scripting/locations",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Services",
           "url": "https://create.roblox.com/docs/en-us/scripting/services",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Client-server model",
           "url": "https://create.roblox.com/docs/en-us/projects/client-server",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "medium",
@@ -166,7 +166,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-09-19"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-networking",
@@ -313,27 +313,27 @@
         {
           "label": "In-experience containers",
           "url": "https://create.roblox.com/docs/en-us/ui/in-experience-containers",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "On-screen containers",
           "url": "https://create.roblox.com/docs/en-us/ui/on-screen-containers",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "UIGradient",
           "url": "https://create.roblox.com/docs/reference/engine/classes/UIGradient",
-          "verified_at": "2026-09-19"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "2D particle emitters (beta)",
           "url": "https://create.roblox.com/docs/en-us/ui/2D-particle-emitters",
-          "verified_at": "2026-11-20"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "lower",
@@ -342,7 +342,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-animation",
@@ -371,22 +371,22 @@
         {
           "label": "Animation",
           "url": "https://create.roblox.com/docs/animation",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Inverse kinematics",
           "url": "https://create.roblox.com/docs/animation/inverse-kinematics",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "UI animation",
           "url": "https://create.roblox.com/docs/ui/animation",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "lower",
@@ -395,7 +395,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-vfx",
@@ -424,12 +424,12 @@
         {
           "label": "Particle emitters",
           "url": "https://create.roblox.com/docs/en-us/effects/particle-emitters",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "lower",
@@ -438,7 +438,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-audio",
@@ -468,22 +468,22 @@
         {
           "label": "Audio objects",
           "url": "https://create.roblox.com/docs/en-us/audio/objects",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Audio effects",
           "url": "https://create.roblox.com/docs/en-us/audio/effects",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Sound (legacy) class",
           "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/Sound",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/en-us/reference/engine",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "lower",
@@ -492,7 +492,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-12-09"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-gamepasses",
@@ -735,7 +735,7 @@
         {
           "label": "Rojo releases",
           "url": "https://github.com/rojo-rbx/rojo/releases",
-          "verified_at": "2026-07-09"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "medium",
@@ -744,7 +744,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-09-19"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-mcp",
@@ -773,17 +773,17 @@
         {
           "label": "Studio MCP",
           "url": "https://create.roblox.com/docs/en-us/studio/mcp",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Build with AI",
           "url": "https://create.roblox.com/docs/en-us/ai/build",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Script Sync",
           "url": "https://create.roblox.com/docs/en-us/scripting/sync",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "medium",
@@ -792,7 +792,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-physics",
@@ -823,32 +823,32 @@
         {
           "label": "Physics",
           "url": "https://create.roblox.com/docs/physics",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Mechanical constraints",
           "url": "https://create.roblox.com/docs/physics/mechanical-constraints",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Mover constraints",
           "url": "https://create.roblox.com/docs/physics/mover-constraints",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Network ownership",
           "url": "https://create.roblox.com/docs/physics/network-ownership",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Per-world collision groups",
           "url": "https://create.roblox.com/docs/reference/engine/classes/WorldRoot",
-          "verified_at": "2026-09-19"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "medium",
@@ -857,7 +857,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-09-19"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-npcs",
@@ -886,17 +886,17 @@
         {
           "label": "Pathfinding (characters)",
           "url": "https://create.roblox.com/docs/en-us/characters/pathfinding",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Streaming (workspace)",
           "url": "https://create.roblox.com/docs/en-us/workspace/streaming",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "medium",
@@ -905,18 +905,18 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-09-19"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-testing",
       "title": "roblox-testing",
       "oneLiner": "Reproduce bugs, write tests, and profile performance",
-      "displayTitle": "Roblox testing: Developer Console, MicroProfiler, TestEZ",
+      "displayTitle": "Roblox testing: TestService, MicroProfiler, debugging",
       "overview": "Reproduce failures, inspect runtime state, and profile CPU, GPU, and memory costs with Roblox debugging tools.",
       "covers": [
         "Developer Console, Team Test collaborator logs, and Output discipline.",
         "MicroProfiler, Scene Analysis, and the Script Profiler.",
-        "TestEZ and Studio TestService patterns, memory diagnostics, and steps for isolating failures."
+        "Studio TestService patterns, memory diagnostics, and optional Jest-Lua/Lune CI."
       ],
       "cover_sources": [
         [
@@ -937,37 +937,37 @@
         {
           "label": "MicroProfiler",
           "url": "https://create.roblox.com/docs/en-us/performance-optimization/microprofiler",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Scene Analysis",
           "url": "https://create.roblox.com/docs/en-us/performance-optimization/scene-analysis",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Developer Console",
           "url": "https://create.roblox.com/docs/en-us/studio/developer-console",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Script Profiler",
           "url": "https://create.roblox.com/docs/en-us/studio/optimization/scriptprofiler",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Studio Network Simulator",
           "url": "https://create.roblox.com/docs/studio/network-simulator",
-          "verified_at": "2026-09-19"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Studio testing modes",
           "url": "https://create.roblox.com/docs/en-us/studio/testing-modes",
-          "verified_at": "2026-11-20"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "TestService",
           "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TestService",
-          "verified_at": "2026-11-20"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "medium",
@@ -976,7 +976,7 @@
         "status": "none",
         "files": []
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     }
   ]
 }

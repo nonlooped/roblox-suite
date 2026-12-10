@@ -1,6 +1,6 @@
 ---
 read_when: "Choose a Studio MCP tool and identify the target Studio instance"
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-10
 ---
 
 # MCP tool reference
@@ -31,7 +31,7 @@ For example: discover the intended Studio window, read `game.ServerScriptService
 | `execute_luau` | Execute Luau in the specified `datamodel_type`: `Edit`, `Client`, or `Server`. |
 | `start_stop_play` | Start or stop a playtest. |
 | `get_console_output` | Retrieve the Studio output log. |
-| `screen_capture` | Capture the viewport, optionally using a camera position and look-at target. |
+| `screen_capture` | Capture the viewport (optionally with camera position/look-at target). During a playtest, can also record video to inspect motion or timing (stutter, flicker, event order); prefer screenshots by default and use video only when still frames are insufficient or requested. |
 | `character_navigation` | Move the test character to a position or instance path. |
 | `user_keyboard_input` | Send ordered key, text, and wait actions. |
 | `user_mouse_input` | Send ordered pointer, button, scroll, and wait actions. |
@@ -65,7 +65,7 @@ Search before insertion, inspect asset permissions, and check generation status 
 | `skill` | Retrieve the Studio server's task-specific reference guidance. |
 | `list_roblox_studios` | Discover window names, Studio instance IDs, and place IDs. |
 
-Local places without place IDs are listed by name. If names collide, distinguish published places by place ID and resolve any remaining ambiguity before editing. Re-list after windows close or the intended target changes.
+Local places without place IDs are listed by name. If names collide, distinguish published places by place ID and resolve any remaining ambiguity before editing. Re-list after windows close, after calling `close_place` (which can assign a new `studio_id`), or when the intended target changes.
 
 ## Migration from older tool names
 
@@ -73,8 +73,14 @@ Use `subagent` with the appropriate type instead of `explore_subagent` or `playt
 
 ## Place management and teleport tests
 
-`save_place` saves a cloud-opened place as a new place version, or saves a local place back to its file, without a dialog. Confirm the target and intended save before calling it. `submit_feedback` sends feedback to Roblox; use it only when the user asks to send feedback.
+| Tool | Use |
+| --- | --- |
+| `list_place` | List places openable from the Studio start page (recent cloud/local `.rbxl`/`.rbxlx`, owned/group/shared experiences, templates, places in an experience) with name filtering and paging. Works only from the start page; call `close_place` first if a place is open. |
+| `open_place` | Open a Roblox place by place ID, a local `.rbxl`/`.rbxlx` by absolute path, or a new unpublished place from a template ID (Team Create places open in their Team Create session). Each Studio instance holds one place at a time; close any open place first. |
+| `save_place` | Save the open place without dialogs (new cloud version or back to local file). Works with Team Create, supports version-history notes, and never publishes. Brand-new places must be saved once manually before `save_place` works. |
+| `close_place` | Close the open place and return to the start page (Team Create preserves edits; otherwise unsaved local changes trigger a 60s save prompt unless `save_place` runs first). Closing a place can give the Studio instance a new `studio_id`, so re-run `list_roblox_studios`. |
+| `submit_feedback` | Send a short description of a Studio/MCP tool failure or workflow gap to Roblox (never includes source code, PII, or credentials). Tell the user whenever a report is sent and stop if asked. |
 
-Playtest automation can follow `TeleportAsync` between places in the same experience without publishing. Inspect the destination output and state; Test and Team Test differ from production server IDs and do not support VIP routing. See [teleport testing](../../roblox-teleport/SKILL.md#studio-testing).
+Playtest automation can follow `TeleportAsync` between places in the same experience without publishing. Inspect the destination output and state; Test and Team Test differ from production server IDs and do not support VIP routing. See [teleport testing](../../roblox-teleport/SKILL.md#studio-testing-limits).
 
 For Open Cloud calls through the signed-in Studio session, consult https://create.roblox.com/docs/en-us/studio/mcp-open-cloud and inspect the live tool schema and permissions. This does not grant arbitrary API access or require pasting an API key into prompts.

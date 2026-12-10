@@ -142,10 +142,10 @@ export const skillCopy: Record<string, SkillCopy> = {
   },
   "roblox-testing": {
     name: "Testing",
-    does: "MicroProfiler, debugging, and TestEZ",
+    does: "TestService, MicroProfiler, and debugging",
     asks: [
       "Profile a server lag spike with MicroProfiler",
-      "Write TestEZ specs for my inventory module",
+      "Write Studio TestService tests for my inventory module",
       "Isolate a bug that only reproduces in live servers",
     ],
   },

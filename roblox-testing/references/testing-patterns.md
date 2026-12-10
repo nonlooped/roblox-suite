@@ -1,82 +1,67 @@
 ---
 read_when: "Write unit tests, mock dependencies, or test client-server flows"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-10
 ---
 
 # Testing patterns
 
-Official guide: https://roblox.github.io/testez/
+Official sources: https://create.roblox.com/docs/en-us/reference/engine/classes/TestService, https://create.roblox.com/docs/en-us/studio/testing-modes
 
-## TestEZ
+## Native Studio tests with `TestService` (no external libraries)
 
-The standard Roblox testing framework is [TestEZ](https://github.com/Roblox/testez). It supports nested `describe`/`it` blocks, lifecycle hooks, async tests, and a rich matcher API.
+Roblox documents [`TestService`](https://create.roblox.com/docs/en-us/reference/engine/classes/TestService) for Studio playtests and Team Test servers (not Edit mode or live servers). Always check `TestService.Enabled` before calling it.
 
-```lua
+```luau
+--!strict
+local TestService = game:GetService("TestService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TestEZ = require(ReplicatedStorage.DevPackages.TestEZ)
+local MathUtils = require(ReplicatedStorage.MathUtils)
 
-TestEZ.TestBootstrap:run({ game.ReplicatedStorage.Tests })
-```
+if not TestService.Enabled then
+    return
+end
 
-## When to write tests
-
-- Pure utility functions (math, formatting, validation).
-- Data transformation and serialization logic.
-- State machines with deterministic transitions.
-- Anything that has broken before and must not break again.
-
-## Test structure with TestEZ
-
-```lua
-describe("MathUtils", function()
-    local clamp
-
-    beforeEach(function()
-        clamp = require(ReplicatedStorage.MathUtils).clamp
-    end)
-
-    it("clamps values", function()
-        expect(clamp(5, 0, 10)).to.equal(5)
-        expect(clamp(-1, 0, 10)).to.equal(0)
-        expect(clamp(11, 0, 10)).to.equal(10)
-    end)
+local suite = TestService:RegisterSuite("MathUtils")
+suite:RegisterTest("clamps values within range", function(testCase)
+    testCase:Check(MathUtils.clamp(5, 0, 10) == 5, "in-range value preserved")
+    testCase:Check(MathUtils.clamp(-1, 0, 10) == 0, "below min clamped")
+    testCase:Require(MathUtils.clamp(11, 0, 10) == 10, "above max clamped")
 end)
+
+local result = TestService:RunTestsAsync()
+assert(result.Status == Enum.TestRunStatus.Pass, `Test run failed: {result.Status.Name}`)
 ```
 
-TestEZ matchers include `to.equal`, `to.be.near`, `to.be.a`, `to.throw`, `to.be.ok`, `to.be.truthy`, and more.
+- `TestCase:Check(condition, message)` records a failure and keeps running the test; `TestCase:Require(condition, message)` stops that test immediately on failure.
+- Legacy `TestService:RegisterTestLegacy` is deprecated; use `RegisterTest` / `RegisterSuite`.
 
-## Example async test
+## Minimal pure-Luau test modules (portable between Studio and Lune)
 
-```lua
-it("loads data asynchronously", function()
-    return expect(Promise.resolve(42)).to.equal(42)
-end)
+For deterministic logic modules (rate limiters, validators, serialization, state machines), returning a list of `{ name: string, run: () -> () }` cases with injected fake dependencies lets the exact same spec run inside Studio playtests and in headless CI without external frameworks:
+
+```luau
+--!strict
+return {
+    {
+        name = "clamps values",
+        run = function()
+            assert(MathUtils.clamp(5, 0, 10) == 5)
+            assert(MathUtils.clamp(-1, 0, 10) == 0)
+            assert(MathUtils.clamp(11, 0, 10) == 10)
+        end,
+    },
+}
 ```
 
-For tests that return a Promise, TestEZ waits for resolution. See TestEZ documentation for the exact async API.
+## Optional external testing tools (only if your project uses them)
 
-## Integration vs unit tests
+If your project uses an external Rojo workflow with package management or headless CI:
 
-- **Unit tests** run fast and don't need a running game.
-- **Integration tests** require services, instances, or network state. Run them in Studio play mode.
+- **Jest-Lua (`jsdotlua/jest-lua`):** the modern replacement for archived `TestEZ`. Keep `Jest` / `JestGlobals` under `DevPackages` (or a separate test project file) so test dependencies never ship in production. Name specs `*.spec.luau`. Because Jest-Lua depends on Roblox engine APIs (`Instance`, services), run Jest-Lua suites in Studio (or Open Cloud Luau Execution), not bare Lune.
+- **Lune (`lune-org/lune`):** standalone Luau runtime for fast, headless CI execution of pure-Luau or lightly mocked unit tests without opening Studio.
+- **Legacy `TestEZ`:** archived and no longer recommended for new projects; keep existing `TestEZ` suites working only if a codebase already depends on it (note `.spec` modules return `function() ... end` for `TestEZ` injection).
 
-## In-playtest tests with TestService
+## Unit vs integration boundaries
 
-Roblox documents [TestService](https://create.roblox.com/docs/en-us/reference/engine/classes/TestService) for Studio playtests and Team Test servers, not Edit mode or live servers. Check `TestService.Enabled` before calling the API. Use `RegisterTest()` or `RegisterSuite()` to register callbacks, then `RunTestsAsync()` and check the returned `TestRunResult.Status` against `Enum.TestRunStatus.Pass`. In callbacks, `TestCase:Check()` records a failed comparison and continues; `TestCase:Require()` stops that test on failure.
-
-The current reference no longer lists legacy `TestService:Error()` as a test API. Keep existing TestEZ suites or the standalone runner until you've validated a migration in your Studio build.
-
-## Running tests
-
-- Place TestEZ test scripts under `ReplicatedStorage.Tests` or another discoverable folder.
-- Use `TestEZ.TestBootstrap:run({ folder })` from a single entry point.
-- For CI-style testing, collect all test modules and run them with a single runner.
-
-## Good test habits
-
-- One assertion per behavior.
-- Test edge cases (empty tables, nil, huge values).
-- Keep tests deterministic; avoid randomness.
-- Clean up any instances created during tests.
-- Use `beforeEach`/`afterEach` for shared setup and teardown.
-- Mock engine services for unit tests instead of relying on the live data model.
+- **Unit tests:** deterministic pure logic and mocked service boundaries (fast, no live cloud/Studio dependency).
+- **Integration tests:** DataStore commit behavior, live Marketplace purchases/trials, replication timing, physics, and cross-place teleports. Run these in a dedicated Studio or published test experience.

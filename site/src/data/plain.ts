@@ -59,7 +59,7 @@ export const skillStory: Record<string, { without: string; with: string }> = {
   },
   "roblox-testing": {
     without: "Guesses at fixes and skips reproduction or performance profiling.",
-    with: "Reproduces bugs first, profiles with MicroProfiler, and covers fixes with TestEZ.",
+    with: "Reproduces bugs first, profiles with MicroProfiler and Scene Analysis, and verifies with TestService.",
   },
   "roblox-rojo": {
     without: "Writes broken default.project.json trees that sync scripts to the wrong services.",
