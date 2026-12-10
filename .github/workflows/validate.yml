@@ -51,10 +51,31 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Cache Rokit toolchain (excluding auth.toml)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.rokit/bin
+            ~/.rokit/tool-storage
+            ~/.rokit/rokit.toml
+          key: rokit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rokit.toml') }}
+
+      - name: Configure Rokit GitHub authentication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$HOME/.rokit"
+          umask 077
+          printf 'github = "%s"\n' "$GITHUB_TOKEN" > "$HOME/.rokit/auth.toml"
+
       - name: Install pinned Roblox toolchain
         uses: paradoxum-games/setup-rokit@29e6ee09651a3711e3a287a1037671d7b74db6d0 # v3
         with:
-          cache: true
+          cache: false
+
+      - name: Remove temporary Rokit auth token
+        if: always()
+        run: rm -f "$HOME/.rokit/auth.toml"
 
       - name: Check Luau formatting
         run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -print0 | xargs -0 stylua --check
