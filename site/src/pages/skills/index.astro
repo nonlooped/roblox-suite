@@ -1,79 +1,96 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Glyph from "../../components/Glyph.astro";
-import { groupedSkills, skillCount } from "../../data/catalog";
-import { glyphs } from "../../data/plain";
+import "../../styles/skills.css";
+import Icon from "../../components/Icon.astro";
+import { formatDate, groupCount, groupedSkills, lastVerified, orderedSkills, skillCount, sourceCount } from "../../data/catalog";
+import { absolute, breadcrumbNode, publisherNode, webPageNode, websiteNode } from "../../lib/seo";
 
-const searchText = (entry: (typeof groupedSkills)[number]["entries"][number]) =>
-  [entry.copy.name, entry.copy.does, ...entry.copy.asks, entry.slug].join(" ").toLowerCase();
+const searchText = (entry: (typeof groupedSkills)[number]["entries"][number], group: string) =>
+  [entry.copy.name, entry.copy.does, ...entry.copy.asks, entry.slug, entry.oneLiner, group].join(" ").toLowerCase();
+
+const pageTitle = `All ${skillCount} Roblox agent skills | Roblox Suite`;
+const description = `Browse all ${skillCount} Roblox Suite skills covering DataStores, remotes, monetization, teleports, UI, physics, audits, and more, each linked to official docs.`;
+const schema = [
+  publisherNode(),
+  websiteNode(),
+  {
+    ...webPageNode("/skills/", pageTitle, description, "CollectionPage"),
+    mainEntity: {
+      "@type": "ItemList",
+      "@id": `${absolute("/skills/")}#list`,
+      name: `All ${skillCount} Roblox Suite skills`,
+      numberOfItems: skillCount,
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      itemListElement: orderedSkills.map((entry, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: absolute(`/skills/${entry.slug}/`),
+        name: `${entry.copy.name} (${entry.slug})`,
+        description: entry.overview,
+      })),
+    },
+  },
+  breadcrumbNode("/skills/", [
+    { name: "Home", path: "/" },
+    { name: "Skills", path: "/skills/" },
+  ]),
+];
 ---
 
-<Base
-  title="Skills | Roblox Suite"
-  description={`Browse all ${skillCount} Roblox Suite skills by domain.`}
->
-  <div class="page">
-    <div class="wrap">
-      <div class="page-head">
-        <h1>{skillCount} skills</h1>
-        <p class="page-lead">Install the full suite for automatic routing, or pick individual skills.</p>
+<Base page="skills" title={pageTitle} description={description} schema={schema}>
+  <div class="wrap index">
+    <header class="index-head">
+      <div class="index-intro">
+        <h1 class="index-title">All {skillCount} skills</h1>
+        <p class="index-lead">
+          Install the full suite and the <code>roblox</code> hub pulls in only what your current task needs. Every skill page links the official docs it was verified against.
+        </p>
       </div>
-
-      <div class="search">
-        <label for="skill-search">Filter</label>
-        <input id="skill-search" type="search" placeholder="DataStore, Rojo, UI, NPC..." autocomplete="off" />
+      <div class="index-facts">
+        <dl class="index-stats">
+          <div class="index-fact">
+            <dt>Areas</dt>
+            <dd class="tnum">{groupCount}</dd>
+          </div>
+          <div class="index-fact">
+            <dt>Official sources</dt>
+            <dd class="tnum">{sourceCount}</dd>
+          </div>
+        </dl>
+        <p class="index-checked"><span class="checked-dot" aria-hidden="true"></span>All checked {formatDate(lastVerified)}</p>
       </div>
+    </header>
 
-      {
-        groupedSkills.map((group) => (
-          <section class="list-group" data-group>
-            <div class="group-head">
-              <h2>{group.title}</h2>
-              <p class="group-note">{group.description}</p>
-            </div>
-            <ul class="cards">
-              {group.entries.map((entry) => (
-                <li data-search={searchText(entry)}>
-                  <a class="card" href={`/skills/${entry.slug}/`} data-glow>
-                    <span class="glyph-tile"><Glyph rows={glyphs[entry.slug]} /></span>
-                    <span class="card-body">
-                      <span class="skill-name">{entry.copy.name}</span>
-                      <span class="skill-does">{entry.copy.does}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
-      }
+    <label class="filter">
+      <Icon name="search" />
+      <span class="sr-only">Filter skills</span>
+      <input type="search" placeholder="Filter by task, service, or API" autocomplete="off" spellcheck="false" data-filter />
+      <kbd class="filter-key" aria-hidden="true">/</kbd>
+      <span class="filter-count" aria-live="polite"><span data-count>{skillCount}</span> shown</span>
+    </label>
 
-      <p class="no-match" role="status" hidden>No matching skills.</p>
-    </div>
+    {
+      groupedSkills.map((group) => (
+        <section class="group" id={group.id} aria-labelledby={`${group.id}-title`} data-group>
+          <h2 class="group-title" id={`${group.id}-title`}>{group.title}</h2>
+          <ul class="rows">
+            {group.entries.map((entry) => (
+              <li data-search={searchText(entry, group.title)}>
+                <a class="row" href={`/skills/${entry.slug}/`}>
+                  <h3 class="row-name">{entry.copy.name}</h3>
+                  <p class="row-does">{entry.copy.does}</p>
+                  <code class="row-slug">{entry.slug}</code>
+                  <Icon name="arrow-right" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <p class="no-match" role="status" hidden data-empty>
+      No matching skills. Try a service like <code>DataStoreService</code> or a task like <code>teleport</code>.
+    </p>
   </div>
-
-  <script>
-    const input = document.querySelector<HTMLInputElement>("#skill-search")!;
-    const groups = [...document.querySelectorAll<HTMLElement>("[data-group]")];
-    const empty = document.querySelector<HTMLElement>(".no-match")!;
-
-    const filter = () => {
-      const query = input.value.trim().toLowerCase();
-      let total = 0;
-      for (const group of groups) {
-        let shown = 0;
-        for (const row of group.querySelectorAll<HTMLElement>("li[data-search]")) {
-          const match = !query || row.dataset.search!.includes(query);
-          row.hidden = !match;
-          if (match) shown++;
-        }
-        group.hidden = shown === 0;
-        total += shown;
-      }
-      empty.hidden = total > 0;
-    };
-
-    input.addEventListener("input", filter);
-    filter();
-  </script>
 </Base>

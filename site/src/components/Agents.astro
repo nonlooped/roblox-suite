@@ -1,0 +1,23 @@
+---
+import { assistants } from "../data/copy";
+
+interface Props {
+  /** "wall": tiles with the logo above the name. "list": two columns of logo beside name. */
+  layout?: "wall" | "list";
+}
+
+const { layout = "wall" } = Astro.props;
+---
+
+<ul class:list={["agents", "agents--wall", { "agents--list": layout === "list" }]} aria-label="Supported coding agents">
+  {
+    assistants.map((agent) => (
+      <li class="agent" title={agent.name}>
+        <span class="agent-plate">
+          <img src={`/agents/${agent.icon}`} alt="" width="24" height="24" loading="lazy" decoding="async" />
+        </span>
+        <span class="agent-name">{agent.name}</span>
+      </li>
+    ))
+  }
+</ul>

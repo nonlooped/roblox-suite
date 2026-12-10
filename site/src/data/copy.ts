@@ -15,174 +15,174 @@ export interface SkillCopy {
 
 export const groupCopy: Record<string, { title: string; description: string }> = {
   "core": { title: "Core", description: "Architecture, Luau, and server authority." },
-  "gameplay": { title: "Gameplay", description: "Physics, NPCs, and cross-place transfers." },
+  "gameplay": { title: "Gameplay", description: "Physics, NPCs, and cross-place teleports." },
   "presentation": { title: "Presentation", description: "UI, animation, VFX, and audio." },
   "systems": { title: "Systems", description: "DataStores, monetization, and Open Cloud." },
-  "quality": { title: "Testing", description: "Debugging and performance profiling." },
-  "agent-workflows": { title: "Tooling", description: "Rojo sync and Studio MCP." },
+  "quality": { title: "Quality", description: "Testing, profiling, and full security or leak audits." },
+  "agent-workflows": { title: "Tooling", description: "Rojo sync and Roblox Studio MCP." },
 };
 
 export const skillCopy: Record<string, SkillCopy> = {
   "roblox": {
     name: "Architecture",
-    does: "Plan architecture and route tasks across skills",
+    does: "Plan server authority and route multi-system tasks",
     asks: [
-      "Architect a round-based obby with server authority",
-      "Split this shop system between server and client",
+      "Architect a round-based game with strict server authority",
+      "Split this shop system cleanly between server and client",
       "Design a daily reward system with DataStores and UI",
     ],
   },
   "roblox-core": {
     name: "Luau & core",
-    does: "Modern Luau types and script RunContext",
+    does: "RunContext, Input Action System, ConfigService, and Luau types",
     asks: [
-      "Pick the right RunContext and folder for this script",
-      "Add strict Luau types to my inventory module",
-      "Migrate wait() and spawn() calls to task",
+      "Set up Input Action System bindings for sprint and dodge",
+      "Read live feature flags on the server with ConfigService",
+      "Pick the right RunContext and container for this script",
     ],
   },
   "roblox-networking": {
     name: "Networking",
-    does: "Server-authoritative remotes and rate limiting",
+    does: "Remote validation, rate limiting, UnreliableRemoteEvent, and Server Authority",
     asks: [
-      "Validate shop prices and ownership on the server",
-      "Audit this RemoteEvent for client-trust exploits",
-      "Add per-player rate limiting to my attack remote",
+      "Fix my shop remote so the server validates prices, types, and NaN",
+      "Bind competitive movement with Server Authority and BindToSimulation",
+      "Add per-player rate limiting to my combat remote",
     ],
   },
   "roblox-physics": {
     name: "Physics",
-    does: "Mechanical constraints and network ownership",
+    does: "Constraints, ControllerManager, shapecasts, and network ownership",
     asks: [
-      "Build a vehicle chassis with spring suspension",
-      "Rig a hinged door with mechanical constraints",
-      "Replace BodyVelocity with LinearVelocity",
+      "Build a custom physics character with ControllerManager",
+      "Sweep a melee hitbox with WorldRoot:Blockcast",
+      "Replace BodyVelocity with LinearVelocity and safe ownership",
     ],
   },
   "roblox-npcs": {
     name: "NPCs",
-    does: "PathfindingService navigation and patrol/chase AI",
+    does: "PathfindingService navigation, modifiers, and scalable patrol or chase AI",
     asks: [
-      "Make an NPC chase the nearest player cleanly",
-      "Build a waypoint patrol loop for guards",
-      "Fix pathfinding when NPCs stall on doorways",
+      "Make an NPC chase the nearest player and recover from blocked paths",
+      "Build a throttled patrol loop that scales past 30 guards",
+      "Fix NPCs stalling on doors with PathfindingModifier",
     ],
   },
   "roblox-teleport": {
     name: "Teleporting",
-    does: "Cross-place transfers with TeleportAsync",
+    does: "TeleportAsync, GUID reserved servers, retries, and DataStore handoffs",
     asks: [
-      "Teleport a lobby party into a reserved match server",
-      "Add retry handling for failed TeleportAsync calls",
-      "Hand off player data safely across places",
+      "Send a lobby party into a GUID-based reserved match server",
+      "Add bounded retries for TeleportInitFailed errors",
+      "Save player data and load it uncached across places",
     ],
   },
   "roblox-user-interfaces": {
     name: "UI & HUDs",
-    does: "Responsive ScreenGuis and cross-device input",
+    does: "StyleSheet themes, StyleQuery breakpoints, SurfaceGui input, and 2D effects",
     asks: [
-      "Build a shop ScreenGui that scales to mobile",
-      "Add a BillboardGui health bar above characters",
-      "Wire button focus for touch, mouse, and gamepad",
+      "Build a responsive theme with StyleSheet and StyleQuery",
+      "Wire an interactive SurfaceGui button under PlayerGui",
+      "Add 2D reward particles without tanking mobile FPS",
     ],
   },
   "roblox-animation": {
     name: "Animation",
-    does: "Animator tracks, IKControl, and TweenService",
+    does: "Animator tracks, keyframe markers, IKControl, and TweenService",
     asks: [
-      "Play a sword swing via Animator and keyframe markers",
-      "Set up IKControl so hands grip a door handle",
-      "Tween a modal menu in with TweenService",
+      "Play a sword swing on Animator and fire hit checks from a keyframe marker",
+      "Set up IKControl with joint constraints for a two-handed grip",
+      "Fade a menu panel cleanly with CanvasGroup and TweenService",
     ],
   },
   "roblox-vfx": {
     name: "VFX",
-    does: "Particles, beams, and trails tuned for mobile",
+    does: "Client-side bursts, flipbooks, beams, trails, and mobile overdraw budgets",
     asks: [
-      "Emit a one-shot spark burst on coin pickup",
-      "Attach a blade Trail that activates during swings",
-      "Cap particle overdraw for low-end mobile devices",
+      "Emit a client-side spark burst and clean it up after Lifetime.Max",
+      "Attach a blade Trail that activates only during swing markers",
+      "Keep Highlights under the 255 cap and trim particle overdraw",
     ],
   },
   "roblox-audio": {
     name: "Audio",
-    does: "Modular audio graphs and legacy Sound migration",
+    does: "Modular audio graphs, 3D attenuation, mixer buses, and Sound migration",
     asks: [
-      "Crossfade background music between map zones",
-      "Route 3D footsteps through AudioEmitter",
-      "Migrate legacy Sound objects to the audio graph",
+      "Route 3D footsteps through AudioEmitter with custom attenuation",
+      "Mix music and SFX buses through separate AudioFaders",
+      "Migrate legacy Sound objects to AudioPlayer and Wire",
     ],
   },
   "roblox-datastores": {
     name: "DataStores",
-    does: "Contention-safe saves with UpdateAsync",
+    does: "UpdateAsync saves, uncached retries, MemoryStore partitioning, and recovery",
     asks: [
-      "Save player coins with UpdateAsync on leave",
-      "Build a global wins leaderboard with OrderedDataStore",
-      "Roll back a player's save to an earlier version",
+      "Save player coins with UpdateAsync and uncached error checks",
+      "Choose MemoryStore HashMap vs SortedMap for a server browser",
+      "Revert a player profile to an earlier hourly version",
     ],
   },
   "roblox-gamepasses": {
     name: "Monetization",
-    does: "Server-verified passes, ProcessReceipt, and subscriptions",
+    does: "Paid vs trial pass checks, idempotent ProcessReceipt, and subscriptions",
     asks: [
-      "Verify VIP game pass ownership on the server",
-      "Handle repeatable coin packs with ProcessReceipt",
-      "Check pass ownership on join and grant perks",
+      "Keep free-trial players out of permanent game pass bonuses",
+      "Write an idempotent ProcessReceipt handler for coin packs",
+      "Check subscription status on the server and gate with PolicyService",
     ],
   },
   "roblox-open-cloud": {
     name: "Open Cloud",
-    does: "REST automation with Secrets Store and OAuth2",
+    does: "REST automation, Secrets Store, OAuth 2.0, and webhook handling",
     asks: [
-      "Read a player's DataStore entry from my web backend",
-      "Upload assets from a CI script via Open Cloud",
-      "Load my API key via HttpService:GetSecret",
+      "Read a player's DataStore entry from my external backend",
+      "Call Open Cloud from a game server with HttpService:GetSecret",
+      "Handle Transaction Refunded webhooks for developer products",
     ],
   },
   "roblox-testing": {
     name: "Testing",
-    does: "TestService, MicroProfiler, and debugging",
+    does: "TestService checks, MicroProfiler, Scene Analysis, and lag simulation",
     asks: [
-      "Profile a server lag spike with MicroProfiler",
-      "Write Studio TestService tests for my inventory module",
-      "Isolate a bug that only reproduces in live servers",
+      "Profile a server frame spike with MicroProfiler and Script Profiler",
+      "Write Studio TestService checks for my inventory module",
+      "Track down unparented instance leaks with Scene Analysis",
     ],
   },
   "roblox-audit": {
     name: "Code audit",
-    does: "Security, monetization, data-loss, and leak audits",
+    does: "End-to-end security, dupe, data-loss, leak, and deprecated API audits",
     asks: [
-      "Audit my Rojo repo for remote exploits and backdoors",
-      "Check ProcessReceipt and DataStore code for dupe bugs",
-      "Scan my Studio place over MCP for memory leaks and bad APIs",
+      "Audit my Rojo repo for remote exploits and free-model backdoors",
+      "Check ProcessReceipt and DataStore code for item dupe bugs",
+      "Scan my live Studio place over MCP for leaks and bad APIs",
     ],
   },
   "roblox-rojo": {
     name: "Rojo",
-    does: "Rojo 7 live sync and project mappings",
+    does: "Rojo 7 project files, live sync, luau-lsp sourcemaps, and syncback",
     asks: [
       "Create a Rojo 7 default.project.json for my game",
-      "Map src/server into ServerScriptService",
-      "Export my Studio place to disk with rojo syncback",
+      "Export changes from a Studio place back to disk with rojo syncback",
+      "Generate a sourcemap.json for luau-lsp analysis in CI",
     ],
   },
   "roblox-mcp": {
     name: "Studio MCP",
-    does: "Direct Studio inspection and playtests via MCP",
+    does: "Open places, inspect instances, edit scripts, and playtest via MCP",
     asks: [
-      "Connect my coding agent to Roblox Studio MCP",
-      "Inspect the DataModel and list every script",
-      "Run a Studio playtest and capture errors",
+      "Connect Claude Code or Cursor to Roblox Studio MCP",
+      "Open my test place, run a playtest, and capture console errors",
+      "Combine Script Sync with MCP to edit scripts in StarterGui",
     ],
   },
 };
 
 /** How to say an example script's maturity (REVIEW_POLICY.md) in plain words. */
 export const exampleStatusCopy: Record<string, { label: string; explain: string }> = {
-  experimental: { label: "Experimental", explain: "Unverified in live servers. Adapt and test before shipping." },
-  reviewed: { label: "Reviewed", explain: "Reviewed with focused tests. Verify in your place." },
-  tested: { label: "Tested", explain: "Covered by automated tests, including Studio fixtures." },
+  experimental: { label: "Experimental", explain: "Static checks only. Review and test in Studio before shipping." },
+  reviewed: { label: "Reviewed", explain: "Type-checked with luau-lsp and tested under headless Lune. Verify in your own place." },
+  tested: { label: "Tested", explain: "Verified by automated tests, including live runs in Roblox." },
 };
 
 export const assistants = [
@@ -199,22 +199,26 @@ export const assistants = [
 export const faq: { q: string; a: string }[] = [
   {
     q: "What is a skill?",
-    a: "Markdown guidance and Luau examples your agent loads on demand, grounded in official Roblox docs.",
+    a: "A focused Markdown reference (sometimes paired with tested Luau modules) verified against official Roblox Creator Hub docs. Your agent loads a skill only when your prompt calls for it.",
   },
   {
-    q: "Which agents are supported?",
-    a: "Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Gemini CLI, Cline, OpenCode, and any target supported by the skills CLI.",
+    q: "Which agents work with this?",
+    a: "Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Gemini CLI, Cline, OpenCode, and anything else supported by the skills CLI.",
   },
   {
-    q: "Do I need to install all 16 skills?",
-    a: "Install the full suite so the root roblox skill can route tasks automatically, or pick individual skills with --skill.",
+    q: "Do I need Rojo or a Roblox framework?",
+    a: "No. Every skill targets vanilla Roblox Engine APIs. Tools like Rojo, Lune, and Jest-Lua show up only in the skills dedicated to them and are never assumed.",
   },
   {
-    q: "Is generated code guaranteed safe?",
-    a: "No. Skills reduce deprecated APIs and common security mistakes, but you still need to review and playtest output, especially for DataStores, remotes, and purchases.",
+    q: "Do I have to install all 17 skills?",
+    a: "No. You can install a single skill with `--skill`, though installing the full suite lets the `roblox` hub pull in the right specialists automatically on multi-system tasks.",
   },
   {
-    q: "What is the license?",
+    q: "Does this guarantee exploit-free code?",
+    a: "No. The skills keep agents away from deprecated APIs and common pitfalls, and `roblox-audit` flags high-risk bugs, but you still need to review and playtest server code before publishing.",
+  },
+  {
+    q: "What license is this under?",
     a: "MIT. Free, open source, and not affiliated with Roblox Corporation.",
   },
 ];

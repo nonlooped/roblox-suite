@@ -1,24 +1,35 @@
 ---
-import Icon from "./Icon.astro";
-
 interface Props {
   command: string;
+  /** Accessible name for the copy button. */
   label?: string;
-  large?: boolean;
+  size?: "lg" | "md";
+  tone?: "paper" | "ink";
 }
 
-const { command, label, large = false } = Astro.props;
-const tokens = command.split(" ").map((token, index) => ({
-  token,
-  tone: index === 0 || token.startsWith("-") ? "dim" : token.includes("/") ? "path" : "plain",
-}));
+const { command, label = "Copy install command", size = "md", tone = "paper" } = Astro.props;
+const parts = command.split(" ");
 ---
 
-<div class:list={["cmd", { "cmd--large": large }]} data-glow>
-  <span class="cmd-glow" aria-hidden="true"></span>
-  <span class="cmd-burst" aria-hidden="true"></span>
-  <code>{tokens.map((t, index) => (<><span class={`tok tok--${t.tone}`}>{t.token}</span>{index < tokens.length - 1 && " "}</>))}</code>
-  <button class="button" type="button" data-copy={command} data-magnetic>
-    {label && <span class="visually-hidden">{label}: </span>}<span class="btn-icon"><Icon name="copy" /><Icon name="check" /></span><span data-copy-label aria-live="polite">Copy</span>
+<div class:list={["cmd", `cmd--${size}`, `cmd--${tone}`]}>
+  <span class="cmd-prompt" aria-hidden="true">$</span>
+  <code class="cmd-text">{
+    parts.map((part, index) => (
+      <>
+        <span class:list={{ "cmd-dim": index < 3 || part.startsWith("-") }}>{part}</span>
+        {index < parts.length - 1 && " "}
+      </>
+    ))
+  }</code>
+  <button class="cmd-copy" type="button" data-copy={command} aria-label={label}>
+    <span class="cmd-copy-idle" aria-hidden="true">
+      <svg viewBox="0 0 16 16" class="ico"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M3.5 10.5h-.25A.75.75 0 0 1 2.5 9.75v-6.5c0-.41.34-.75.75-.75h6.5c.41 0 .75.34.75.75v.25" /></svg>
+      Copy
+    </span>
+    <span class="cmd-copy-done" aria-hidden="true">
+      <svg viewBox="0 0 16 16" class="ico"><path d="m3 8.5 3.2 3L13 4.5" /></svg>
+      Copied
+    </span>
+    <span class="sr-only" data-copy-status aria-live="polite"></span>
   </button>
 </div>

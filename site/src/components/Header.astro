@@ -1,29 +1,35 @@
 ---
 import Mark from "./Mark.astro";
-import Icon from "./Icon.astro";
-import { repoUrl } from "../data/catalog";
+import StarButton from "./StarButton.astro";
 
 const path = Astro.url.pathname;
-const onSkills = path.startsWith("/skills/");
-const onInstall = path.startsWith("/install/");
+const links = [
+  { href: "/skills/", label: "Skills", current: path === "/skills/" || (path.startsWith("/skills/") && !path.startsWith("/skills/roblox-audit/")) },
+  { href: "/skills/roblox-audit/", label: "Audit", current: path.startsWith("/skills/roblox-audit/"), wide: true },
+  { href: "/install/", label: "Install", current: path.startsWith("/install/") },
+];
 ---
 
 <header class="site-header">
-  <div class="island">
-    <a class="brand" href="/" aria-label="Roblox Suite">
-      <Mark />
-      <span class="wordmark" aria-hidden="true"><span class="wm-a">Roblox</span> <span class="wm-b">Suite</span></span>
-    </a>
-    <div class="island-right">
-      <nav class="nav" aria-label="Main">
-        <span class="nav-pill" aria-hidden="true"></span>
-        <a href="/skills/" aria-current={onSkills ? "page" : undefined}>Skills</a>
-        <a class="nav-github" href={repoUrl}>
-          <Icon name="star" />
-          GitHub
-        </a>
-      </nav>
-      <a class="button button--install" href="/install/" aria-current={onInstall ? "page" : undefined}>Install</a>
+  <div class="wrap header-inner">
+    <a class="wordmark" href="/" aria-label="Roblox Suite, home"><Mark />Roblox Suite</a>
+    <nav class="nav" aria-label="Main">
+      {
+        links.map((link) => (
+          <a class:list={["nav-link", { "nav-link--wide": link.wide }]} href={link.href} aria-current={link.current ? "page" : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="header-tools">
+      <StarButton />
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="6.25" />
+          <path d="M10 3.75a6.25 6.25 0 0 1 0 12.5Z" />
+        </svg>
+      </button>
     </div>
   </div>
 </header>

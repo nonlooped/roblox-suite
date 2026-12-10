@@ -1,13 +1,13 @@
 # Roblox Suite
 
-API guidance for AI agents writing Roblox Luau. The skills cover API selection, server authority, persistence, gameplay, presentation, and Studio workflows. Each skill links to the official documentation used to review it.
+Verified vanilla Roblox Engine skills for AI coding agents. 17 skills cover Luau core, client-server networking, DataStores, monetization, teleports, Open Cloud, gameplay, presentation, Studio workflows, and full codebase audits (`roblox-audit`). Every skill links to the official Roblox Creator Hub docs used to review it.
 
-[![installs](https://shieldcn.dev/skills/installs/nonlooped/roblox-suite/roblox.svg?variant=branded)](https://www.skills.sh/nonlooped/roblox-suite/roblox)
+[![installs](https://shieldcn.dev/skills/installs/nonlooped/roblox-suite/roblox.svg?variant=branded)](https://www.skills.sh/nonlooped/roblox-suite)
 [![Luau](https://shieldcn.dev/badge/Luau-Official-00A2FF.svg?logo=luau&variant=branded)](https://create.roblox.com/docs/luau)
 [![Docs](https://shieldcn.dev/badge/Docs-Engine_Reference-10B981.svg?logo=ri:GoBook&variant=branded)](https://create.roblox.com/docs/reference/engine)
 [![License](https://shieldcn.dev/badge/License-MIT-6366F1.svg?logo=ri:GoLaw&variant=branded)](LICENSE)
 
-Browse the [skill catalog](https://roblox.nonlooped.xyz/skills/) for coverage, examples, and sources with review dates.
+Browse the [skill catalog](https://roblox.nonlooped.xyz/skills/) for coverage, examples, and official sources with verification dates.
 
 ## Install
 
@@ -17,17 +17,19 @@ Run this in your project and follow the installer prompts:
 npx skills add nonlooped/roblox-suite
 ```
 
-Start with [`roblox/SKILL.md`](roblox/SKILL.md) for broad tasks; it routes to the relevant specialist. To install a single skill:
+Start with [`roblox/SKILL.md`](roblox/SKILL.md) for broad tasks; it routes automatically to the matching specialist skills. To install a single skill:
 
 ```sh
-npx skills add nonlooped/roblox-suite --skill roblox-datastores
+npx skills add nonlooped/roblox-suite --skill roblox-audit
 ```
 
 ## What the skills provide
 
-Agents can suggest deprecated APIs such as `Humanoid:LoadAnimation` or use `SetAsync` where concurrent writes could overwrite player data. Roblox Suite describes the alternatives, their constraints, and the official sources for checking them.
+AI coding agents often emit deprecated Roblox APIs (`ReserveServer`, `Humanoid:LoadAnimation`, `BodyVelocity`), miss free-trial pass ownership rules (`UserOwnsGamePassAsync` vs `GetPassOwnershipAsync(...).Owned`), trust client-sent remote arguments, or overwrite concurrent player saves with `SetAsync`. Roblox Suite provides current vanilla Roblox Engine alternatives, their constraints, and the official docs for checking them.
 
-Each [skill page](https://roblox.nonlooped.xyz/skills/) lists its sources with the date each was checked. The [first paired evaluation](evals/reports/2026-07-16-codex-gpt-5.6-sol.md) includes the prompts, outputs, and limits of that run. Script files are examples with maturity labels; adapt and test them before production use.
+- **17 verified skills:** 1 hub (`roblox`), 15 specialist domains, and `roblox-audit` for security, monetization, persistence, teleport, leak, and API audits across Rojo repos or live Studio MCP places.
+- **Tested critical `.luau` modules:** the 5 high-risk helper examples (`SafeDataStore`, `RateLimiter`, `PassPurchaseHelper`, `TeleportHelper`, `OpenCloudRequest`) are strictly typed, analyzed with `luau-lsp` against vendored engine definitions, and covered by headless Lune behavioral tests in CI. Adapt and test them in a dedicated test experience before production use.
+- **Tracked against Creator Docs:** each [skill page](https://roblox.nonlooped.xyz/skills/) lists its official sources and check dates, backed by weekly upstream drift monitoring.
 
 ## Manage the installation
 
@@ -44,7 +46,7 @@ If your agent cannot find the skills, run `npx skills list` and check the instal
 
 ## Skill files
 
-Each skill has a `SKILL.md` entry point, a `references/` directory for detailed guidance, and optional `scripts/` examples. Reference links say when to read each file so an agent can load the material relevant to the task.
+Each skill has a concise `SKILL.md` entry point, a `references/` directory loaded on demand, and optional tested `scripts/*.luau` examples on critical domains. Reference links describe when to read each file so agents load only what the current task needs.
 
 ## Contribute
 

@@ -1,114 +1,189 @@
 ---
-import "../styles/landing.css";
 import Base from "../layouts/Base.astro";
+import "../styles/home.css";
+import Agents from "../components/Agents.astro";
 import CopyCommand from "../components/CopyCommand.astro";
 import Icon from "../components/Icon.astro";
-import Assistants from "../components/Assistants.astro";
-import { groupedSkills, installCommand, repoUrl, reportUrl, skillCount } from "../data/catalog";
-import Glyph from "../components/Glyph.astro";
-import Mark from "../components/Mark.astro";
-import { glyphs } from "../data/plain";
+import ProofSheet from "../components/ProofSheet.astro";
+import { installCommand, repoUrl, skillCount } from "../data/catalog";
+import { bakedInstalls, bakedStars, formatCount, heroSheet, routing, sheets, stats } from "../data/site";
+import { ids, publisherNode, softwareNode, webPageNode, websiteNode } from "../lib/seo";
 
-const entries = groupedSkills.flatMap((group) => group.entries);
-const first = entries.find((entry) => entry.slug === "roblox-datastores") ?? entries[0];
-const dist = (index: number) => {
-  const row = Math.floor(index / 4) - 1.5;
-  const col = (index % 4) - 1.5;
-  return Math.hypot(row, col).toFixed(2);
-};
+const title = "Roblox Engine skills for AI coding agents";
+const words = title.split(" ");
+const pageTitle = "Roblox Suite: Roblox Engine skills for AI coding agents";
+const description = `${skillCount} open-source Roblox Engine skills that keep Claude Code, Cursor, Codex, and other agents on current, server-safe Luau. ${bakedInstalls} installs.`;
+
+const schema = [
+  publisherNode(),
+  websiteNode(),
+  softwareNode(),
+  { ...webPageNode("/", pageTitle, description), about: { "@id": ids.software }, primaryImageOfPage: "https://roblox.nonlooped.xyz/og.png" },
+];
 ---
 
-<Base
-  landing
-  title="Roblox Suite: Roblox skills for AI agents"
-  description={`${skillCount} open-source skills verified against official Roblox docs so AI coding agents write current, server-safe Luau.`}
->
-  <canvas slot="aurora" id="aurora" class="aurora" aria-hidden="true"></canvas>
+<Base page="home" title={pageTitle} description={description} schema={schema}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <h1 id="hero-title" class="display hero-title">
+        {
+          words.map((word, index) => (
+            <>
+              <span class="w"><span style={`--w:${index}`}>{word}</span></span>{index < words.length - 1 && " "}
+            </>
+          ))
+        }
+      </h1>
 
-  <div class="landing">
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <h1>
-          <span class="h1-line"><span class="word" style="--w:0">Roblox</span> <span class="word" style="--w:1">skills</span></span>{" "}
-          <span class="h1-line h1-line--blue" data-text="for AI agents."><span class="word glint" style="--w:2">for</span> <span class="word glint" style="--w:3">AI</span> <span class="word glint" style="--w:4">agents.</span></span>
-        </h1>
-        <p class="sub">
-          <strong>{skillCount} skills</strong> verified against official Roblox docs so your agent writes current, server-safe Luau.
-        </p>
-        <div class="hero-cmd">
-          <CopyCommand command={installCommand} label="Install command" large />
-        </div>
-        <div class="cta-row">
-          <a class="button button--lg button--ghost" href="/skills/">Browse skills <span class="btn-arrow"><Icon name="arrow-right" /></span></a>
-          <a class="button button--lg button--quiet" href="/install/">Install guide <span class="btn-arrow"><Icon name="arrow-right" /></span></a>
-        </div>
-      </div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="lead hero-lead">
+            {skillCount} skills built from current Roblox Creator Hub docs. They keep your agent off deprecated APIs, broken remotes, and DataStore bugs that slip past playtesting.
+          </p>
 
-      <div class="hero-board">
-        <div class="board-stage">
-          <div class="board-glow" aria-hidden="true"></div>
-          <div class="board-plane">
-            <ul class="board-grid">
-              {
-                entries.map((entry, index) => {
-                  return (
-                    <li class="tile-cell" style={`--d:${dist(index)}`}>
-                      <a
-                        class="tile"
-                        href={`/skills/${entry.slug}/`}
-                        data-glow
-                        data-slug={entry.slug}
-                        data-name={entry.copy.name}
-                        data-asks={JSON.stringify(entry.copy.asks)}
-                        aria-label={`${entry.copy.name}. ${entry.copy.does}`}
-                      >
-                        <span class="tile-ring" aria-hidden="true"></span>
-                        <span class="tile-glyph" style={`view-transition-name:skill-${entry.slug}`}>
-                          <Glyph rows={glyphs[entry.slug]} />
-                        </span>
-                        <span class="tile-name" aria-hidden="true">{entry.copy.name}</span>
-                      </a>
-                    </li>
-                  );
-                })
-              }
-            </ul>
+          <ul class="stats" aria-label="Live project numbers">
+            <li>
+              <a class="stat" href={stats.installsUrl} data-stat-card>
+                <span class="stat-value tnum" data-stat="installs">{formatCount(stats.installs)}<span class="stat-plus">+</span></span>
+                <span class="stat-label">Skill installs</span>
+                <span class="stat-source"><span class="stat-dot" aria-hidden="true"></span>skills.sh<Icon name="arrow-up-right" /></span>
+              </a>
+            </li>
+            <li>
+              <a class="stat" href={stats.starsUrl} data-stat-card>
+                <span class="stat-value tnum" data-stat="stars">{formatCount(stats.stars)}<span class="stat-plus">+</span></span>
+                <span class="stat-label">GitHub stars</span>
+                <span class="stat-source"><span class="stat-dot" aria-hidden="true"></span>GitHub<Icon name="arrow-up-right" /></span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="hero-actions">
+            <CopyCommand command={installCommand} size="lg" />
           </div>
-          <div class="board-floor" aria-hidden="true"></div>
         </div>
 
-        <div class="console" role="group" aria-label="Example prompt">
-          <span class="console-icon"><Mark width={26} /></span>
-          <p class="console-text" aria-hidden="true"><span class="console-typed">{`\u201C${first.copy.asks[0]}\u201D`}</span><span class="caret"></span></p>
-          <span class="console-chip is-on" aria-hidden="true">
-            <span class="chip-icon"><Glyph rows={glyphs[first.slug]} /></span>
-            <span class="chip-name">{first.copy.name}</span>
-          </span>
-          <button class="console-toggle" type="button" aria-pressed="false" aria-label="Pause demo">
-            <span class="icon-pause"><Icon name="pause" /></span>
-            <span class="icon-play"><Icon name="play" /></span>
-          </button>
+        <div class="hero-proof">
+          <div class="sheet-stack">
+            <ProofSheet sheet={heroSheet} variant="hero" />
+          </div>
         </div>
-      </div>
-    </section>
-
-    <div class="strip">
-      <div class="wrap strip-inner">
-        <div class="strip-works">
-          <span class="strip-label">Works with</span>
-          <Assistants />
-        </div>
-        <p class="strip-legal">
-          <span>Not affiliated with Roblox Corporation</span>
-          <a href={`${repoUrl}/blob/main/PRIVACY.md`}>Privacy</a>
-          <a href={reportUrl}>Report an issue</a>
-        </p>
       </div>
     </div>
-  </div>
+  </section>
 
-  <script>
-    import "../scripts/aurora.ts";
-    import "../scripts/board.ts";
-  </script>
+  <section class="section corrections" aria-labelledby="corrections-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="folio"><span class="folio-no">01</span>Corrections</p>
+        <h2 id="corrections-title">The Roblox bugs agents still&nbsp;ship</h2>
+        <div class="head-side">
+          <p class="lead">
+            Model training data lags behind the Roblox Engine. Each skill replaces outdated patterns with current APIs, backed by links to the Creator Hub docs.
+          </p>
+          <a class="arrow-link" href="/skills/"><span>Browse all {skillCount} skills</span><Icon name="arrow-right" /></a>
+        </div>
+      </div>
+
+      <div class="corrections-grid">
+        <div class="tabs" role="tablist" aria-label="Examples of corrected code" aria-orientation="vertical" data-tabs>
+          {
+            sheets.map((sheet, index) => (
+              <button
+                class="tab"
+                type="button"
+                role="tab"
+                id={`tab-${sheet.id}`}
+                aria-controls={`panel-${sheet.id}`}
+                aria-selected={index === 0 ? "true" : "false"}
+                tabindex={index === 0 ? 0 : -1}
+              >
+                <span class="tab-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span class="tab-label">{sheet.tab}</span>
+                <span class="tab-title">{sheet.title}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="corrections-panels">
+          {
+            sheets.map((sheet, index) => (
+              <div class="panel" role="tabpanel" id={`panel-${sheet.id}`} aria-labelledby={`tab-${sheet.id}`} hidden={index > 0}>
+                <div class="sheet-stack">
+                  <ProofSheet sheet={sheet} />
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section works" aria-labelledby="works-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="folio"><span class="folio-no">02</span>Routing</p>
+        <h2 id="works-title">Works with the agent you already&nbsp;use</h2>
+        <div class="head-side">
+          <p class="lead">
+            Install once per project or globally. Ask for what you need normally, and the <code>roblox</code> hub pulls in only the skills that apply so your context window stays lean.
+          </p>
+          <a class="arrow-link" href="/install/"><span>Read the install guide</span><Icon name="arrow-right" /></a>
+        </div>
+      </div>
+
+      <div class="works-grid">
+        <Agents layout="list" />
+
+        <div class="works-session">
+          <div class="sheet-stack">
+            <div class="sheet session">
+              <div class="sheet-head">
+                <span class="sheet-file">agent session</span>
+                <span class="sheet-dir">routed by roblox</span>
+              </div>
+              <div class="session-body">
+                <p class="session-prompt">
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2.5 3.5 3.5L4 9.5" /></svg>
+                  <span>{routing.prompt}</span>
+                </p>
+                <ol class="route">
+                  {
+                    routing.steps.map((step) => (
+                      <li class={`route-step route-step--${step.kind}`}>
+                        {step.skill ? (
+                          <a class="route-skill" href={`/skills/${step.skill}/`}>{step.skill}</a>
+                        ) : (
+                          <span class="route-verb">{step.kind}</span>
+                        )}
+                        <span class="route-text" set:html={step.text.replaceAll("/", "/<wbr>")} />
+                      </li>
+                    ))
+                  }
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing-inner">
+      <h2 id="closing-title" class="closing-title">
+        Give your agent the Roblox docs&nbsp;it's&nbsp;<span class="pen-under" data-pen="under">missing</span>.
+      </h2>
+      <div class="closing-actions">
+        <CopyCommand command={installCommand} size="lg" />
+        <a class="closing-star" href={repoUrl} data-star-link aria-label={`Star Roblox Suite on GitHub, ${bakedStars} stars`}>
+          <svg class="closing-star-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 9.93 5.66l4.32.63-3.13 3.05.74 4.3L8 11.61l-3.86 2.03.74-4.3-3.13-3.05 4.32-.63Z" /></svg>
+          <span>Star on GitHub</span>
+          <span class="closing-star-count tnum" data-stat="stars">{bakedStars}</span>
+        </a>
+      </div>
+    </div>
+  </section>
 </Base>

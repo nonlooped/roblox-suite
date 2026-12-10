@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.0.0 - 2026-12-10
+
+### Skills overhaul and new `roblox-audit` skill
+
+- Rewrote all 16 existing `SKILL.md` files for tighter progressive disclosure (2,749 total lines down to 720 lines, -74%) with concise trigger descriptions, vanilla Roblox Engine defaults, and zero generic step checklists or internal review-status banners.
+- Added **`roblox-audit`** as the 17th published skill (`SKILL.md` plus 7 verified reference playbooks) for end-to-end security, monetization, DataStore/session, teleport, performance/leak, and deprecated/hallucinated Engine API audits across Rojo repositories and live Studio MCP places.
+- Fixed live factual Engine API bugs verified against `types/globalTypes.None.d.luau` and `Roblox/creator-docs@8e4567e7`:
+  - `roblox-audio`: fixed `SoundService.DefaultListenerLocation`, `AudioPlayer.Asset`/`Volume`/`GetWaveformAsync`, `AudioEmitter:SetDistanceAttenuation`/`GetAudibilityFor`, `AudioAnalyzer.WindowSize`, `AudioTextToSpeech:LoadAsync`, and valid `Enum.RollOffMode` values.
+  - `roblox` and `roblox-core`: replaced outdated custom `ConfigService` advice with official server-only `ConfigService` (`ConfigSnapshot`) and added Input Action System (`InputContext`, `InputAction`, `InputBinding`).
+  - `roblox-networking`: added `UnreliableRemoteEvent`, Server Authority (`Workspace.AuthorityMode`, `RunService:BindToSimulation`, `Animator:GetTrackByAnimationId`, `VRService.AvatarGestures`), `RemoteFunction` Script Capabilities boundary checks, and removed nonexistent `Workspace.SetNetworkOwnerAuto`.
+  - `roblox-testing`: replaced archived `TestEZ` defaults with Studio-native `TestService` first (keeping `Jest-Lua` and `Lune` as optional external-toolchain paths) and corrected the false claim that `SceneAnalysisService` has no public API.
+  - `roblox-gamepasses`: fixed client-side `GetUserSubscriptionStatusAsync` example in `references/subscriptions.md` and consolidated free-trial `GetPassOwnershipAsync(...).Owned` vs `UserOwnsGamePassAsync` rules.
+  - `roblox-mcp`: added `list_place`, `open_place`, `close_place` (plus `studio_id` refresh after `close_place`), `screen_capture` playtest video recording, `save_place` Team Create notes, and expanded place-access security scope.
+  - Modernized `roblox-datastores` (`MemoryStoreService` partitioning), `roblox-user-interfaces` (`StyleSheet` / `StyleQuery`), `roblox-physics` (`ControllerManager` + `WorldRoot` shapecasts), `roblox-teleport`, `roblox-open-cloud` (API key prefill links), `roblox-npcs`, `roblox-animation`, `roblox-vfx`, and `roblox-rojo`.
+- Triaged Issue #78 and re-verified all 10 overdue critical guidance files in `reviews/2026-12-10-source-drift.md`.
+
+### Critical `.luau` scripts, headless Lune CI, and repo policy
+
+- Pruned 20 untested `experimental` `.lua` scripts and standardized the 5 kept critical modules (`SafeDataStore.luau`, `RateLimiter.luau`, `PassPurchaseHelper.luau`, `TeleportHelper.luau`, `OpenCloudRequest.luau`) on `.luau` with `reviewed` maturity.
+- Audited and hardened all 5 critical modules (fixing budget-timeout `unknown` preservation and transform error rejection in `SafeDataStore`, fractional action cap validation in `RateLimiter`, prompt debouncing and unconditional ownership re-verification in `PassPurchaseHelper`, forward-only state transitions in `TeleportHelper`, and stale-response cleanup plus a 30s server retry cap in `OpenCloudRequest`).
+- Added a headless Lune test harness (`tests/lune/RobloxMock.luau`, `tests/lune/run.luau`), `PassPurchaseHelper.spec.luau`, and `lune@0.11.1` in `rokit.toml` and CI (40/40 cases + 5/5 portable `RunRegressionTests.server.luau` pass).
+- Updated `REVIEW_POLICY.md` for verifiable solo maintenance, refreshed vendored `types/globalTypes.None.d.luau` (`2026-12-10`), wired `generate-catalog-artifacts.mjs --check` and `check-hub-refs.mjs` into CI, authenticated `rokit` installation in CI without caching credentials, applied site/action dependency updates (superseding Dependabot #90-#95), and resolved Dependabot `css-what` security alerts (`#34-#36`) in `site/`.
+
+### Website (`roblox.nonlooped.xyz`)
+
+- Rebuilt the Astro site from scratch around a warm stone, lit paper, and red-and-blue pencil proof-sheet identity with automatic light/dark mode (`prefers-color-scheme`) and a header theme toggle.
+- Added edge-cached live GitHub stars and skills.sh install counters (`/api/stats` via `api/stats.js` with `s-maxage=3600` and client `localStorage` caching).
+- Redesigned `/skills/` as a clean ruled directory, `/skills/[slug]/` as a calm docs layout with a grouped sidebar, copyable prompt, visual proof/comparison, cited coverage, and sources, and `/install/` around unified setup/CLI and FAQ sections.
+- Replaced the flat navbar and single-band colophon footer, removed the old bowtie mascot (`favicon.svg`, `og.png`) and aurora/glyph assets, added full JSON-LD `@graph` and Open Graph/Twitter SEO across all 21 routes, and added a build-time punctuation guard in `site/scripts/validate-content.mjs`.
+
+### Verification
+
+- `node scripts/generate-catalog-artifacts.mjs --check` and `node scripts/check-hub-refs.mjs`: pass (17 skills, 16 specialists).
+- `stylua --check`, `selene` (0 errors, 0 warnings), `rojo build`, `luau-lsp analyze` (0 errors), and `lune run tests/lune/run` (40/40 cases + 5/5 portable specs): pass.
+- `cd site && npm test`: pass (17 skills, 6 groups, 77 sources, 0 Astro errors/warnings, 21 static routes).
+- Live Roblox Studio and published-experience integration tests were not run in CI and remain required before deploying critical scripts to production.
+
 ## 1.15.1 - 2026-12-09
 
 ### Guidance

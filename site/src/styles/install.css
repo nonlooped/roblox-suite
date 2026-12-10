@@ -1,893 +1,435 @@
-/* Install page: a guided walkthrough. */
-:root {
-  interpolate-size: allow-keywords;
+/* Install and 404 */
+
+.install-hero {
+  padding-block: clamp(48px, 8vw, 104px) clamp(64px, 8vw, 112px);
+  overflow-x: clip;
 }
 
-.install h2 {
-  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
-  font-size: clamp(1.75rem, 1.1rem + 2vw, 2.75rem);
-}
-
-.install section {
-  margin-top: clamp(4.5rem, 9vw, 8rem);
-}
-
-.install .i-hero {
-  margin-top: 0;
-}
-
-.i-hero {
+.install-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: end;
-  padding-top: clamp(1rem, 4vw, 3rem);
+  gap: 48px clamp(40px, 6vw, 96px);
 }
 
-@media (min-width: 64rem) {
-  .i-hero {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4rem;
-  }
+.install-title {
+  max-width: 11ch;
+  font-size: clamp(3rem, 1.2rem + 5.4vw, 6.25rem);
+  font-stretch: 112%;
+  font-weight: 660;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
 }
 
-.install h1 {
-  font-size: clamp(2.75rem, 5vw, 5rem);
+.install-intro .lead {
+  margin-top: 24px;
 }
 
-.i-lead {
-  max-width: 34rem;
-  margin-top: 1.25rem;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+.install-agents {
+  position: relative;
+  isolation: isolate;
 }
 
-.i-works {
-  display: grid;
-  gap: 0.875rem;
-  justify-items: start;
+/* The same drafting grid the home page sets under its hero sheet. */
+.install-agents::before {
+  content: "";
+  position: absolute;
+  inset: -72px -64px -72px -64px;
+  z-index: -1;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: 24px 24px;
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent);
+  mask: radial-gradient(closest-side, #000 72%, transparent);
+  pointer-events: none;
 }
 
-.i-label {
-  color: var(--dim-text);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.assist-tiles {
+.install-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 12px;
+  margin-top: 36px;
 }
 
-.assist-tile {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.875rem;
-  background:
-    radial-gradient(5rem circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.12), transparent 70%),
-    var(--glass);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  transform: translateY(0);
-  transition: transform 180ms var(--ease-out);
+/* Two blocks under the hero, each opened by a hairline and its heading. */
+
+.install-block {
+  padding-bottom: clamp(80px, 9vw, 136px);
 }
 
-.assist-tile img {
-  filter: brightness(0) invert(1);
-  opacity: 0.85;
-  transition: opacity 160ms ease;
-}
-
-@media (hover: hover) {
-  .assist-tile:hover {
-    transform: translateY(-2px);
-  }
-
-  .assist-tile:hover img {
-    opacity: 1;
-  }
-}
-
-/* Stepper and editor mock */
-.walk-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 3rem;
-}
-
-@media (min-width: 64rem) {
-  .walk-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(3rem, 5vw, 5rem);
-    align-items: start;
-  }
-}
-
-.stepper li {
-  position: relative;
-  padding-bottom: 2.25rem;
-}
-
-.stepper li:last-child {
-  padding-bottom: 0;
-}
-
-.stepper li:not(:last-child)::before,
-.stepper li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 1.3125rem;
-  top: 3.125rem;
-  bottom: 0.375rem;
-  width: 2px;
-  border-radius: 1px;
-}
-
-.stepper li:not(:last-child)::before {
-  background: var(--line);
-}
-
-.stepper li:not(:last-child)::after {
-  background: var(--blue);
-  box-shadow: 0 0 0.75rem var(--blue);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 420ms var(--ease-out);
-}
-
-.stepper li.is-done::after {
-  transform: scaleY(1);
-}
-
-.stepper h3 {
-  margin: 0;
-}
-
-.step-head {
+.block-head {
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-2);
+}
+
+.block-head h2 {
+  font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.75rem);
+}
+
+.block-head p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Steps: four short columns, no boxes. The command lives in the hero above. */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px clamp(24px, 3vw, 48px);
+  margin-top: clamp(32px, 4vw, 48px);
+  list-style: none;
+}
+
+.step {
+  padding-top: 16px;
+  border-top: 1.5px solid var(--ink);
+  scroll-margin-top: 24px;
+}
+
+.step-no {
+  display: block;
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-title {
+  margin-top: 14px;
+  font-size: 19px;
+  font-stretch: 104%;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.step p {
+  max-width: 34ch;
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+/* CLI reference beside the paste-in prompt. */
+
+.cli {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 56px clamp(40px, 5vw, 72px);
+  margin-top: clamp(64px, 7vw, 96px);
+}
+
+.cli h3 {
+  font-size: 19px;
+  font-stretch: 104%;
+  letter-spacing: -0.015em;
+}
+
+.cli-note {
+  max-width: 54ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.cli-note code {
+  color: var(--ink);
+}
+
+.cli-note a,
+.qa-item a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
+}
+
+.cli-note a:hover,
+.qa-item a:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+
+.commands {
   width: 100%;
-  min-height: 44px;
-  padding: 0;
+  margin-top: 20px;
+  border-collapse: collapse;
+  border-top: 1px solid var(--line-2);
+}
+
+.commands tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.commands th,
+.commands td {
+  padding: 12px 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.commands th {
+  width: 1%;
+  padding-right: 20px;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 520;
+}
+
+.commands td:not(.commands-copy) {
+  width: 100%;
+}
+
+.commands code {
+  color: var(--ink);
+  font-size: 13px;
+  overflow-wrap: break-word;
+}
+
+.commands .commands-copy {
+  width: 1%;
+  padding-left: 16px;
+  text-align: right;
+}
+
+/* A copy action set as text: quiet until it is needed. */
+
+.text-copy {
+  display: inline-grid;
+  padding: 4px 0;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, 0.62);
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-size: clamp(1.125rem, 0.9rem + 0.7vw, 1.5rem);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  text-align: left;
-  cursor: pointer;
-  transition: color 240ms ease;
-}
-
-.disc {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 1.125rem;
-  transition:
-    background-color 240ms ease,
-    box-shadow 240ms ease,
-    color 240ms ease;
-}
-
-.stepper li.is-active .step-head {
-  color: #fff;
-}
-
-.stepper li.is-active .disc {
-  background: var(--blue);
-  box-shadow: 0 0 1.5rem -0.125rem var(--blue);
-  color: #fff;
-}
-
-.stepper li.is-done .disc {
-  box-shadow: inset 0 0 0 1.5px var(--blue);
-  color: var(--blue-hi);
-}
-
-.step-body {
-  margin: 0.5rem 0 0 3.75rem;
-}
-
-.step-body p {
-  max-width: 30rem;
-  color: #a3acbd;
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  transition: color 240ms ease;
-}
-
-.stepper li.is-active .step-body p {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.step-body .cmd {
-  margin-bottom: 0.75rem;
-}
-
-@media (max-width: 63.99rem) {
-  .mock {
-    display: none;
-  }
-}
-
-.mock {
-  position: sticky;
-  top: calc(var(--header) + 1.5rem);
-}
-
-.mock::before {
-  content: "";
-  position: absolute;
-  inset: 12% 8% -6%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 162, 255, 0.45), transparent);
-  filter: blur(2rem);
-  opacity: 0.55;
-}
-
-.mock-win {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 1rem;
-  background: rgba(11, 13, 20, 0.92);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 2rem 4rem -1.5rem rgba(0, 0, 0, 0.8);
-  font-size: 0.8125rem;
-  color: #c4ccda;
-  user-select: none;
-}
-
-.mock-bar {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.625rem 0.875rem;
-  background: rgba(255, 255, 255, 0.03);
-  box-shadow: inset 0 -1px 0 var(--line-soft);
-}
-
-.dots {
-  display: flex;
-  gap: 0.375rem;
-}
-
-.dots i {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.mock-menu {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.mock-menu span {
-  padding: 0.2rem 0.55rem;
-  border-radius: 0.375rem;
-  transition:
-    background-color 300ms ease,
-    color 300ms ease;
-}
-
-.mock[data-step="1"] .m-file,
-.mock[data-step="2"] .m-term {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-.dd {
-  position: absolute;
-  top: calc(100% - 0.125rem);
-  display: grid;
-  gap: 0.0625rem;
-  min-width: 10.5rem;
-  padding: 0.3rem;
-  border-radius: 0.625rem;
-  background: #161a24;
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    0 1rem 2rem -0.75rem rgba(0, 0, 0, 0.8);
-  opacity: 0;
-  transform: translateY(-0.375rem);
-  pointer-events: none;
-  transition:
-    opacity 300ms ease,
-    transform 380ms var(--ease-out);
-}
-
-.dd-file {
-  left: 4.6rem;
-}
-
-.dd-term {
-  left: 10.4rem;
-}
-
-.mock[data-step="1"] .dd-file,
-.mock[data-step="2"] .dd-term {
-  opacity: 1;
-  transform: none;
-}
-
-.dd i {
-  position: relative;
-  padding: 0.35rem 0.6rem;
-  border-radius: 0.375rem;
-  font-style: normal;
-}
-
-.dd i.hl {
-  background: rgba(0, 162, 255, 0.85);
-  color: #fff;
-}
-
-.cursor {
-  position: absolute;
-  right: 0.6rem;
-  bottom: -0.45rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: #fff;
-  stroke: #05060a;
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0.125rem 0.25rem rgba(0, 0, 0, 0.6));
-}
-
-.mock-body {
-  position: relative;
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  min-height: 0;
-}
-
-.mock-side {
-  position: relative;
-  padding: 0.875rem 0.75rem;
-  box-shadow: inset -1px 0 0 var(--line-soft);
-}
-
-.empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--dim-text);
-  transition: opacity 300ms ease;
-}
-
-.mock:not([data-step="1"]) .empty {
-  opacity: 0;
-}
-
-.tree {
-  display: grid;
-  gap: 0.35rem;
-  opacity: 0;
-  transform: translateY(0.5rem);
-  transition:
-    opacity 350ms ease 80ms,
-    transform 450ms var(--ease-out) 80ms;
-}
-
-.mock:not([data-step="1"]) .tree {
-  opacity: 1;
-  transform: none;
-}
-
-.tree li {
-  color: #98a2b3;
-}
-
-.tree .root {
-  color: #fff;
-  font-weight: 600;
-}
-
-.tree .dir {
-  padding-left: 0.875rem;
-}
-
-.tree .file {
-  padding-left: 0.875rem;
-  color: var(--dim-text);
-}
-
-.mock-main {
-  display: grid;
-  align-content: start;
-  gap: 0.7rem;
-  padding: 1.1rem 1.25rem;
-}
-
-.mock-main i {
-  display: block;
-  width: var(--w);
-  height: 0.5rem;
-  border-radius: 0.25rem;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.mock-main i.b {
-  background: rgba(0, 162, 255, 0.3);
-}
-
-.mock-term {
-  position: absolute;
-  inset: auto 0 0 0;
-  z-index: 2;
-  height: 42%;
-  padding: 0.75rem 1rem;
-  background: #0a0c12;
-  box-shadow: inset 0 1px 0 var(--line);
-  font-family: var(--font-code);
-  font-size: 0.8125rem;
-  transform: translateY(101%);
-  transition: transform 450ms var(--ease-out);
-}
-
-.mock:not([data-step="1"]) .mock-term {
-  transform: none;
-}
-
-.term-line {
-  color: #fff;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 0.3em;
   white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
 }
 
-.typed {
-  color: #fff;
+.text-copy > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
-.mock-term .caret {
-  display: inline-block;
-  width: 0.5em;
-  height: 1.05em;
-  margin-left: 1px;
-  background: #fff;
-  vertical-align: -0.2em;
-  animation: blink 1.05s steps(1) infinite;
+.text-copy .ico {
+  width: 13px;
+  height: 13px;
 }
 
-.picks {
-  margin-top: 0.5rem;
-  color: #98a2b3;
-  white-space: pre;
-  opacity: 0;
-  transform: translateY(0.375rem);
-  transition:
-    opacity 350ms ease,
-    transform 400ms var(--ease-out);
+.text-copy .cmd-copy-done {
+  visibility: hidden;
+  color: var(--blue);
 }
 
-.picks li.is-on {
-  color: var(--blue-hi);
+.text-copy.is-copied .cmd-copy-idle {
+  visibility: hidden;
 }
 
-.mock.is-typed .picks {
-  opacity: 1;
-  transform: none;
+.text-copy.is-copied .cmd-copy-done {
+  visibility: visible;
 }
 
-.mock-chat {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
+.text-copy:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+
+.paste {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-control);
+}
+
+.paste-text {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.paste .text-copy {
+  margin-top: 12px;
+}
+
+.paste .text-copy > span {
+  justify-content: flex-start;
+}
+
+/* Troubleshooting and questions: one ruled list. */
+
+.qa {
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
+.qa-item {
   display: grid;
-  align-content: start;
-  gap: 0.75rem;
-  width: 44%;
-  padding: 0.875rem;
-  background: #0d1019;
-  box-shadow: inset 1px 0 0 var(--line);
-  transform: translateX(101%);
-  transition: transform 450ms var(--ease-out);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 8px clamp(24px, 4vw, 64px);
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
 }
 
-.mock[data-step="4"] .mock-chat {
-  transform: none;
-}
-
-.chat-title {
-  color: var(--dim-text);
-  font-weight: 600;
-}
-
-.bubble {
-  justify-self: end;
-  max-width: 90%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem 0.75rem 0.25rem 0.75rem;
-  background: var(--blue-deep);
-  color: #fff;
+.qa-item h3 {
+  font-size: 17.5px;
+  font-stretch: 104%;
+  letter-spacing: -0.01em;
   line-height: 1.35;
 }
 
-.reply {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.reply-glyph {
-  flex: none;
-  width: 1.75rem;
-}
-
-.reply-text {
-  background: linear-gradient(100deg, #8791a5 35%, #fff 50%, #8791a5 65%) 100% 0 / 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 2.4s linear infinite;
-}
-
-@keyframes shimmer {
-  to {
-    background-position: 0 0;
-  }
-}
-
-/* Or let your assistant do it */
-.band {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border-radius: 1.5rem;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-@media (min-width: 56rem) {
-  .band {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 3.5rem;
-    align-items: center;
-  }
-}
-
-.install .band h2 {
-  margin-bottom: 1rem;
-}
-
-.band-text {
-  max-width: 26rem;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 1.125rem;
-}
-
-.composer {
-  position: relative;
-  padding: 1.25rem 1.25rem 0.75rem;
-  border-radius: 1.25rem;
-  background:
-    radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), rgba(122, 209, 255, 0.1), transparent 70%),
-    rgba(5, 6, 10, 0.55);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.composer-text {
-  color: #fff;
-  font-size: 1.0625rem;
+.qa-item p {
+  max-width: 60ch;
+  color: var(--text);
+  font-size: 16px;
   line-height: 1.6;
-  overflow-wrap: anywhere;
-  user-select: text;
 }
 
-.composer-foot {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line-soft);
+.qa-item code {
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-.composer .button {
-  border-radius: 0.75rem;
-}
+/* 404 */
 
-/* Stuck? */
-.stuck-grid {
+.lost {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  align-items: center;
+  min-height: calc(100svh - var(--header) - 120px);
+  padding-block: 64px 96px;
 }
 
-@media (min-width: 56rem) {
-  .stuck-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
+.lost-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 15px;
 }
 
-.help-card {
+.lost-struck {
   position: relative;
-  padding: 1.5rem;
-  border-radius: 1.25rem;
-  background:
-    radial-gradient(14rem circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.07), transparent 65%),
-    var(--glass);
-  box-shadow:
-    inset 0 0 0 1px var(--line-soft),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--muted);
 }
 
-.help-card::before {
+.lost-struck::after {
   content: "";
   position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: radial-gradient(12rem circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.7), transparent 65%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0;
-  transition: opacity 200ms ease;
-  pointer-events: none;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 10px;
+  margin-top: -4px;
+  background: var(--red);
+  -webkit-mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
 }
 
-.has-pointer .help-card::before {
-  opacity: 1;
+.lost-fix {
+  color: var(--blue);
+  font-weight: 600;
 }
 
-.install .help-card h3 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(1.125rem, 1rem + 0.35vw, 1.25rem);
-  line-height: 1.25;
-}
-
-.help-card p {
-  color: #a3acbd;
-  font-size: 1rem;
-}
-
-.help-card a {
-  color: #fff;
-}
-
-/* Command palette */
-.palette {
-  border-radius: 1.25rem;
-  background: var(--glass);
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.pal-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "label btn"
-    "cmd cmd";
-  gap: 0.5rem 1rem;
-  align-items: center;
-  padding: 0.875rem 1rem 0.875rem 1.5rem;
-  transition: background-color 160ms ease;
-}
-
-.pal-row + .pal-row {
-  box-shadow: inset 0 1px 0 var(--line-soft);
-}
-
-@media (hover: hover) {
-  .pal-row:hover {
-    background: rgba(255, 255, 255, 0.04);
-  }
-}
-
-@media (min-width: 48rem) {
-  .pal-row {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto;
-    grid-template-areas: "label cmd btn";
-    gap: 1.5rem;
-  }
-}
-
-.pal-label {
-  grid-area: label;
-  display: grid;
-  gap: 0.15rem;
-  color: #fff;
-  font-weight: 500;
-}
-
-.pal-cmd {
-  grid-area: cmd;
-  min-width: 0;
-  font-size: 0.9375rem;
-  overflow-wrap: anywhere;
-}
-
-.icon-btn {
-  grid-area: btn;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 0.75rem;
-  background: var(--glass);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: #fff;
-  cursor: pointer;
-  transition:
-    background-color 160ms ease,
-    transform 120ms var(--ease-out);
-}
-
-.icon-btn:active {
-  transform: scale(0.94);
-}
-
-@media (hover: hover) {
-  .icon-btn:hover {
-    background: var(--glass-hi);
-  }
-}
-
-.icon-btn.is-copied {
-  color: var(--blue-hi);
-  box-shadow: inset 0 0 0 1px rgba(0, 162, 255, 0.6);
-}
-
-.more-note {
-  margin-top: 1.25rem;
-  color: #a3acbd;
-}
-
-.more-note a {
-  color: #fff;
-}
-
-/* Questions */
-.qs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-}
-
-@media (min-width: 64rem) {
-  .qs {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 4rem;
-    align-items: start;
-  }
-}
-
-.install .qs h2 {
-  margin-bottom: 1.25rem;
-}
-
-.qs-report {
-  max-width: 24rem;
-  color: #a3acbd;
-}
-
-.qs-report a {
-  color: #fff;
-}
-
-.acc details {
-  box-shadow: inset 0 -1px 0 var(--line-soft);
-}
-
-.acc details:first-child {
-  box-shadow:
-    inset 0 1px 0 var(--line-soft),
-    inset 0 -1px 0 var(--line-soft);
-}
-
-.acc summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  min-height: 4rem;
-  padding-block: 1rem;
-  font-family: var(--font-display);
+.lost-title {
+  max-width: 12ch;
+  margin-top: 20px;
+  font-size: clamp(3rem, 1.2rem + 5.4vw, 6.25rem);
   font-stretch: 112%;
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  list-style: none;
-  cursor: pointer;
+  font-weight: 660;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
 }
 
-.acc summary::-webkit-details-marker {
-  display: none;
+.lost .lead {
+  margin-top: 24px;
 }
 
-.acc-plus {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: #fff;
-  transition: transform 300ms var(--ease-out);
+.lost-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin-top: 36px;
 }
 
-.acc-plus .ui-icon {
-  width: 1rem;
-  height: 1rem;
+.lost-links .arrow-link {
+  min-height: 44px;
 }
 
-.acc details[open] .acc-plus {
-  transform: rotate(45deg);
-}
-
-.acc p {
-  max-width: 40rem;
-  padding-bottom: 1.5rem;
-  color: #a3acbd;
-  font-size: 1.0625rem;
-}
-
-.acc details::details-content {
-  block-size: 0;
-  overflow: clip;
-  transition:
-    block-size 320ms var(--ease-out),
-    content-visibility 320ms allow-discrete;
-}
-
-.acc details[open]::details-content {
-  block-size: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .acc details::details-content,
-  .stepper li::after,
-  .dd,
-  .tree,
-  .mock-term,
-  .mock-chat,
-  .picks {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .lost-struck::after {
+    animation: pen-stroke 520ms var(--ease-io) 400ms both;
   }
 
-  .reply-text,
-  .mock-term .caret {
-    animation: none;
+  .lost-fix {
+    animation: pen-write 400ms var(--ease-enter) 820ms both;
+  }
+}
+
+/* Tablet and phone */
+
+@media (max-width: 1023px) {
+  .install-hero-grid,
+  .cli {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .steps,
+  .qa-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .step p {
+    max-width: none;
+  }
+
+  .commands tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    padding-block: 12px;
+  }
+
+  .commands th,
+  .commands td {
+    padding: 0;
+  }
+
+  .commands th {
+    grid-column: 1 / -1;
+    width: auto;
+    white-space: normal;
+  }
+
+  .commands td:not(.commands-copy),
+  .commands .commands-copy {
+    width: auto;
+    padding-left: 0;
   }
 }

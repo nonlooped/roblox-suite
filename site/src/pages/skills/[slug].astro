@@ -1,16 +1,19 @@
 ---
 import Base from "../../layouts/Base.astro";
+import "../../styles/skills.css";
 import CopyCommand from "../../components/CopyCommand.astro";
-import Glyph from "../../components/Glyph.astro";
-import GlyphTile from "../../components/GlyphTile.astro";
 import Icon from "../../components/Icon.astro";
+import ProofSheet from "../../components/ProofSheet.astro";
 import { exampleStatusCopy } from "../../data/copy";
-import { glyphs, skillStory } from "../../data/plain";
+import { skillStory } from "../../data/plain";
+import { auditSample, heroSheet, sheets } from "../../data/site";
 import {
   fileSourceUrl,
   formatDate,
   getEntry,
   groupedSkills,
+  groupOf,
+  orderedSkills,
   reportUrl,
   skillCount,
   skillInstallCommand,
@@ -19,6 +22,7 @@ import {
   skills,
   withCode,
 } from "../../data/catalog";
+import { absolute, breadcrumbNode, ids, publisherNode, webPageNode, websiteNode } from "../../lib/seo";
 
 export function getStaticPaths() {
   return skills.map((skill) => ({ params: { slug: skill.slug } }));
@@ -28,192 +32,377 @@ const { slug } = Astro.params;
 const skill = getEntry(slug!);
 const { copy } = skill;
 const story = skillStory[skill.slug];
-const group = groupedSkills.find((g) => g.entries.some((e) => e.slug === skill.slug))!;
-const others = group.entries.filter((e) => e.slug !== skill.slug);
+const group = groupOf(skill.slug);
 const references = skillReferences(skill.slug);
 const exampleFiles = skill.examples.files;
+const position = orderedSkills.findIndex((entry) => entry.slug === skill.slug);
+const previous = orderedSkills[(position - 1 + orderedSkills.length) % orderedSkills.length];
+const next = orderedSkills[(position + 1) % orderedSkills.length];
+const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, "");
+const isAudit = skill.slug === "roblox-audit";
+
+// The header carries one sentence; the rest of the overview stays in the meta description.
+const lede = skill.overview.match(/^.*?\.(?=\s|$)/)?.[0] ?? skill.overview;
+const intro = skill.hub
+  ? `This is the entry point for multi-system work. It maps out server authority first, then hands each piece to the specialist skill that owns it. Install the full suite so it has all ${skillCount} skills available.`
+  : story.when;
+
+// One proof per page: a marked-up sheet, else the audit report, else the problem and fix in words.
+const proof = [heroSheet, ...sheets].find((sheet) => sheet.skill === skill.slug);
+
+// Sources share one check date in the common case; only an older one is called out on its row.
+const lastChecked = skill.sources.map((source) => source.verified_at).reduce((a, b) => (a > b ? a : b));
+
+// Related: the hub, the rest of the group, then the skills this one hands fixes to.
+const relatedSlugs = [
+  ...(skill.hub ? [] : ["roblox"]),
+  ...group.entries.map((entry) => entry.slug),
+  ...(isAudit ? auditSample.map((finding) => finding.fix) : []),
+  ...(skill.hub ? orderedSkills.map((entry) => entry.slug) : []),
+].filter((value, index, all) => value !== skill.slug && all.indexOf(value) === index);
+const related = relatedSlugs.slice(0, skill.hub ? 8 : 6).map(getEntry);
+
+const [mainAsk] = copy.asks;
+
+const toc = [
+  { id: "try", label: "Try it" },
+  { id: "covers", label: "What it covers" },
+  { id: "related", label: "Related skills" },
+  { id: "install", label: "Install & sources" },
+];
+
+const path = `/skills/${skill.slug}/`;
+const pageTitle = `${copy.name}: ${skill.slug} skill for AI agents | Roblox Suite`;
+// Keep the snippet within about 160 characters: drop the source count when it would run over.
+const withSources = `${skill.overview} Checked against ${skill.sources.length} official Roblox sources.`;
+const description = withSources.length <= 160 ? withSources : skill.overview;
+const schema = [
+  publisherNode(),
+  websiteNode(),
+  webPageNode(path, pageTitle, description),
+  breadcrumbNode(path, [
+    { name: "Home", path: "/" },
+    { name: "Skills", path: "/skills/" },
+    { name: copy.name, path },
+  ]),
+  {
+    "@type": "TechArticle",
+    "@id": `${absolute(path)}#article`,
+    headline: `${copy.name}: the ${skill.slug} skill`,
+    alternativeHeadline: skill.displayTitle,
+    description,
+    url: absolute(path),
+    mainEntityOfPage: { "@id": `${absolute(path)}#webpage` },
+    image: absolute("/og.png"),
+    inLanguage: "en",
+    datePublished: skill.created_at,
+    dateModified: skill.last_changed_at,
+    articleSection: group.title,
+    keywords: [skill.slug, "Roblox", "Luau", "AI coding agent", copy.name].join(", "),
+    author: { "@id": ids.publisher },
+    publisher: { "@id": ids.publisher },
+    isPartOf: { "@id": ids.website },
+    about: { "@type": "SoftwareSourceCode", name: skill.slug, codeRepository: skillSourceUrl(skill.slug), programmingLanguage: "Luau" },
+    citation: skill.sources.map((source) => ({ "@type": "CreativeWork", name: source.label, url: source.url })),
+  },
+];
 ---
 
-<Base title={`${copy.name} (${skill.slug}) | Roblox Suite`} description={`${copy.does}. ${skill.overview}`}>
-  <article class="page">
-    <div class="wrap wrap--narrow">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li><a href="/skills/">Skills</a></li>
-          <li aria-current="page">{copy.name}</li>
-        </ol>
-      </nav>
-
-      <div class="skill-head">
-        <GlyphTile slug={skill.slug} large />
-        <div class="page-head">
-          <h1>{copy.name}</h1>
-          <p class="page-lead">{copy.does}.</p>
-        </div>
-      </div>
-
-      {skill.hub && <p class="note">Entry-point skill. Routes multi-system tasks to specialist skills automatically.</p>}
-
-      <div class="story">
-        <section class="story-panel story-panel--without">
-          <h2>Default agent</h2>
-          <p>{story.without}</p>
-        </section>
-        <section class="story-panel story-panel--with">
-          <h2><Icon name="check" />With skill</h2>
-          <p>{story.with}</p>
-        </section>
-      </div>
-
-      <h2>Example prompts</h2>
-      <ul class="asks">
+<Base
+  page="skill"
+  title={pageTitle}
+  description={description}
+  ogType="article"
+  published={skill.created_at}
+  modified={skill.last_changed_at}
+  section={group.title}
+  schema={schema}
+>
+  <div class="wrap docs">
+    <aside class="side" aria-label="All skills" data-side>
+      <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-list" data-side-toggle>
+        <span class="side-toggle-text">
+          <span class="side-toggle-label">All {skillCount} skills</span>
+          <span class="side-toggle-current">{copy.name}</span>
+        </span>
+        <svg class="side-toggle-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </button>
+      <nav class="side-list" id="side-list" aria-label="Skills by group" data-side-list>
         {
-          copy.asks.map((ask) => (
-            <li>
-              <button
-                class="ask"
-                type="button"
-                data-copy={ask}
-                data-copied-label="Copied"
-                data-idle-label="Copy"
-              >
-                <span class="ask-text" data-copy-source>{`\u201C${ask}\u201D`}</span>
-                <span class="ask-hint" data-copy-label aria-live="polite">Copy</span>
-              </button>
-            </li>
+          groupedSkills.map((entryGroup) => (
+            <div class="side-group">
+              <p class="side-group-title">{entryGroup.title}</p>
+              <ul>
+                {entryGroup.entries.map((entry) => (
+                  <li>
+                    <a class="side-link" href={`/skills/${entry.slug}/`} aria-current={entry.slug === skill.slug ? "page" : undefined}>
+                      {entry.copy.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))
         }
-      </ul>
+        <a class="side-all" href="/skills/">Skill index</a>
+      </nav>
+    </aside>
 
-      <h2>Install</h2>
-      <CopyCommand command={skillInstallCommand(skill.slug)} label="Install command" />
-      <p class="get-line">Or <a href="/install/">install all {skillCount} skills</a>.</p>
+    <article class="doc">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a class="crumb" href="/skills/">Skills</a></li>
+          <li><a class="crumb" href={`/skills/#${group.id}`}>{group.title}</a></li>
+        </ol>
+      </nav>
+      <header class="doc-head">
+        <h1 class="doc-title">{copy.name}</h1>
+        <code class="doc-slug">{skill.slug}</code>
+        <p class="doc-lede">{lede}</p>
+      </header>
 
-      {
-        skill.risk === "critical" && (
-          <p class="note note--risk">
-            <strong>High-impact domain.</strong> Bugs here can lose player data, break purchases, or open exploits. Review and playtest generated code.
-          </p>
-        )
-      }
+      <p class="doc-intro">{intro}</p>
 
-      <details class="tech">
-        <summary>
-          <span class="sum-text">
-            <span class="sum-main">Technical details</span>
-            <span class="sum-sub">Coverage, examples, and verified sources.</span>
-          </span>
-        </summary>
-        <div class="tech-body">
-          <h3>Coverage</h3>
-          <ul class="covers">
-            {
-              skill.covers.map((cover, index) => (
-                <li>
-                  <Fragment set:html={withCode(cover)} />
-                  <sup class="cite">
-                    {skill.cover_sources[index].map((source) => (
-                      <a href={`#source-${source}`} data-claim-citation={`${index + 1}:${source}`} aria-label={`Source ${source}`}>
-                        {source}
-                      </a>
+      <section class="doc-section" id="try" aria-labelledby="try-title">
+        <h2 id="try-title">Try it</h2>
+
+        <div class="ask" data-copy-scope>
+          <p class="ask-text" data-copy-source>{mainAsk}</p>
+          <button class="ask-copy" type="button" data-copy={mainAsk} aria-label={`Copy prompt: ${mainAsk}`}>
+            <span class="cmd-copy-idle" aria-hidden="true">Copy</span>
+            <span class="cmd-copy-done" aria-hidden="true">Copied</span>
+            <span class="sr-only" data-copy-status aria-live="polite"></span>
+          </button>
+        </div>
+
+        {
+          proof ? (
+            <figure class="proof">
+              <figcaption class="proof-caption">{proof.title}. Red marks what agents commonly write; blue shows the fix.</figcaption>
+              <div class="sheet-stack">
+                <ProofSheet sheet={proof} />
+              </div>
+            </figure>
+          ) : isAudit ? (
+            <figure class="proof">
+              <figcaption class="proof-caption">Sample audit output. Issues are ranked by severity and linked to the skill that covers the fix.</figcaption>
+              <div class="sheet-stack">
+                <div class="sheet report">
+                  <div class="sheet-head">
+                    <span class="sheet-file">roblox-audit <span class="sheet-dir">sample report</span></span>
+                    <span class="report-count">{auditSample.length} findings</span>
+                  </div>
+                  <ol class="findings">
+                    {auditSample.map((finding) => (
+                      <li class="finding">
+                        <span class={`sev sev--${finding.severity.toLowerCase()}`}>{finding.severity}</span>
+                        <div class="finding-body">
+                          <p class="finding-title">{finding.title}</p>
+                          <p class="finding-meta">
+                            <code>{finding.location}</code>
+                            <span>
+                              fix with <a href={`/skills/${finding.fix}/`}>{finding.fix}</a>
+                            </span>
+                          </p>
+                        </div>
+                        <span class="finding-conf">{finding.confidence}</span>
+                      </li>
                     ))}
-                  </sup>
-                </li>
-              ))
-            }
-          </ul>
+                  </ol>
+                </div>
+              </div>
+            </figure>
+          ) : (
+            <dl class="contrast">
+              <div class="contrast-row">
+                <dt>Without it</dt>
+                <dd>{story.without}</dd>
+              </div>
+              <div class="contrast-row contrast-row--with">
+                <dt>With it</dt>
+                <dd>{story.with}</dd>
+              </div>
+            </dl>
+          )
+        }
+      </section>
 
+      <section class="doc-section" id="covers" aria-labelledby="covers-title">
+        <h2 id="covers-title">What it covers</h2>
+        <ul class="covers">
           {
-            references.length > 0 && (
-              <>
-                <h3>References</h3>
-                <ul class="rows">
-                  {references.map((ref) => (
+            skill.covers.map((cover, index) => (
+              <li>
+                <Fragment set:html={withCode(cover)} />{" "}
+                <span class="cites">
+                  {skill.cover_sources[index].map((source) => (
+                    <a class="cite" href={`#source-${source}`} data-claim-citation={`${index + 1}:${source}`} aria-label={`Source ${source}: ${skill.sources[source - 1].label}`}>
+                      {source}
+                    </a>
+                  ))}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        {
+          skill.risk === "critical" && (
+            <p class="stakes">
+              <strong>High-risk area.</strong> Mistakes here can wipe player saves, break Robux purchases, or open live exploits. Review and playtest any generated code before publishing.
+            </p>
+          )
+        }
+      </section>
+
+      <section class="doc-section" id="related" aria-labelledby="related-title">
+        <h2 id="related-title">Related skills</h2>
+        <ul class="related">
+          {
+            related.map((entry) => (
+              <li>
+                <a class="related-link" href={`/skills/${entry.slug}/`}>
+                  <span class="related-name">{entry.copy.name}</span>
+                  <span class="related-does">{entry.copy.does}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="doc-section" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Install &amp; sources</h2>
+        <CopyCommand command={skillInstallCommand(skill.slug)} label={`Copy install command for ${skill.slug}`} />
+        <p class="doc-note">
+          {
+            skill.hub ? (
+              <>Drop <code>--skill</code> to install all {skillCount} skills so the hub can route to every specialist.</>
+            ) : (
+              <>Drop <code>--skill</code> to install the full suite of {skillCount} skills and let the <a href="/skills/roblox/">roblox</a> hub load this one automatically.</>
+            )
+          }{" "}
+          <a href="/install/">Install guide</a>
+        </p>
+
+        {
+          references.length > 0 && (
+            <div class="facts">
+              <h3>Reference files</h3>
+              <ul class="facts-list">
+                {references.map((ref) => (
+                  <li>
+                    <a class="fact" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
+                      <span class="fact-main">{ref.readWhen || ref.file}</span>
+                      <code class="fact-sub">references/{ref.file}</code>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          exampleFiles.length > 0 && (
+            <div class="facts">
+              <h3>{exampleFiles.length > 1 ? "Example scripts" : "Example script"}</h3>
+              <ul class="facts-list">
+                {exampleFiles.map((file) => {
+                  const status = exampleStatusCopy[file.status];
+                  return (
                     <li>
-                      <a class="row-link row-link--single" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
-                        {ref.readWhen || ref.file}
+                      <a class="fact" href={fileSourceUrl(skill.slug, file.path)}>
+                        <code class="fact-main fact-main--code">{file.path}</code>
+                        {status && (
+                          <span class="fact-note">
+                            {status.label}. {status.explain}
+                          </span>
+                        )}
                       </a>
                     </li>
-                  ))}
-                </ul>
-              </>
-            )
-          }
+                  );
+                })}
+              </ul>
+            </div>
+          )
+        }
 
-          {
-            exampleFiles.length > 0 && (
-              <>
-                <h3>Example scripts</h3>
-                <ul class="rows script-rows">
-                  {exampleFiles.map((file) => {
-                    const status = exampleStatusCopy[file.status];
-                    return (
-                      <li>
-                        <div class="script-line">
-                          <a href={fileSourceUrl(skill.slug, file.path)}>
-                            <code>{file.path.split("/").pop()}</code>
-                          </a>
-                          {status && <span class="pill">{status.label}</span>}
-                        </div>
-                        {status && <p class="inside-note">{status.explain}</p>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            )
-          }
-
-          <h3>Sources</h3>
-          <ol class="source-list">
+        <div class="facts">
+          <h3>Verified sources</h3>
+          <ol class="facts-list sources">
             {
               skill.sources.map((source, index) => (
                 <li id={`source-${index + 1}`}>
-                  <a href={source.url}>{source.label}</a>
-                  <span>Verified {formatDate(source.verified_at)}</span>
+                  <a class="fact" href={source.url}>
+                    <span class="src-no">{index + 1}</span>
+                    <span class="fact-main">{source.label}</span>
+                    <span class="fact-sub">
+                      {shortUrl(source.url)}
+                      {source.verified_at !== lastChecked && <>, checked {formatDate(source.verified_at)}</>}
+                    </span>
+                  </a>
                 </li>
               ))
             }
           </ol>
-
-          <p class="tech-meta">
-            <code>{skill.slug}</code>
-            <span>Updated {formatDate(skill.last_changed_at)}</span>
-          </p>
-          <p class="tech-links">
-            <a href={skillSourceUrl(skill.slug)}>View on GitHub</a>
-            <a href={reportUrl}>Report an issue</a>
+          <p class="doc-note">
+            Last checked {formatDate(lastChecked)}{skill.sources.some((source) => source.verified_at !== lastChecked) && " unless noted above"}. <a href={skillSourceUrl(skill.slug)}>View SKILL.md</a> or <a href={reportUrl}>report an inaccuracy</a>.
           </p>
         </div>
-      </details>
+      </section>
 
-      {
-        others.length > 0 && (
-          <>
-            <h2>More in {group.title}</h2>
-            <ul class="cards">
-              {others.map((entry) => (
-                <li>
-                  <a class="card" href={`/skills/${entry.slug}/`} data-glow>
-                    <span class="glyph-tile"><Glyph rows={glyphs[entry.slug]} /></span>
-                    <span class="card-body">
-                      <span class="skill-name">{entry.copy.name}</span>
-                      <span class="skill-does">{entry.copy.does}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      }
-    </div>
-  </article>
+      <nav class="pager" aria-label="Previous and next skill">
+        <a class="pager-link pager-link--prev" href={`/skills/${previous.slug}/`} rel="prev">
+          <span class="pager-dir"><Icon name="arrow-right" />Previous</span>
+          <span class="pager-name">{previous.copy.name}</span>
+        </a>
+        <a class="pager-link pager-link--next" href={`/skills/${next.slug}/`} rel="next">
+          <span class="pager-dir">Next<Icon name="arrow-right" /></span>
+          <span class="pager-name">{next.copy.name}</span>
+        </a>
+      </nav>
+    </article>
 
-  <script>
-    const details = document.querySelector<HTMLDetailsElement>(".tech");
-    document.addEventListener("click", (event) => {
-      if ((event.target as HTMLElement).closest("[data-claim-citation]") && details) details.open = true;
-    });
-  </script>
+    <aside class="rail" aria-label="On this page">
+      <p class="rail-title">On this page</p>
+      <ul class="toc">
+        {
+          toc.map((item) => (
+            <li>
+              <a class="toc-link" href={`#${item.id}`} data-toc>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <dl class="rail-facts">
+        <div>
+          <dt>Sources</dt>
+          <dd>{skill.sources.length} official</dd>
+        </div>
+        {
+          references.length > 0 && (
+            <div>
+              <dt>References</dt>
+              <dd>{references.length} files</dd>
+            </div>
+          )
+        }
+        {
+          exampleFiles.length > 0 && (
+            <div>
+              <dt>Examples</dt>
+              <dd>{exampleFiles.length} Luau</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Checked</dt>
+          <dd>{formatDate(lastChecked)}</dd>
+        </div>
+      </dl>
+      <a class="rail-link" href={skillSourceUrl(skill.slug)}><span>SKILL.md on GitHub</span><Icon name="arrow-up-right" /></a>
+    </aside>
+  </div>
 </Base>
