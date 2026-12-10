@@ -1,7 +1,8 @@
 /*
- * Roblox Suite: warm stone ground, lit paper sheets, near-black ink, and one
- * blueprint blue that works as the editor's pencil. Archivo carries the voice
- * (wider at display sizes), Geist Mono carries code and labels.
+ * Roblox Suite: warm stone ground, lit paper sheets, near-black ink, and an
+ * editor's two-color pencil: blueprint blue writes fixes and marks what you can
+ * act on, red strikes what is wrong. Archivo carries the voice (wider at
+ * display sizes), Geist Mono carries code and labels.
  */
 
 /*
@@ -12,33 +13,50 @@
 :root {
   color-scheme: light dark;
 
-  --stone: #e6e4de;
-  --stone-2: #dcd9d1;
-  --paper: #f9f8f4;
-  --paper-2: #f0eee8;
-  --ink: #1d1c18;
-  --text: #3f3d36;
-  --muted: #5f5d55;
-  --faint: rgba(29, 28, 24, 0.38);
-  --line: rgba(29, 28, 24, 0.12);
-  --line-2: rgba(29, 28, 24, 0.2);
-  --line-3: rgba(29, 28, 24, 0.34);
+  /* Grounds: stone is the desk, paper the sheet lifted off it, the deeper stone the base of the page. */
+  --stone: #e9e6de;
+  --stone-2: #dfdbd1;
+  --paper: #fbfaf6;
+  --paper-2: #f1efe8;
+  --paper-head: #f4f2ec;
+  /* Ink, from headline to hint. Each step clears 4.5:1 on stone except --faint, which only carries decoration. */
+  --ink: #1b1a16;
+  --text: #3c3a33;
+  --muted: #5f5c53;
+  --faint: rgba(27, 26, 22, 0.42);
+  /* Rules are warm-tinted so hairlines sit in the paper instead of on it. */
+  --line: rgba(52, 44, 28, 0.12);
+  --line-2: rgba(52, 44, 28, 0.2);
+  --line-3: rgba(52, 44, 28, 0.34);
+  /* The two-color editing pencil: blue writes the fix and marks what you can act on, red strikes what is wrong. */
   --blue: #2152d0;
   --blue-dark: #1a43ae;
   --blue-wash: rgba(33, 82, 208, 0.08);
-  --blue-ring: rgba(33, 82, 208, 0.16);
-  --blueprint: #173a99;
-  --string: #74531f;
+  --blue-ring: rgba(33, 82, 208, 0.18);
+  --red: #b5301e;
+  --red-wash: rgba(181, 48, 30, 0.07);
+  --on-red: #fffaf5;
+  --amber: #8f540a;
+  --amber-wash: rgba(143, 84, 10, 0.09);
+  --string: #7a5419;
 
-  --chip: rgba(29, 28, 24, 0.06);
+  --chip: rgba(27, 26, 22, 0.06);
+  --hover: rgba(251, 250, 246, 0.78);
   --ink-hover: #3a3832;
   --selection: rgba(33, 82, 208, 0.2);
   --plate: var(--paper);
-  --plate-line: rgba(29, 28, 24, 0.1);
-  --shadow-btn: 0 1px 0 rgba(29, 28, 24, 0.04);
-  --shadow-sheet: 0 1px 0 rgba(29, 28, 24, 0.04), 0 36px 64px -44px rgba(29, 28, 24, 0.5);
+  --plate-line: rgba(52, 44, 28, 0.1);
+  --mark-pen: #5b87ff;
+  --grid: rgba(33, 82, 208, 0.1);
+  --glow: rgba(255, 254, 250, 0.8);
+  /* Shadows are warm and layered: a contact shadow, then a soft lift, then (for sheets) a long ambient fall. */
+  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(52, 40, 18, 0.06), 0 4px 12px -6px rgba(52, 40, 18, 0.12);
+  --shadow-raise: 0 1px 2px rgba(52, 40, 18, 0.06), 0 8px 20px -10px rgba(52, 40, 18, 0.2);
+  --shadow-sheet: 0 1px 2px rgba(52, 40, 18, 0.05), 0 10px 20px -10px rgba(52, 40, 18, 0.12), 0 36px 64px -32px rgba(52, 40, 18, 0.28);
+  --shadow-back: 0 1px 2px rgba(52, 40, 18, 0.05);
+  --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 1px rgba(27, 26, 22, 0.28), 0 3px 8px -3px rgba(27, 26, 22, 0.32);
 
-  /* Hand-drawn pencil strokes, used as masks so they take the theme's blue. */
+  /* Hand-drawn pencil strokes, used as masks so they take the theme's colors. */
   --pen-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.4C34 4.6 61 6.9 96 5.2S163 3.9 198.5 5.6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --pen-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.2C40 3.2 79 6 120 4.1S170 3.3 198.5 4.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 
@@ -57,36 +75,49 @@
 }
 
 /*
- * Dark: a warm charcoal ground, sheets lifted one step lighter, ink turned to
- * bone, and the pencil blue raised so it still reads on dark paper.
+ * Dark: a warm charcoal desk, sheets lifted one step lighter with a lit top
+ * edge, ink turned to bone, and both pencils raised so they still read.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --stone: #161512;
-    --stone-2: #1d1c18;
+    --stone: #151411;
+    --stone-2: #100f0d;
     --paper: #22211c;
     --paper-2: #1b1a16;
-    --ink: #f1eee6;
-    --text: #d2cec3;
-    --muted: #a6a296;
-    --faint: rgba(241, 238, 230, 0.4);
-    --line: rgba(241, 238, 230, 0.1);
-    --line-2: rgba(241, 238, 230, 0.17);
-    --line-3: rgba(241, 238, 230, 0.3);
-    --blue: #82a6ff;
-    --blue-dark: #a4beff;
-    --blue-wash: rgba(130, 166, 255, 0.12);
-    --blue-ring: rgba(130, 166, 255, 0.26);
-    --blueprint: #1d3a8f;
-    --string: #ddb06c;
+    --paper-head: #1d1c18;
+    --ink: #f2efe7;
+    --text: #d3cfc4;
+    --muted: #a8a498;
+    --faint: rgba(242, 239, 231, 0.42);
+    --line: rgba(242, 239, 231, 0.1);
+    --line-2: rgba(242, 239, 231, 0.17);
+    --line-3: rgba(242, 239, 231, 0.3);
+    --blue: #86a9ff;
+    --blue-dark: #a8c0ff;
+    --blue-wash: rgba(134, 169, 255, 0.12);
+    --blue-ring: rgba(134, 169, 255, 0.28);
+    --red: #ff8d76;
+    --red-wash: rgba(255, 141, 118, 0.1);
+    --on-red: #220e09;
+    --amber: #f0b665;
+    --amber-wash: rgba(240, 182, 101, 0.1);
+    --string: #e0b36f;
 
-    --chip: rgba(241, 238, 230, 0.08);
+    --chip: rgba(242, 239, 231, 0.08);
+    --hover: rgba(242, 239, 231, 0.05);
     --ink-hover: #ffffff;
-    --selection: rgba(130, 166, 255, 0.32);
-    --plate: #ebe8df;
+    --selection: rgba(134, 169, 255, 0.32);
+    --plate: #ece9e0;
     --plate-line: rgba(29, 28, 24, 0.12);
-    --shadow-btn: none;
-    --shadow-sheet: 0 1px 0 rgba(0, 0, 0, 0.3), 0 36px 64px -40px rgba(0, 0, 0, 0.85);
+    --mark-pen: #2152d0;
+    --grid: rgba(134, 169, 255, 0.075);
+    --glow: rgba(255, 232, 196, 0.075);
+
+    --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-raise: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 22px -10px rgba(0, 0, 0, 0.65);
+    --shadow-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.55), 0 40px 72px -32px rgba(0, 0, 0, 0.85);
+    --shadow-back: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -96,31 +127,44 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --stone: #161512;
-  --stone-2: #1d1c18;
+  --stone: #151411;
+  --stone-2: #100f0d;
   --paper: #22211c;
   --paper-2: #1b1a16;
-  --ink: #f1eee6;
-  --text: #d2cec3;
-  --muted: #a6a296;
-  --faint: rgba(241, 238, 230, 0.4);
-  --line: rgba(241, 238, 230, 0.1);
-  --line-2: rgba(241, 238, 230, 0.17);
-  --line-3: rgba(241, 238, 230, 0.3);
-  --blue: #82a6ff;
-  --blue-dark: #a4beff;
-  --blue-wash: rgba(130, 166, 255, 0.12);
-  --blue-ring: rgba(130, 166, 255, 0.26);
-  --blueprint: #1d3a8f;
-  --string: #ddb06c;
+  --paper-head: #1d1c18;
+  --ink: #f2efe7;
+  --text: #d3cfc4;
+  --muted: #a8a498;
+  --faint: rgba(242, 239, 231, 0.42);
+  --line: rgba(242, 239, 231, 0.1);
+  --line-2: rgba(242, 239, 231, 0.17);
+  --line-3: rgba(242, 239, 231, 0.3);
+  --blue: #86a9ff;
+  --blue-dark: #a8c0ff;
+  --blue-wash: rgba(134, 169, 255, 0.12);
+  --blue-ring: rgba(134, 169, 255, 0.28);
+  --red: #ff8d76;
+  --red-wash: rgba(255, 141, 118, 0.1);
+  --on-red: #220e09;
+  --amber: #f0b665;
+  --amber-wash: rgba(240, 182, 101, 0.1);
+  --string: #e0b36f;
 
-  --chip: rgba(241, 238, 230, 0.08);
+  --chip: rgba(242, 239, 231, 0.08);
+  --hover: rgba(242, 239, 231, 0.05);
   --ink-hover: #ffffff;
-  --selection: rgba(130, 166, 255, 0.32);
-  --plate: #ebe8df;
+  --selection: rgba(134, 169, 255, 0.32);
+  --plate: #ece9e0;
   --plate-line: rgba(29, 28, 24, 0.12);
-  --shadow-btn: none;
-  --shadow-sheet: 0 1px 0 rgba(0, 0, 0, 0.3), 0 36px 64px -40px rgba(0, 0, 0, 0.85);
+  --mark-pen: #2152d0;
+  --grid: rgba(134, 169, 255, 0.075);
+  --glow: rgba(255, 232, 196, 0.075);
+
+  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-raise: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 22px -10px rgba(0, 0, 0, 0.65);
+  --shadow-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.55), 0 40px 72px -32px rgba(0, 0, 0, 0.85);
+  --shadow-back: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 *,
@@ -139,7 +183,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--stone);
+  background: radial-gradient(1400px 560px at 50% -160px, var(--glow), transparent 72%) no-repeat, var(--stone);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
@@ -335,7 +379,7 @@ h3,
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--paper);
-  box-shadow: var(--shadow-btn);
+  box-shadow: var(--shadow-control);
 }
 
 .cmd--lg {
@@ -380,7 +424,8 @@ h3,
   padding: 0 14px;
   border: 0;
   border-radius: 7px;
-  background: var(--ink);
+  background: var(--ink) linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0));
+  box-shadow: var(--shadow-press);
   color: var(--paper);
   font-size: 14px;
   font-weight: 600;
@@ -407,7 +452,7 @@ h3,
 }
 
 .cmd-copy.is-copied {
-  background: var(--blue);
+  background-color: var(--blue);
 }
 
 .cmd-copy.is-copied .cmd-copy-idle {
@@ -461,12 +506,12 @@ h3,
 
 @media (hover: hover) and (pointer: fine) {
   .cmd-copy:hover {
-    background: var(--ink-hover);
+    background-color: var(--ink-hover);
     transform: translateY(-1px);
   }
 
   .cmd-copy.is-copied:hover {
-    background: var(--blue);
+    background-color: var(--blue);
   }
 }
 
@@ -500,9 +545,10 @@ h3,
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--line);
+  box-shadow: var(--shadow-control);
 }
 
 .agents--wall .agent {
@@ -527,6 +573,31 @@ h3,
   height: 26px;
 }
 
+/* List: two columns, logo beside name, rows stretched to the height beside them. */
+.agents--list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.agents--list .agent {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 16px;
+}
+
+.agents--list .agent-plate {
+  width: 40px;
+  height: 40px;
+}
+
+.agents--list .agent img {
+  width: 24px;
+  height: 24px;
+}
+
 .agent-name {
   font-size: 15px;
   font-weight: 560;
@@ -549,7 +620,8 @@ h3,
 
 .wordmark {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  gap: 10px;
   color: var(--ink);
   font-size: 20px;
   font-weight: 760;
@@ -558,6 +630,27 @@ h3,
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+}
+
+.mark {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.mark-tile {
+  fill: var(--ink);
+}
+
+.mark-r {
+  fill: var(--stone);
+}
+
+.mark-pen {
+  fill: none;
+  stroke: var(--mark-pen);
+  stroke-width: 2.1;
+  stroke-linecap: round;
 }
 
 .nav {
@@ -583,8 +676,11 @@ h3,
   color: var(--ink);
 }
 
-/* The current page gets the editor's mark: a pencil underline, not a pill. */
-.nav-link[aria-current="page"]::after {
+/*
+ * The current page gets the editor's mark: a pencil underline, not a pill.
+ * Hovering another link sketches a faint one in from the left.
+ */
+.nav-link::after {
   content: "";
   position: absolute;
   left: 8px;
@@ -594,6 +690,20 @@ h3,
   background: var(--blue);
   -webkit-mask: var(--pen-underline) 0 0 / 100% 100% no-repeat;
   mask: var(--pen-underline) 0 0 / 100% 100% no-repeat;
+  opacity: 0.4;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 240ms var(--ease-enter);
+}
+
+.nav-link[aria-current="page"]::after {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover::after {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 .header-tools {
@@ -673,25 +783,41 @@ h3,
 
 .site-footer {
   border-top: 1px solid var(--line-2);
+  background: var(--stone-2);
 }
 
 .colophon {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: 10px 40px;
-  padding-block: 32px 40px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 28px 48px;
+  padding-block: 40px 36px;
 }
 
 .colophon .wordmark {
+  gap: 9px;
   font-size: 17px;
+}
+
+.colophon .mark {
+  width: 22px;
+  height: 22px;
+}
+
+.colophon-tag {
+  max-width: 40ch;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 .colophon-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px 22px;
+  gap: 6px 22px;
+  padding-top: 2px;
 }
 
 .colophon-links a {
@@ -709,11 +835,32 @@ h3,
   text-decoration-color: var(--line-3);
 }
 
-.colophon-legal {
+.colophon-base {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--mono);
   font-size: 12px;
+  line-height: 1.5;
+}
+
+.colophon-checked {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checked-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-wash);
 }
 
 /* Sections */
@@ -730,11 +877,31 @@ h3,
   margin-bottom: clamp(48px, 5vw, 72px);
 }
 
+/* A folio on the section's opening rule, like the running head of a proof. */
+.folio {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: clamp(4px, 1.2vw, 16px);
+  padding-top: 14px;
+  border-top: 1px solid var(--line-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.folio-no {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
 .section-head .lead {
   max-width: 46ch;
 }
 
-/* Proof sheets: code on paper, marked in blue pencil */
+/* Proof sheets: code on paper, struck in red pencil and corrected in blue */
 
 .sheet-stack {
   position: relative;
@@ -749,6 +916,7 @@ h3,
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper-2);
+  box-shadow: var(--shadow-back);
   transform: translate(8px, 8px);
 }
 
@@ -775,6 +943,8 @@ h3,
   gap: 16px;
   padding: 13px 20px;
   border-bottom: 1px solid var(--line);
+  border-radius: 7px 7px 0 0;
+  background: var(--paper-head);
   font-family: var(--mono);
   font-size: 12.5px;
   line-height: 1.3;
@@ -888,7 +1058,7 @@ h3,
   font-weight: 520;
 }
 
-/* Pencil: a strike drawn by hand, the fix written above it. */
+/* Pencil: a red strike drawn by hand, the blue fix written above it. */
 
 .pen-mark {
   position: relative;
@@ -910,7 +1080,7 @@ h3,
   top: 50%;
   height: 10px;
   margin-top: -4px;
-  background: var(--blue);
+  background: var(--red);
   -webkit-mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
   mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
   pointer-events: none;
@@ -1123,10 +1293,12 @@ h3,
 
   .colophon {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 
   .colophon-links {
     justify-content: flex-start;
+    padding-top: 0;
   }
 }
 
@@ -1145,6 +1317,10 @@ h3,
 
   .wordmark {
     font-size: 18px;
+  }
+
+  .site-header .mark {
+    display: none;
   }
 
   .nav {
@@ -1173,8 +1349,29 @@ h3,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .agents--wall .agent {
+  .agents--wall:not(.agents--list) .agent {
     min-height: 104px;
+  }
+
+  .agents--list .agent {
+    gap: 10px;
+    min-height: 56px;
+    padding: 10px 12px;
+  }
+
+  .agents--list .agent-plate {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+
+  .agents--list .agent img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .agents--list .agent-name {
+    font-size: 14px;
   }
 
   .cmd {

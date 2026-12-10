@@ -2,7 +2,7 @@
  * Site-level facts and the marked-up code on the home page.
  *
  * Proof sheets use a tiny markup inside each line of Luau:
- *   [[old=>new]]  strike "old" and write "new" above it in blue pencil
+ *   [[old=>new]]  strike "old" in red pencil and write "new" above it in blue
  *   [[old=>]]     strike "old" with no replacement
  * A line can also be struck whole (kind "del") or added by the editor (kind "ins").
  * Every sheet cites a source by catalog skill slug and 1-based source index, so the

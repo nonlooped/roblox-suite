@@ -54,6 +54,13 @@ export const fileSourceUrl = (slug: string, file: string) => `${repoUrl}/blob/ma
 export const skills = catalog.skills as CatalogSkill[];
 export const groups = catalog.groups as CatalogGroup[];
 export const skillCount = skills.length;
+export const groupCount = groups.length;
+
+/** Every official source the skills cite, and the newest date any of them was checked. */
+export const sourceCount = skills.reduce((total, skill) => total + skill.sources.length, 0);
+export const lastVerified = skills
+  .flatMap((skill) => skill.sources.map((source) => source.verified_at))
+  .reduce((a, b) => (a > b ? a : b));
 
 export const getSkill = (slug: string): CatalogSkill => {
   const skill = skills.find((s) => s.slug === slug);

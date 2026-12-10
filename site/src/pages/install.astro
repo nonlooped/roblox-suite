@@ -129,7 +129,7 @@ const schema = [
         {
           steps.map((step, index) => (
             <li class="step" id={`step-${index + 1}`}>
-              <span class="step-no" aria-hidden="true">{index + 1}</span>
+              <span class="step-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h3 class="step-title"><span class="sr-only">Step {index + 1}: </span>{step.title}</h3>
               <p>{step.text}</p>
             </li>

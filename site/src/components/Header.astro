@@ -1,4 +1,5 @@
 ---
+import Mark from "./Mark.astro";
 import StarButton from "./StarButton.astro";
 
 const path = Astro.url.pathname;
@@ -11,7 +12,7 @@ const links = [
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="wordmark" href="/" aria-label="Roblox Suite, home">Roblox Suite</a>
+    <a class="wordmark" href="/" aria-label="Roblox Suite, home"><Mark />Roblox Suite</a>
     <nav class="nav" aria-label="Main">
       {
         links.map((link) => (

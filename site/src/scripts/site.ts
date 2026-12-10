@@ -108,6 +108,15 @@ if (input) {
   };
   input.addEventListener("input", run);
   run();
+
+  // "/" jumps to the filter from anywhere on the page that is not already a text field.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+    if ((event.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
+    event.preventDefault();
+    input.focus();
+    input.select();
+  });
 }
 
 /*
@@ -116,7 +125,7 @@ if (input) {
  */
 type Theme = "light" | "dark";
 const THEME_KEY = "roblox-suite:theme";
-const THEME_COLOR: Record<Theme, string> = { light: "#e6e4de", dark: "#161512" };
+const THEME_COLOR: Record<Theme, string> = { light: "#e9e6de", dark: "#151411" };
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const systemTheme = (): Theme => (darkQuery.matches ? "dark" : "light");
 const currentTheme = (): Theme => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : systemTheme());
@@ -244,6 +253,37 @@ if (document.querySelector("[data-stat]")) {
   if (!cached || Date.now() - cached.at > STATS_TTL) {
     const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
     idle(() => void refreshStats(cached));
+  }
+}
+
+/* Skill docs: the "On this page" rail follows the section being read. */
+const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")];
+if (tocLinks.length > 0 && "IntersectionObserver" in window) {
+  const byId = new Map(tocLinks.map((link) => [link.hash.slice(1), link]));
+  const visible = new Set<string>();
+  const mark = () => {
+    // The first section in document order that is on screen wins.
+    const current = tocLinks.find((link) => visible.has(link.hash.slice(1))) ?? null;
+    for (const link of tocLinks) {
+      if (link === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target.id);
+        else visible.delete(entry.target.id);
+      }
+      if (visible.size > 0) mark();
+    },
+    { rootMargin: "-15% 0px -55% 0px" },
+  );
+  // Until a section reaches the reading line, the first one is where the reader is headed.
+  tocLinks[0].setAttribute("aria-current", "location");
+  for (const id of byId.keys()) {
+    const section = document.getElementById(id);
+    if (section) spy.observe(section);
   }
 }
 

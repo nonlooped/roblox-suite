@@ -5,8 +5,8 @@ import Agents from "../components/Agents.astro";
 import CopyCommand from "../components/CopyCommand.astro";
 import Icon from "../components/Icon.astro";
 import ProofSheet from "../components/ProofSheet.astro";
-import { installCommand, skillCount } from "../data/catalog";
-import { bakedInstalls, bakedStars, heroSheet, routing, sheets, stats } from "../data/site";
+import { installCommand, repoUrl, skillCount } from "../data/catalog";
+import { bakedInstalls, bakedStars, formatCount, heroSheet, routing, sheets, stats } from "../data/site";
 import { ids, publisherNode, softwareNode, webPageNode, websiteNode } from "../lib/seo";
 
 const title = "Roblox Engine skills for AI coding agents";
@@ -44,14 +44,14 @@ const schema = [
           <ul class="stats" aria-label="Live project numbers">
             <li>
               <a class="stat" href={stats.installsUrl} data-stat-card>
-                <span class="stat-value tnum" data-stat="installs">{bakedInstalls}</span>
+                <span class="stat-value tnum" data-stat="installs">{formatCount(stats.installs)}<span class="stat-plus">+</span></span>
                 <span class="stat-label">Skill installs</span>
                 <span class="stat-source"><span class="stat-dot" aria-hidden="true"></span>skills.sh<Icon name="arrow-up-right" /></span>
               </a>
             </li>
             <li>
               <a class="stat" href={stats.starsUrl} data-stat-card>
-                <span class="stat-value tnum" data-stat="stars">{bakedStars}</span>
+                <span class="stat-value tnum" data-stat="stars">{formatCount(stats.stars)}<span class="stat-plus">+</span></span>
                 <span class="stat-label">GitHub stars</span>
                 <span class="stat-source"><span class="stat-dot" aria-hidden="true"></span>GitHub<Icon name="arrow-up-right" /></span>
               </a>
@@ -75,6 +75,7 @@ const schema = [
   <section class="section corrections" aria-labelledby="corrections-title">
     <div class="wrap">
       <div class="section-head">
+        <p class="folio"><span class="folio-no">01</span>Corrections</p>
         <h2 id="corrections-title">The Roblox bugs agents still&nbsp;ship</h2>
         <div class="head-side">
           <p class="lead">
@@ -97,6 +98,7 @@ const schema = [
                 aria-selected={index === 0 ? "true" : "false"}
                 tabindex={index === 0 ? 0 : -1}
               >
+                <span class="tab-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                 <span class="tab-label">{sheet.tab}</span>
                 <span class="tab-title">{sheet.title}</span>
               </button>
@@ -120,42 +122,48 @@ const schema = [
   </section>
 
   <section class="section works" aria-labelledby="works-title">
-    <div class="wrap works-grid">
-      <div class="works-copy">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="folio"><span class="folio-no">02</span>Routing</p>
         <h2 id="works-title">Works with the agent you already&nbsp;use</h2>
-        <p class="lead">
-          Install once per project or globally. Describe what you are building in plain English and the <code>roblox</code> hub loads only the matching skills, keeping agent context clean.
-        </p>
-        <Agents />
-        <a class="arrow-link works-link" href="/install/"><span>Install guide for every agent</span><Icon name="arrow-right" /></a>
+        <div class="head-side">
+          <p class="lead">
+            Install once per project or globally. Describe what you are building in plain English and the <code>roblox</code> hub loads only the matching skills, keeping agent context clean.
+          </p>
+          <a class="arrow-link" href="/install/"><span>Install guide for every agent</span><Icon name="arrow-right" /></a>
+        </div>
       </div>
 
-      <div class="works-session">
-        <div class="sheet-stack">
-          <div class="sheet session">
-            <div class="sheet-head">
-              <span class="sheet-file">agent session</span>
-              <span class="sheet-dir">routed by roblox</span>
-            </div>
-            <div class="session-body">
-              <p class="session-prompt">
-                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2.5 3.5 3.5L4 9.5" /></svg>
-                <span>{routing.prompt}</span>
-              </p>
-              <ol class="route">
-                {
-                  routing.steps.map((step) => (
-                    <li class={`route-step route-step--${step.kind}`}>
-                      {step.skill ? (
-                        <a class="route-skill" href={`/skills/${step.skill}/`}>{step.skill}</a>
-                      ) : (
-                        <span class="route-verb">{step.kind}</span>
-                      )}
-                      <span class="route-text" set:html={step.text.replaceAll("/", "/<wbr>")} />
-                    </li>
-                  ))
-                }
-              </ol>
+      <div class="works-grid">
+        <Agents layout="list" />
+
+        <div class="works-session">
+          <div class="sheet-stack">
+            <div class="sheet session">
+              <div class="sheet-head">
+                <span class="sheet-file">agent session</span>
+                <span class="sheet-dir">routed by roblox</span>
+              </div>
+              <div class="session-body">
+                <p class="session-prompt">
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2.5 3.5 3.5L4 9.5" /></svg>
+                  <span>{routing.prompt}</span>
+                </p>
+                <ol class="route">
+                  {
+                    routing.steps.map((step) => (
+                      <li class={`route-step route-step--${step.kind}`}>
+                        {step.skill ? (
+                          <a class="route-skill" href={`/skills/${step.skill}/`}>{step.skill}</a>
+                        ) : (
+                          <span class="route-verb">{step.kind}</span>
+                        )}
+                        <span class="route-text" set:html={step.text.replaceAll("/", "/<wbr>")} />
+                      </li>
+                    ))
+                  }
+                </ol>
+              </div>
             </div>
           </div>
         </div>
@@ -165,8 +173,17 @@ const schema = [
 
   <section class="closing" aria-labelledby="closing-title">
     <div class="wrap closing-inner">
-      <h2 id="closing-title" class="closing-title">Give your agent the Roblox docs it&nbsp;is&nbsp;missing.</h2>
-      <CopyCommand command={installCommand} size="lg" />
+      <h2 id="closing-title" class="closing-title">
+        Give your agent the Roblox docs it&nbsp;is&nbsp;<span class="pen-under" data-pen="under">missing</span>.
+      </h2>
+      <div class="closing-actions">
+        <CopyCommand command={installCommand} size="lg" />
+        <a class="closing-star" href={repoUrl} data-star-link aria-label={`Star Roblox Suite on GitHub, ${bakedStars} stars`}>
+          <svg class="closing-star-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 9.93 5.66l4.32.63-3.13 3.05.74 4.3L8 11.61l-3.86 2.03.74-4.3-3.13-3.05 4.32-.63Z" /></svg>
+          <span>Star it on GitHub</span>
+          <span class="closing-star-count tnum" data-stat="stars">{bakedStars}</span>
+        </a>
+      </div>
     </div>
   </section>
 </Base>

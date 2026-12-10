@@ -1,5 +1,6 @@
 ---
-import { repoUrl, reportUrl } from "../data/catalog";
+import Mark from "./Mark.astro";
+import { formatDate, lastVerified, repoUrl, reportUrl, skillCount, sourceCount } from "../data/catalog";
 
 const links = [
   { label: "Skills", href: "/skills/" },
@@ -13,10 +14,16 @@ const links = [
 
 <footer class="site-footer">
   <div class="wrap colophon">
-    <a class="wordmark" href="/">Roblox Suite</a>
+    <div class="colophon-brand">
+      <a class="wordmark" href="/"><Mark />Roblox Suite</a>
+      <p class="colophon-tag">{skillCount} Roblox Engine skills for AI coding agents, checked against {sourceCount} official sources.</p>
+    </div>
     <nav class="colophon-links" aria-label="Footer">
       {links.map((link) => <a href={link.href}>{link.label}</a>)}
     </nav>
-    <p class="colophon-legal">MIT license. Not affiliated with Roblox Corporation. Agent logos belong to their owners.</p>
+    <div class="colophon-base">
+      <p class="colophon-legal">MIT license. Not affiliated with Roblox Corporation. Agent logos belong to their owners.</p>
+      <p class="colophon-checked"><span class="checked-dot" aria-hidden="true"></span>Sources last checked {formatDate(lastVerified)}</p>
+    </div>
   </div>
 </footer>

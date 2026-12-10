@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import "../../styles/skills.css";
 import CopyCommand from "../../components/CopyCommand.astro";
+import Icon from "../../components/Icon.astro";
 import ProofSheet from "../../components/ProofSheet.astro";
 import { exampleStatusCopy } from "../../data/copy";
 import { skillStory } from "../../data/plain";
@@ -62,6 +63,13 @@ const relatedSlugs = [
 const related = relatedSlugs.slice(0, skill.hub ? 8 : 6).map(getEntry);
 
 const [mainAsk] = copy.asks;
+
+const toc = [
+  { id: "try", label: "Try it" },
+  { id: "covers", label: "What it covers" },
+  { id: "related", label: "Related skills" },
+  { id: "install", label: "Install & sources" },
+];
 
 const path = `/skills/${skill.slug}/`;
 const pageTitle = `${copy.name}: ${skill.slug} skill for AI agents | Roblox Suite`;
@@ -141,6 +149,12 @@ const schema = [
     </aside>
 
     <article class="doc">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a class="crumb" href="/skills/">Skills</a></li>
+          <li><a class="crumb" href={`/skills/#${group.id}`}>{group.title}</a></li>
+        </ol>
+      </nav>
       <header class="doc-head">
         <h1 class="doc-title">{copy.name}</h1>
         <code class="doc-slug">{skill.slug}</code>
@@ -164,7 +178,7 @@ const schema = [
         {
           proof ? (
             <figure class="proof">
-              <figcaption class="proof-caption">{proof.title}. Marked in blue pencil and rewritten with the skill's pattern.</figcaption>
+              <figcaption class="proof-caption">{proof.title}. Struck in red pencil and rewritten in blue with the skill's pattern.</figcaption>
               <div class="sheet-stack">
                 <ProofSheet sheet={proof} />
               </div>
@@ -246,7 +260,10 @@ const schema = [
           {
             related.map((entry) => (
               <li>
-                <a href={`/skills/${entry.slug}/`} title={entry.slug}>{entry.copy.name}</a>
+                <a class="related-link" href={`/skills/${entry.slug}/`}>
+                  <span class="related-name">{entry.copy.name}</span>
+                  <span class="related-does">{entry.copy.does}</span>
+                </a>
               </li>
             ))
           }
@@ -335,15 +352,57 @@ const schema = [
       </section>
 
       <nav class="pager" aria-label="Previous and next skill">
-        <a class="pager-link" href={`/skills/${previous.slug}/`} rel="prev">
-          <span class="pager-dir">Previous</span>
+        <a class="pager-link pager-link--prev" href={`/skills/${previous.slug}/`} rel="prev">
+          <span class="pager-dir"><Icon name="arrow-right" />Previous</span>
           <span class="pager-name">{previous.copy.name}</span>
         </a>
         <a class="pager-link pager-link--next" href={`/skills/${next.slug}/`} rel="next">
-          <span class="pager-dir">Next</span>
+          <span class="pager-dir">Next<Icon name="arrow-right" /></span>
           <span class="pager-name">{next.copy.name}</span>
         </a>
       </nav>
     </article>
+
+    <aside class="rail" aria-label="On this page">
+      <p class="rail-title">On this page</p>
+      <ul class="toc">
+        {
+          toc.map((item) => (
+            <li>
+              <a class="toc-link" href={`#${item.id}`} data-toc>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <dl class="rail-facts">
+        <div>
+          <dt>Sources</dt>
+          <dd>{skill.sources.length} official</dd>
+        </div>
+        {
+          references.length > 0 && (
+            <div>
+              <dt>References</dt>
+              <dd>{references.length} files</dd>
+            </div>
+          )
+        }
+        {
+          exampleFiles.length > 0 && (
+            <div>
+              <dt>Examples</dt>
+              <dd>{exampleFiles.length} Luau</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Checked</dt>
+          <dd>{formatDate(lastChecked)}</dd>
+        </div>
+      </dl>
+      <a class="rail-link" href={skillSourceUrl(skill.slug)}><span>SKILL.md on GitHub</span><Icon name="arrow-up-right" /></a>
+    </aside>
   </div>
 </Base>

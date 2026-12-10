@@ -1,8 +1,15 @@
 ---
 import { assistants } from "../data/copy";
+
+interface Props {
+  /** "wall": tiles with the logo above the name. "list": two columns of logo beside name. */
+  layout?: "wall" | "list";
+}
+
+const { layout = "wall" } = Astro.props;
 ---
 
-<ul class="agents agents--wall" aria-label="Supported coding agents">
+<ul class:list={["agents", "agents--wall", { "agents--list": layout === "list" }]} aria-label="Supported coding agents">
   {
     assistants.map((agent) => (
       <li class="agent" title={agent.name}>

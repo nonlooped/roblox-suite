@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import "../../styles/skills.css";
 import Icon from "../../components/Icon.astro";
-import { groupedSkills, orderedSkills, skillCount } from "../../data/catalog";
+import { formatDate, groupCount, groupedSkills, lastVerified, orderedSkills, skillCount, sourceCount } from "../../data/catalog";
 import { absolute, breadcrumbNode, publisherNode, webPageNode, websiteNode } from "../../lib/seo";
 
 const searchText = (entry: (typeof groupedSkills)[number]["entries"][number], group: string) =>
@@ -40,16 +40,32 @@ const schema = [
 <Base page="skills" title={pageTitle} description={description} schema={schema}>
   <div class="wrap index">
     <header class="index-head">
-      <h1 class="index-title">All {skillCount} skills</h1>
-      <p class="index-lead">
-        Install them all and the <code>roblox</code> hub loads only what each task needs. Every skill page links the official docs it was checked against.
-      </p>
+      <div class="index-intro">
+        <h1 class="index-title">All {skillCount} skills</h1>
+        <p class="index-lead">
+          Install them all and the <code>roblox</code> hub loads only what each task needs. Every skill page links the official docs it was checked against.
+        </p>
+      </div>
+      <div class="index-facts">
+        <dl class="index-stats">
+          <div class="index-fact">
+            <dt>Areas</dt>
+            <dd class="tnum">{groupCount}</dd>
+          </div>
+          <div class="index-fact">
+            <dt>Official sources</dt>
+            <dd class="tnum">{sourceCount}</dd>
+          </div>
+        </dl>
+        <p class="index-checked"><span class="checked-dot" aria-hidden="true"></span>All checked {formatDate(lastVerified)}</p>
+      </div>
     </header>
 
     <label class="filter">
       <Icon name="search" />
       <span class="sr-only">Filter skills</span>
       <input type="search" placeholder="Filter by task or API" autocomplete="off" spellcheck="false" data-filter />
+      <kbd class="filter-key" aria-hidden="true">/</kbd>
       <span class="filter-count" aria-live="polite"><span data-count>{skillCount}</span> shown</span>
     </label>
 
@@ -64,6 +80,7 @@ const schema = [
                   <h3 class="row-name">{entry.copy.name}</h3>
                   <p class="row-does">{entry.copy.does}</p>
                   <code class="row-slug">{entry.slug}</code>
+                  <Icon name="arrow-right" />
                 </a>
               </li>
             ))}

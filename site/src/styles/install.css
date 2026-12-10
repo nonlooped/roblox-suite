@@ -2,6 +2,7 @@
 
 .install-hero {
   padding-block: clamp(48px, 8vw, 104px) clamp(64px, 8vw, 112px);
+  overflow-x: clip;
 }
 
 .install-hero-grid {
@@ -22,6 +23,25 @@
 
 .install-intro .lead {
   margin-top: 24px;
+}
+
+.install-agents {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The same drafting grid the home page sets under its hero sheet. */
+.install-agents::before {
+  content: "";
+  position: absolute;
+  inset: -72px -64px -72px -64px;
+  z-index: -1;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: 24px 24px;
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent);
+  mask: radial-gradient(closest-side, #000 72%, transparent);
+  pointer-events: none;
 }
 
 .install-actions {
@@ -67,6 +87,8 @@
 }
 
 .step {
+  padding-top: 16px;
+  border-top: 1.5px solid var(--ink);
   scroll-margin-top: 24px;
 }
 
@@ -75,11 +97,12 @@
   color: var(--blue);
   font-family: var(--mono);
   font-size: 13px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .step-title {
-  margin-top: 10px;
+  margin-top: 14px;
   font-size: 19px;
   font-stretch: 104%;
   letter-spacing: -0.015em;
@@ -236,6 +259,7 @@
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--paper);
+  box-shadow: var(--shadow-control);
 }
 
 .paste-text {
@@ -317,7 +341,7 @@
   top: 50%;
   height: 10px;
   margin-top: -4px;
-  background: var(--blue);
+  background: var(--red);
   -webkit-mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
   mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
 }
