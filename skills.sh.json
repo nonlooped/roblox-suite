@@ -41,9 +41,10 @@
     },
     {
       "title": "Quality",
-      "description": "Testing, debugging, and performance profiling.",
+      "description": "Testing, auditing, debugging, and performance profiling.",
       "skills": [
-        "roblox-testing"
+        "roblox-testing",
+        "roblox-audit"
       ]
     },
     {

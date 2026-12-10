@@ -45,9 +45,10 @@
     {
       "id": "quality",
       "title": "Quality",
-      "description": "Testing, debugging, and performance profiling.",
+      "description": "Testing, auditing, debugging, and performance profiling.",
       "skills": [
-        "roblox-testing"
+        "roblox-testing",
+        "roblox-audit"
       ]
     },
     {
@@ -972,6 +973,76 @@
       ],
       "risk": "medium",
       "created_at": "2026-06-16",
+      "examples": {
+        "status": "none",
+        "files": []
+      },
+      "last_changed_at": "2026-12-10"
+    },
+    {
+      "slug": "roblox-audit",
+      "title": "roblox-audit",
+      "oneLiner": "Audit places and repos for exploits, data loss, leaks, and bad APIs",
+      "displayTitle": "Roblox audit: security, monetization, persistence, and leaks",
+      "overview": "Run structured security, monetization, DataStore, teleport, leak, and Engine API audits across Rojo repositories or live Studio MCP places.",
+      "covers": [
+        "Remote trust, backdoor detection, secrets hygiene, and monetization exploit audits.",
+        "DataStore lifecycle, session locking, teleport handoff, and cross-server race audits.",
+        "Memory/connection leak detection and deprecated or nonexistent Engine API scans."
+      ],
+      "cover_sources": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "sources": [
+        {
+          "label": "Security tactics",
+          "url": "https://create.roblox.com/docs/scripting/security/security-tactics",
+          "verified_at": "2026-12-10"
+        },
+        {
+          "label": "Developer products",
+          "url": "https://create.roblox.com/docs/en-us/production/monetization/developer-products",
+          "verified_at": "2026-12-10"
+        },
+        {
+          "label": "Data stores best practices",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+          "verified_at": "2026-12-10"
+        },
+        {
+          "label": "Teleport",
+          "url": "https://create.roblox.com/docs/en-us/projects/teleport",
+          "verified_at": "2026-12-10"
+        },
+        {
+          "label": "Identify performance issues",
+          "url": "https://create.roblox.com/docs/en-us/performance-optimization/identify",
+          "verified_at": "2026-12-10"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "verified_at": "2026-12-10"
+        },
+        {
+          "label": "Studio MCP",
+          "url": "https://create.roblox.com/docs/en-us/studio/mcp",
+          "verified_at": "2026-12-10"
+        }
+      ],
+      "risk": "critical",
+      "created_at": "2026-12-10",
       "examples": {
         "status": "none",
         "files": []

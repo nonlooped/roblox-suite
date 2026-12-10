@@ -28,6 +28,7 @@ Load the specialist `SKILL.md` matching the task. Each specialist owns its own `
 - [roblox-physics](../roblox-physics/SKILL.md): Build mechanisms, choose constraints, and assign physics ownership
 - [roblox-npcs](../roblox-npcs/SKILL.md): Navigate NPCs, handle blocked paths, and build patrol or chase behavior
 - [roblox-testing](../roblox-testing/SKILL.md): Reproduce bugs, write tests, and profile performance
+- [roblox-audit](../roblox-audit/SKILL.md): Audit places and repos for exploits, data loss, leaks, and bad APIs
 <!-- catalog:specialists:end -->
 
 ## Shared platform invariants

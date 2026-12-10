@@ -20,6 +20,7 @@ Current focus is Roblox Suite v2: raising guidance accuracy, cutting bloat and u
 - [x] Triage Issue #78 and fix confirmed factual/API bugs (`roblox-audio`, `roblox/SKILL.md`, `roblox-testing`).
 - [x] Modernize and tighten the 5 critical skills (`roblox-networking`, `roblox-datastores`, `roblox-gamepasses`, `roblox-teleport`, `roblox-open-cloud`) and re-verify overdue critical files.
 - [x] Modernize and tighten the remaining 11 skills around current vanilla Roblox Engine APIs and progressive disclosure.
+- [x] Add `roblox-audit` for security, monetization, persistence, teleport, leak, and Engine API audits across Rojo repos and Studio MCP places.
 
 ## Track C: v2 website and distribution
 
