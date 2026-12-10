@@ -1,6 +1,6 @@
 ---
 read_when: "Create recurring benefits or handle subscription status and renewals"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-10
 ---
 
 # Subscriptions
@@ -123,78 +123,69 @@ Players.PlayerAdded:Connect(checkSubStatus)
 Players.UserSubscriptionStatusChanged:Connect(onUserSubscriptionStatusChanged)
 ```
 
-### Prompting a purchase (client)
+### Prompting a purchase (client) + server status check (`RemoteFunction`)
 
-`PromptSubscriptionPurchaseFinished` fires with `didTryPurchasing` (note: this indicates the user *attempted* to purchase, not that it succeeded). Subscription registration can take time, so re-check status ~10 seconds after the prompt closes.
-
-```lua
-local MarketplaceService = game:GetService("MarketplaceService")
-local Players = game:GetService("Players")
-
-local SUBSCRIPTION_ID = "EXP-11111111"
-local purchaseButton = script.Parent.PromptPurchaseSubscription -- your button
-
-local function playerHasSubscription()
-    local success, result = pcall(function()
-        return MarketplaceService:GetUserSubscriptionStatusAsync(Players.LocalPlayer, SUBSCRIPTION_ID)
-    end)
-    if not success then return false end
-    return result.IsSubscribed
-end
-
-local function hideButtonIfPlayerHasSubscription()
-    if playerHasSubscription() then
-        purchaseButton.Visible = false
-    end
-end
-
-local function onPromptSubscriptionPurchaseFinished(player: Player, subscriptionId: string, didTryPurchasing: boolean)
-    if didTryPurchasing then
-        task.delay(10, hideButtonIfPlayerHasSubscription)
-    end
-end
-
-hideButtonIfPlayerHasSubscription()
-
-purchaseButton.Activated:Connect(function()
-    MarketplaceService:PromptSubscriptionPurchase(Players.LocalPlayer, SUBSCRIPTION_ID)
-    hideButtonIfPlayerHasSubscription()
-end)
-
-MarketplaceService.PromptSubscriptionPurchaseFinished:Connect(onPromptSubscriptionPurchaseFinished)
-```
-
-### Secure client→server status fetch (RemoteFunction)
-
-`GetUserSubscriptionStatusAsync` is server-only. To let the client query status, expose a `RemoteFunction`:
+`GetUserSubscriptionStatusAsync` is **server-only** and errors if called from a `LocalScript`. Expose a server-side `RemoteFunction` (validating against an allowlist of your subscription IDs) so the client can query status for display. `PromptSubscriptionPurchaseFinished` fires with `didTryPurchasing` (an *attempt* signal, not confirmation), and subscription registration can lag, so re-check status ~10 seconds after the prompt closes.
 
 ```lua
 -- Server
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MarketplaceService = game:GetService("MarketplaceService")
 
+local ALLOWED_SUBSCRIPTIONS = {
+    ["EXP-11111111"] = true,
+}
+
 local getSubscriptionStatusRemote = Instance.new("RemoteFunction")
 getSubscriptionStatusRemote.Name = "GetSubscriptionStatus"
 getSubscriptionStatusRemote.Parent = ReplicatedStorage
 
-getSubscriptionStatusRemote.OnServerInvoke = function(player: Player, subscriptionId: string)
-    assert(typeof(subscriptionId) == "string")
-    return MarketplaceService:GetUserSubscriptionStatusAsync(player, subscriptionId)
+getSubscriptionStatusRemote.OnServerInvoke = function(player: Player, subscriptionId: unknown)
+    if typeof(subscriptionId) ~= "string" or not ALLOWED_SUBSCRIPTIONS[subscriptionId] then
+        return { IsSubscribed = false }
+    end
+    local ok, status = pcall(function()
+        return MarketplaceService:GetUserSubscriptionStatusAsync(player, subscriptionId)
+    end)
+    if not ok then
+        return { IsSubscribed = false }
+    end
+    return status
 end
 ```
 
 ```lua
 -- Client
+local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local getSubscriptionStatusRemote = ReplicatedStorage:WaitForChild("GetSubscriptionStatus")
+local Players = game:GetService("Players")
 
-local function playerHasSubscription(subscriptionId: string)
+local SUBSCRIPTION_ID = "EXP-11111111"
+local getSubscriptionStatusRemote = ReplicatedStorage:WaitForChild("GetSubscriptionStatus") :: RemoteFunction
+local purchaseButton = script.Parent.PromptPurchaseSubscription -- your button
+
+local function playerHasSubscription(): boolean
     local success, result = pcall(function()
-        return getSubscriptionStatusRemote:InvokeServer(subscriptionId)
+        return getSubscriptionStatusRemote:InvokeServer(SUBSCRIPTION_ID)
     end)
-    if not success then return false end
-    return result.IsSubscribed
+    return success and type(result) == "table" and result.IsSubscribed == true
 end
+
+local function refreshButton()
+    purchaseButton.Visible = not playerHasSubscription()
+end
+
+MarketplaceService.PromptSubscriptionPurchaseFinished:Connect(function(_player, subscriptionId, didTryPurchasing)
+    if subscriptionId == SUBSCRIPTION_ID and didTryPurchasing then
+        task.delay(10, refreshButton)
+    end
+end)
+
+purchaseButton.Activated:Connect(function()
+    MarketplaceService:PromptSubscriptionPurchase(Players.LocalPlayer, SUBSCRIPTION_ID)
+end)
+
+refreshButton()
 ```
 
 ## Replacing a pass with a subscription

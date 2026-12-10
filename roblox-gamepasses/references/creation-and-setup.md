@@ -1,6 +1,6 @@
 ---
 read_when: "Create a pass, find its asset ID, or configure sales and test access"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-10
 ---
 
 # Creation and setup of game passes
@@ -53,9 +53,8 @@ Test by viewing the pass in the in-experience purchase prompt and on the web sto
 
 ## Group vs individual ownership
 
-When publishing the animation or pass:
-- If the experience is group-owned, select the group as the creator during publish/export for the asset.
-- Same applies conceptually for passes (the experience ownership determines who can manage).
+When publishing or managing a pass:
+- If the experience is group-owned, the group owns the pass and controls its permissions and payouts.
 
 ## Testing setup
 

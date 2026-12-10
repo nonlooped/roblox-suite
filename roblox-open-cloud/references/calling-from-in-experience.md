@@ -1,6 +1,6 @@
 ---
 read_when: "Call supported Open Cloud endpoints through HttpService and handle retries"
-last_reviewed: 2026-07-16
+last_reviewed: 2026-12-10
 ---
 
 # Calling Open Cloud from in-experience
@@ -84,7 +84,7 @@ end
 
 - **pcall everything** and handle failures with a plan (retry, degrade, alert).
 - Retry safe reads by default, but require endpoint-specific idempotency semantics before retrying mutations. A transport error or 5xx can occur after a mutation was processed.
-- On HTTP 429, honor `retry-after` first and `x-ratelimit-reset` when available; use bounded exponential backoff only when the response supplies no delay.
+- On HTTP 429, honor `retry-after` first and `x-ratelimit-reset` when available; use bounded exponential backoff only when the response supplies no delay, and cap server-requested delays (e.g., `scripts/OpenCloudRequest.luau` stops retrying if a header requests >30 seconds) rather than blocking a game server thread indefinitely.
 - Return the last response/error, and never sleep after the final attempt. Only send an idempotency header when both the endpoint and the in-experience header allowlist support it.
 - **Batch where possible**: aggregate per-player data into one request if a bulk endpoint exists.
 - Validate and sanitize all received data.

@@ -1,6 +1,6 @@
 ---
 read_when: "Validate remote arguments, enforce cooldowns, or review client prediction"
-last_reviewed: 2026-07-16
+last_reviewed: 2026-12-10
 ---
 
 # Server authority and validation
@@ -59,7 +59,7 @@ Sanitize every value the client sends before trusting it.
 ```lua
 local function sanitizeNumber(value: unknown, min: number, max: number): number?
     if typeof(value) ~= "number" then return nil end
-    if value ~= value then return nil end -- reject NaN
+    if value ~= value or math.abs(value) == math.huge then return nil end
     return math.clamp(value, min, max)
 end
 
@@ -92,7 +92,8 @@ For physics objects (vehicles, projectiles, pushable crates):
 - Server can change ownership with `SetNetworkOwner`, which sets ownership for the **entire connected assembly**.
 - Anchored parts are always server-owned; `SetNetworkOwner` cannot override them.
 - Automatic ownership is based on character proximity and client capacity, not simply "nearest player."
-- Use `Workspace.SetNetworkOwnerAuto = false` to disable automatic ownership assignment entirely when you need full manual control (e.g., competitive or tightly-controlled physics).
+- Call `part:SetNetworkOwner(nil)` on unanchored assemblies that must remain server-owned rather than switching automatically; call `part:SetNetworkOwnershipAuto()` to restore automatic assignment.
+- For fully server-simulated gameplay without client network ownership, enable Roblox's Server Authority (`Workspace.AuthorityMode = Enum.AuthorityMode.Server`) and run shared deterministic steps in `RunService:BindToSimulation`.
 - Always validate important outcomes on the server regardless of who owns the physics.
 
 ## When client prediction is acceptable

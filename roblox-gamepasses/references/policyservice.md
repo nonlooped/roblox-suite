@@ -1,6 +1,6 @@
 ---
 read_when: "Gate a feature using per-player monetization or content restrictions"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-10
 ---
 
 # PolicyService reference

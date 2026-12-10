@@ -18,7 +18,7 @@ Current focus is Roblox Suite v2: raising guidance accuracy, cutting bloat and u
 ## Track B: v2 skill overhaul
 
 - [ ] Triage Issue #78 and fix confirmed factual/API bugs (`roblox-audio`, `roblox/SKILL.md`, `roblox-testing`).
-- [ ] Modernize and tighten the 5 critical skills (`roblox-networking`, `roblox-datastores`, `roblox-gamepasses`, `roblox-teleport`, `roblox-open-cloud`) and re-verify overdue critical files.
+- [x] Modernize and tighten the 5 critical skills (`roblox-networking`, `roblox-datastores`, `roblox-gamepasses`, `roblox-teleport`, `roblox-open-cloud`) and re-verify overdue critical files.
 - [ ] Modernize and tighten the remaining 11 skills around current vanilla Roblox Engine APIs and progressive disclosure.
 
 ## Track C: v2 website and distribution

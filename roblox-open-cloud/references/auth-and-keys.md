@@ -1,6 +1,6 @@
 ---
 read_when: "Configure API keys, OAuth, scopes, or key rotation"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-10
 ---
 
 # Open Cloud authentication and keys
@@ -108,6 +108,13 @@ curl --location --request POST 'https://apis.roblox.com/api-keys/v1/introspect' 
 - https://create.roblox.com/docs/en-us/cloud/auth/api-keys
 - https://create.roblox.com/docs/en-us/cloud/reference/scopes
 - https://create.roblox.com/docs/en-us/cloud-services/secrets
+
+## API key prefill links
+
+Tool docs can link to `https://create.roblox.com/dashboard/credentials?prefill=1&scope={scopeType}:{target}:{operations}` (1 to 100 URL-encoded `scope` params, at most 4,096 UTF-8 bytes) so creators open the key form with permissions pre-selected. Prefill links never auto-create keys or send secrets to the link author.
+
+- Review selected resources and operations before generating a key from any prefill link, and never share the generated key with a third-party provider.
+- Do not use prefill links to request API keys from other Roblox users, as that violates the Creator Third-Party App Policy. Use OAuth 2.0 instead.
 
 ## OAuth app registration and review
 
