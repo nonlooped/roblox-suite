@@ -1,17 +1,29 @@
 ---
 import Base from "../layouts/Base.astro";
-import Mark from "../components/Mark.astro";
+import "../styles/install.css";
+import Icon from "../components/Icon.astro";
+import { skillCount } from "../data/catalog";
 ---
 
-<Base title="Page not found | Roblox Suite" description="This page does not exist." noindex>
-  <div class="page">
+<Base page="lost" title="Page not found | Roblox Suite" description="This page is not part of Roblox Suite." noindex>
+  <section class="lost">
     <div class="wrap">
-      <div class="lost">
-        <div class="lost-glyph"><Mark width={132} /></div>
-        <h1>Page not found</h1>
-        <p class="page-lead">That route doesn't exist. Browse the skill catalog instead.</p>
-        <a class="button" href="/skills/">Browse skills</a>
+      <p class="lost-path label">
+        <span class="lost-struck" data-lost-path>/this-page</span>
+        <span class="lost-fix">/skills/</span>
+      </p>
+      <h1 class="lost-title">This page is not in the&nbsp;suite</h1>
+      <p class="lead">The link may be old, or the page moved. Every skill lives under one index.</p>
+      <div class="lost-links">
+        <a class="arrow-link" href="/skills/"><span>Browse all {skillCount} skills</span><Icon name="arrow-right" /></a>
+        <a class="arrow-link" href="/install/"><span>Install guide</span><Icon name="arrow-right" /></a>
+        <a class="arrow-link" href="/"><span>Home</span><Icon name="arrow-right" /></a>
       </div>
     </div>
-  </div>
+  </section>
+
+  <script>
+    const path = document.querySelector<HTMLElement>("[data-lost-path]");
+    if (path && location.pathname !== "/404.html") path.textContent = decodeURIComponent(location.pathname).slice(0, 48);
+  </script>
 </Base>

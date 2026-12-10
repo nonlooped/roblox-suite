@@ -1,0 +1,72 @@
+---
+import type { Sheet } from "../data/site";
+import { getSkill, formatDate } from "../data/catalog";
+import { inlineCode, renderLine } from "../lib/proof";
+
+interface Props {
+  sheet: Sheet;
+  /** "hero" draws on load; "panel" draws when shown. */
+  variant?: "hero" | "panel";
+}
+
+const { sheet, variant = "panel" } = Astro.props;
+
+let order = 0;
+let number = sheet.start;
+const lines = sheet.lines.map((line) => {
+  const kind = line.kind ?? "keep";
+  const lineIndex = kind === "keep" ? order : order++;
+  const rendered = renderLine(line.code, order);
+  order += rendered.marks;
+  const no = kind === "ins" ? null : number++;
+  const note = line.note ? sheet.notes[line.note - 1] : undefined;
+  let noteData = null;
+  if (note) {
+    const source = getSkill(note.cite.skill).sources[note.cite.source - 1];
+    if (!source) throw new Error(`Sheet "${sheet.id}" cites a missing source`);
+    noteData = { index: order++, number: line.note!, html: inlineCode(note.text), source };
+  }
+  return { kind, lineIndex, no, ...rendered, note: noteData };
+});
+
+const slash = sheet.file.lastIndexOf("/");
+const dir = sheet.file.slice(0, slash + 1);
+const name = sheet.file.slice(slash + 1);
+---
+
+<div class:list={["sheet", `sheet--${variant}`]} data-pen={variant}>
+  <div class="sheet-head">
+    <span class="sheet-file"><span class="sheet-dir">{dir}</span>{name}</span>
+    <a class="sheet-skill" href={`/skills/${sheet.skill}/`}>{sheet.skill}</a>
+  </div>
+  <ol class="code" aria-label={`${name}, corrected by ${sheet.skill}`}>
+    {
+      lines.map((line) => (
+        <li class:list={["ln", `ln--${line.kind}`, { "ln--marked": line.marks > 0 }]} style={line.kind !== "keep" ? `--i:${line.lineIndex}` : undefined}>
+          <span class="ln-no" aria-hidden="true">
+            {line.no ?? (
+              <svg viewBox="0 0 12 12" class="caret">
+                <path d="M2 10.5 6 2.5l4 8" />
+              </svg>
+            )}
+          </span>
+          <code class="ln-code">
+            {line.kind === "del" && <span class="sr-only">Removed: </span>}
+            {line.kind === "ins" && <span class="sr-only">Added: </span>}
+            {line.indent && <span class="ln-indent" style={`--n:${line.indent.length}`} aria-hidden="true" />}<span class="ln-text" set:html={line.html} />
+          </code>
+          {line.note && (
+            <span class="ln-note">
+              <span class="pen-note" style={`--i:${line.note.index}`}>
+                <span set:html={line.note.html} />{" "}
+                <a class="pen-cite" href={line.note.source.url}>
+                  {line.note.source.label}, checked {formatDate(line.note.source.verified_at)}
+                </a>
+              </span>
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</div>

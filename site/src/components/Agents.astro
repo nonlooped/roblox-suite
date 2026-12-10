@@ -1,0 +1,20 @@
+---
+import { assistants } from "../data/copy";
+
+interface Props {
+  variant?: "row" | "wall";
+}
+
+const { variant = "row" } = Astro.props;
+---
+
+<ul class:list={["agents", `agents--${variant}`]} aria-label="Supported coding agents">
+  {
+    assistants.map((agent) => (
+      <li class="agent" title={agent.name}>
+        <img src={`/agents/${agent.icon}`} alt="" width="24" height="24" loading="lazy" decoding="async" />
+        <span class:list={["agent-name", { "sr-only": variant === "row" }]}>{agent.name}</span>
+      </li>
+    ))
+  }
+</ul>

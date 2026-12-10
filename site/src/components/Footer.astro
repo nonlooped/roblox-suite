@@ -1,28 +1,29 @@
 ---
-import Mark from "./Mark.astro";
+import CopyCommand from "./CopyCommand.astro";
+import StarButton from "./StarButton.astro";
 import Icon from "./Icon.astro";
-import { repoUrl, reportUrl } from "../data/catalog";
-
-const path = Astro.url.pathname;
-const onInstall = path.startsWith("/install/");
-const onSkills = path.startsWith("/skills/") && path === "/skills/";
+import { installCommand, repoUrl, reportUrl, skillCount } from "../data/catalog";
+import { stats } from "../data/site";
 
 const columns = [
   {
-    title: "Site",
+    title: "Skills",
     links: [
-      { label: "Skills", href: "/skills/" },
-      { label: "Install", href: "/install/" },
+      { label: `All ${skillCount} skills`, href: "/skills/" },
+      { label: "roblox-audit", href: "/skills/roblox-audit/" },
+      { label: "roblox-datastores", href: "/skills/roblox-datastores/" },
+      { label: "roblox-gamepasses", href: "/skills/roblox-gamepasses/" },
+      { label: "Install guide", href: "/install/" },
     ],
   },
   {
     title: "Project",
     links: [
       { label: "GitHub", href: repoUrl },
+      { label: "Changelog", href: `${repoUrl}/blob/main/CHANGELOG.md` },
       { label: "Contributing", href: `${repoUrl}/blob/main/CONTRIBUTING.md` },
-      { label: "Report an issue", href: reportUrl },
-      { label: "Privacy", href: `${repoUrl}/blob/main/PRIVACY.md` },
-      { label: "skills.sh", href: "https://www.skills.sh/nonlooped/roblox-suite/roblox" },
+      { label: "Report an inaccuracy", href: reportUrl },
+      { label: "skills.sh listing", href: stats.installsUrl },
     ],
   },
   {
@@ -31,6 +32,7 @@ const columns = [
       { label: "Creator Hub", href: "https://create.roblox.com/docs" },
       { label: "Engine API", href: "https://create.roblox.com/docs/reference/engine" },
       { label: "Luau", href: "https://create.roblox.com/docs/luau" },
+      { label: "Privacy", href: `${repoUrl}/blob/main/PRIVACY.md` },
     ],
   },
 ];
@@ -38,49 +40,56 @@ const columns = [
 
 <footer class="site-footer">
   <div class="wrap">
-    <div class="footer-top">
-      <div class="footer-lead">
-        <Mark width={56} />
-        <p class="footer-tag">Roblox skills for AI agents.</p>
-        <div class="footer-actions">
-          {!onInstall && <a class="button button--lg" href="/install/">Install skills</a>}
-          {!onSkills && <a class="button button--lg button--ghost" href="/skills/">Browse skills</a>}
+    <div class="close">
+      <h2 class="close-title">Give your agent the Roblox docs it&nbsp;is&nbsp;missing.</h2>
+      <div class="close-side">
+        <div class="close-actions">
+          <CopyCommand command={installCommand} tone="ink" size="lg" />
+          <StarButton tone="ink" />
         </div>
-      </div>
-      <div class="footer-cols">
-        {
-          columns.map((column) => (
-            <nav aria-label={column.title}>
-              <p class="footer-title">{column.title}</p>
-              <ul>
-                {column.links.map((link) => {
-                  const external = link.href.startsWith("http");
-                  return (
-                    <li>
-                      <a class="footer-link" href={link.href}>
-                        <span>{link.label}</span>
-                        {external && <Icon name="arrow-up-right" />}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          ))
-        }
+        <p class="close-facts">
+          Installed <a href={stats.installsUrl}>{stats.installs} times</a> via skills.sh, with {stats.stars} stars on <a href={repoUrl}>GitHub</a>. Open source under MIT.
+        </p>
       </div>
     </div>
 
-    <div class="giant" aria-hidden="true" data-glow>
-      <div class="giant-clip">
-        <span class="giant-text giant-base">Roblox Suite</span>
-        <span class="giant-text giant-lit">Roblox Suite</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="wordmark wordmark--lg" href="/">Roblox Suite</a>
+        <p>{skillCount} vanilla Roblox Engine skills for AI coding agents, each verified against official Creator Hub docs.</p>
       </div>
+      {
+        columns.map((column) => (
+          <nav class="footer-col" aria-label={column.title}>
+            <p class="footer-title">{column.title}</p>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a class="footer-link" href={link.href}>
+                    {link.href.startsWith("http") ? (
+                      <>
+                        {link.label.split(" ").slice(0, -1).map((word) => `${word} `)}
+                        <span class="footer-link-end">
+                          {link.label.split(" ").at(-1)}
+                          <Icon name="arrow-up-right" />
+                        </span>
+                      </>
+                    ) : (
+                      link.label
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
     </div>
 
-    <div class="footer-bar">
-      <p>MIT license</p>
-      <p>Not affiliated with Roblox Corporation</p>
-    </div>
+    <p class="footer-legal">
+      <span>MIT license</span>
+      <span>Not affiliated with Roblox Corporation</span>
+      <span>Agent logos belong to their owners</span>
+    </p>
   </div>
 </footer>

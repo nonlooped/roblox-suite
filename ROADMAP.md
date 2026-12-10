@@ -24,5 +24,5 @@ Current focus is Roblox Suite v2: raising guidance accuracy, cutting bloat and u
 
 ## Track C: v2 website and distribution
 
-- [ ] Redesign `roblox.nonlooped.xyz` for Roblox developers using AI agents (clear install, accurate substance, freshness visibility).
+- [x] Redesign `roblox.nonlooped.xyz` for Roblox developers using AI agents (clear install, accurate substance, freshness visibility).
 - [ ] Decide on and optionally enable lightweight privacy-friendly analytics if needed.

@@ -4,7 +4,7 @@
  * every catalog skill has a real directory, its frontmatter agrees with the
  * catalog, and required fields are present and well-formed.
  */
-import { readFile, access } from "node:fs/promises";
+import { readFile, readdir, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -151,26 +151,46 @@ for (const group of catalog.groups ?? []) {
   }
 }
 
-// Every skill needs a dot-matrix glyph and a plain-language story.
+// Every skill needs a plain-language story.
 const plainSource = await readFile(path.join(siteRoot, "src", "data", "plain.ts"), "utf8");
-const plainBlock = (name) => {
-  const start = plainSource.indexOf(`export const ${name}`);
-  if (start === -1) return "";
-  const rest = plainSource.slice(start + 1);
-  const next = rest.search(/\nexport /);
-  return next === -1 ? rest : rest.slice(0, next);
-};
-const storyBlock = plainBlock("skillStory");
-const glyphBlock = plainBlock("glyphs");
+const storyStart = plainSource.indexOf("export const skillStory");
+const storyRest = storyStart === -1 ? "" : plainSource.slice(storyStart + 1);
+const storyEnd = storyRest.search(/\nexport /);
+const storyBlock = storyEnd === -1 ? storyRest : storyRest.slice(0, storyEnd);
 for (const slug of slugs) {
-  if (!new RegExp(`^\\s*"${slug}":\\s*\\{`, "m").test(storyBlock)) {
+  const entry = storyBlock.match(new RegExp(`^\\s*"${slug}":\\s*\\{([^}]*)\\}`, "m"));
+  if (!entry) {
     fail(`src/data/plain.ts has no skillStory entry for "${slug}"`);
+    continue;
   }
-  const glyph = glyphBlock.match(new RegExp(`^\\s*"${slug}":\\s*\\[([^\\]]*)\\]`, "m"));
-  const rows = glyph ? [...glyph[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]) : [];
-  if (rows.length !== 9 || rows.some((row) => !/^[.#]{9}$/.test(row))) {
-    fail(`src/data/plain.ts needs a glyph for "${slug}": 9 rows of 9 characters, "." or "#"`);
+  for (const field of ["without", "with"]) {
+    if (!new RegExp(`\\b${field}:\\s*"[^"]+"`).test(entry[1])) {
+      fail(`src/data/plain.ts skillStory "${slug}" needs a non-empty "${field}"`);
+    }
   }
+}
+
+// House typography: no em or en dashes, curly quotes, or ellipsis characters in
+// site source or catalog copy, written literally or as \u escapes.
+const BANNED = /[\u2013\u2014\u2018\u2019\u201C\u201D\u2026]|\\u(?:2013|2014|2018|2019|201[cC]|201[dD]|2026)/;
+async function* walk(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) yield* walk(full);
+    else yield full;
+  }
+}
+const typographyFiles = [path.join(repoRoot, "catalog.json")];
+for await (const file of walk(path.join(siteRoot, "src"))) {
+  if (/\.(astro|ts|mjs|js|css|json|md)$/.test(file)) typographyFiles.push(file);
+}
+for (const file of typographyFiles) {
+  const lines = (await readFile(file, "utf8")).split("\n");
+  lines.forEach((line, index) => {
+    if (BANNED.test(line)) {
+      fail(`${path.relative(repoRoot, file)}:${index + 1} uses an em/en dash, curly quote, or ellipsis character`);
+    }
+  });
 }
 
 if (errors.length > 0) {

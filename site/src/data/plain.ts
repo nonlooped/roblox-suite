@@ -1,97 +1,76 @@
 /*
- * What changes when a skill is installed, in words a new builder understands.
- * "without" is hedged on purpose: assistants do not always get these wrong.
- * Every catalog skill needs an entry here and a glyph (validate-content checks both).
+ * What changes when a skill is installed, in words a Roblox builder recognizes.
+ * "without" is hedged on purpose: models do not miss these every time, only often enough to hurt.
+ * Every catalog skill needs an entry here (validate-content checks it).
  */
 
 export const skillStory: Record<string, { without: string; with: string }> = {
   "roblox": {
-    without: "Mixes client and server concerns or misses cross-system constraints.",
-    with: "Plans server authority first and routes each task to the right specialist skill.",
+    without: "Blurs client and server boundaries or reaches for custom DataStore config pollers and legacy patterns.",
+    with: "Sets server authority first, picks current vanilla Engine defaults, and routes each part to its specialist skill.",
   },
   "roblox-core": {
-    without: "Suggests legacy wait() and spawn(), or places scripts where they never execute.",
-    with: "Uses the task library with strict Luau types and explicit RunContext.",
+    without: "Defaults to ContextActionService for input, rolls custom config modules, or misunderstands Actor parallelization.",
+    with: "Uses the Input Action System, official ConfigService snapshots, explicit RunContext, and safe Parallel Luau.",
   },
   "roblox-networking": {
-    without: "Trusts client-sent values like prices or damage, leaving remotes open to exploits.",
-    with: "Validates every client request on the server and enforces per-player rate limits.",
+    without: "Accepts client-sent prices or damage, skips NaN/inf checks, or calls InvokeClient without a timeout.",
+    with: "Validates every remote argument server-side, enforces rate limits, and uses UnreliableRemoteEvent or Server Authority where appropriate.",
   },
   "roblox-physics": {
-    without: "Reaches for deprecated BodyMovers like BodyVelocity and ignores ownership.",
-    with: "Uses mechanical and mover constraints with proper assemblies and network ownership.",
+    without: "Reaches for deprecated BodyMovers, forgets assembly splitting when anchoring, or trusts client-owned Touched hits.",
+    with: "Uses mechanical and mover constraints, ControllerManager, WorldRoot shapecasts, and explicit network ownership.",
   },
   "roblox-npcs": {
-    without: "Generates naive MoveTo loops that stall on obstacles or doors.",
-    with: "Configures PathfindingService with blocked-path recovery and scalable patrol or chase loops.",
+    without: "Recomputes paths on Heartbeat or lets NPCs stall on doors and blocked waypoints after the 8-second MoveTo timeout.",
+    with: "Throttles PathfindingService cleanly, handles Path.Blocked and modifiers, and locks server ownership under streaming.",
   },
   "roblox-teleport": {
-    without: "Uses deprecated Teleport methods and skips failure handling or reserved routing.",
-    with: "Uses TeleportAsync with TeleportOptions, backoff retries, and DataStore handoffs.",
+    without: "Calls deprecated ReserveServer or TeleportToPrivateServer and trusts spoofable teleport data on arrival.",
+    with: "Routes parties with TeleportAsync and server-generated GUID ReservedServerIds, plus uncached DataStore handoffs.",
   },
   "roblox-user-interfaces": {
-    without: "Hardcodes pixel offsets that break on mobile screens and gamepads.",
-    with: "Builds responsive Scale layouts in the right GUI containers for touch, mouse, and gamepad.",
+    without: "Polls viewport size in scripts, parents interactive SurfaceGuis in Workspace, or puts 3D particles in ViewportFrames.",
+    with: "Uses StyleSheet and StyleQuery breakpoints, PlayerGui ancestry for world-space input, and 2D UI particle patterns.",
   },
   "roblox-animation": {
-    without: "Loads tracks via deprecated Humanoid:LoadAnimation and relies on arbitrary waits.",
-    with: "Loads tracks on Animator with marker events, IKControl, and TweenService.",
+    without: "Loads tracks via deprecated Humanoid:LoadAnimation, guesses hit timing with task.wait, or caches tracks across rollbacks.",
+    with: "Loads on Animator, binds gameplay events to keyframe markers, constrains IKControl joints, and cleans up tweens.",
   },
   "roblox-vfx": {
-    without: "Spawns uncapped emitters that drop frame rates on low-end devices.",
-    with: "Tunes emitters, beams, and trails within mobile overdraw budgets.",
+    without: "Mutates shared continuous emitters for bursts, leaks Highlights past the 255 cap, or replicates cosmetic particles from the server.",
+    with: "Triggers cosmetic bursts locally on clients, destroys transient clones after Lifetime.Max, and stays inside mobile overdraw budgets.",
   },
   "roblox-audio": {
-    without: "Defaults to legacy Sound objects when routing, effects, or voice need graphs.",
-    with: "Wires modular AudioPlayer and AudioEmitter graphs, with migration paths from Sound.",
+    without: "Hallucinates AudioPlayer.AssetId, TimeVolume, or SoundService.ListenerLocation, or assigns a NumberSequence to DistanceAttenuation.",
+    with: "Uses verified audio-graph members (Asset, Volume, DefaultListenerLocation, SetDistanceAttenuation) and shared AudioFader buses.",
   },
   "roblox-datastores": {
-    without: "Calls SetAsync on contended keys, risking silent overwrites across servers.",
-    with: "Saves via UpdateAsync pure transforms with quota tracking and version recovery.",
+    without: "Overwrites contended profiles with SetAsync, retries ambiguous writes blindly, or forgets the 4-second local read cache.",
+    with: "Uses pure UpdateAsync transforms, reconciles failed writes with UseCache = false, and partitions MemoryStores cleanly.",
   },
   "roblox-gamepasses": {
-    without: "Grants perks on prompt close and skips server verification or receipt idempotency.",
-    with: "Verifies ownership server-side and implements idempotent ProcessReceipt handlers.",
+    without: "Awards permanent bonuses to free-trial users via UserOwnsGamePassAsync or returns PurchaseGranted before saving.",
+    with: "Checks GetPassOwnershipAsync(...).Owned for paid grants, writes atomic idempotent ProcessReceipt commits, and respects PolicyService.",
   },
   "roblox-open-cloud": {
-    without: "Hardcodes API keys in scripts or misses scopes, retries, and key expiry.",
-    with: "Loads keys from Secrets Store with least-privilege scopes and retry backoff.",
+    without: "Hardcodes API keys in scripts, retries non-idempotent POSTs blindly, or ignores shared v2 DataStore budgets and 60-day auto-expiry.",
+    with: "Loads keys via HttpService:GetSecret, honors retry-after with bounded delays, and scopes OAuth and API keys cleanly.",
   },
   "roblox-testing": {
-    without: "Guesses at fixes and skips reproduction or performance profiling.",
-    with: "Reproduces bugs first, profiles with MicroProfiler and Scene Analysis, and verifies with TestService.",
+    without: "Recommends archived TestEZ, guesses at lag spikes, or misses Studio Network Simulator's 8ms Ideal Fiber baseline.",
+    with: "Uses native Studio TestService first, isolates bottlenecks with MicroProfiler and Scene Analysis, and keeps external tools optional.",
   },
   "roblox-audit": {
-    without: "Skims a few files and misses subtle remote, purchase, save-race, or backdoor bugs.",
-    with: "Maps trust boundaries, traces exploit and save paths end to end, and ranks verified findings.",
+    without: "Skims a few files and misses NaN bypasses, free-model backdoors, failed-load overwrites, or respawn connection leaks.",
+    with: "Maps every trust boundary across Rojo repos or Studio MCP, traces exploit and save paths end to end, and ranks verified findings.",
   },
   "roblox-rojo": {
-    without: "Writes broken default.project.json trees that sync scripts to the wrong services.",
-    with: "Writes valid Rojo 7 project trees with .server/.client conventions and syncback.",
+    without: "Treats experimental two-way plugin sync as source control or writes invalid default.project.json service mappings.",
+    with: "Uses Rojo 7 file conventions, emitLegacyScripts, rojo syncback for Studio exports, and sourcemaps for luau-lsp.",
   },
   "roblox-mcp": {
-    without: "Only sees local files, with no access to the Studio DataModel or playtests.",
-    with: "Connects via official Studio MCP to inspect the DataModel, edit scripts, and playtest.",
+    without: "Drops studio_id across multiple windows, forgets to re-list after close_place, or runs execute_luau against live places.",
+    with: "Targets studio_id explicitly, uses list_place/open_place/save_place cleanly, and pairs Script Sync with playtest verification.",
   },
-};
-
-/* 9x9 dot-matrix glyphs, one per skill. "#" is a lit dot. */
-export const glyphs: Record<string, string[]> = {
-  "roblox": ["..#......", "..##.....", "..###....", "..####...", "..#####..", "..####...", "..###....", "..##.....", "..#......"],
-  "roblox-core": [".........", ".........", "..#...#..", ".#.....#.", "#...#...#", ".#.....#.", "..#...#..", ".........", "........."],
-  "roblox-networking": ["#########", "#.......#", "#.....#.#", "#....#..#", "#.#.#...#", ".#.#...#.", "..#...#..", "...#.#...", "....#...."],
-  "roblox-physics": [".........", ".........", "..####...", ".#....#..", "#########", "#########", ".##...##.", ".##...##.", "........."],
-  "roblox-npcs": [".#######.", "#.......#", "#.##.##.#", "#.##.##.#", "#.......#", "#..###..#", "#.......#", ".#######.", "........."],
-  "roblox-teleport": [".........", ".#...#...", "..#...#..", "...#...#.", "....#...#", "...#...#.", "..#...#..", ".#...#...", "........."],
-  "roblox-user-interfaces": ["#########", "#########", "#.......#", "#.###...#", "#.......#", "#.#####.#", "#.......#", "#.......#", "#########"],
-  "roblox-animation": ["...###...", "...###...", "....#....", ".#######.", "....#....", "....#....", "...#.#...", "..#...#..", ".#.....#."],
-  "roblox-vfx": ["....#....", "....#....", "...###...", "..#####..", "#########", "..#####..", "...###...", "....#....", "....#...."],
-  "roblox-audio": [".........", "....#....", "....#.#..", "..#.#.#..", "..#.#.#.#", "#.#.#.#.#", "#.#.#.#.#", "#.#.#.#.#", "#.#.#.#.#"],
-  "roblox-datastores": [".........", "..#####..", ".#######.", ".........", ".#######.", ".........", ".#######.", "..#####..", "........."],
-  "roblox-gamepasses": [".........", "..#####..", ".#.#.#.#.", "#########", ".#.....#.", "..#...#..", "...#.#...", "....#....", "........."],
-  "roblox-open-cloud": [".........", "....##...", "..##..#..", ".#.....##", "#.......#", "#.......#", ".#######.", ".........", "........."],
-  "roblox-testing": [".#.....#.", "..#...#..", "...###...", "#.#####.#", ".#######.", "#.#####.#", ".#######.", "#..###..#", "........."],
-  "roblox-audit": ["..#####..", ".#.....#.", "#...#...#", "#...#...#", "#..###..#", ".#.....#.", "..#####..", "......##.", ".......##"],
-  "roblox-rojo": [".........", "####.....", "#########", "#.......#", "#.......#", "#.......#", "#.......#", "#########", "........."],
-  "roblox-mcp": ["..#...#..", "..#...#..", ".#######.", ".#######.", ".#######.", "..#####..", "....#....", "....#....", "....#...."],
 };
