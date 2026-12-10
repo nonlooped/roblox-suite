@@ -44,7 +44,7 @@ const isAudit = skill.slug === "roblox-audit";
 // The header carries one sentence; the rest of the overview stays in the meta description.
 const lede = skill.overview.match(/^.*?\.(?=\s|$)/)?.[0] ?? skill.overview;
 const intro = skill.hub
-  ? `It plans the architecture, then hands each part of a task to the specialist skill that owns it. Install the full suite so it has all ${skillCount} to route between.`
+  ? `This is the entry point for multi-system work. It maps out server authority first, then hands each piece to the specialist skill that owns it. Install the full suite so it has all ${skillCount} skills available.`
   : story.when;
 
 // One proof per page: a marked-up sheet, else the audit report, else the problem and fix in words.
@@ -178,14 +178,14 @@ const schema = [
         {
           proof ? (
             <figure class="proof">
-              <figcaption class="proof-caption">{proof.title}. Struck in red pencil and rewritten in blue with the skill's pattern.</figcaption>
+              <figcaption class="proof-caption">{proof.title}. Red marks what agents commonly write; blue shows the fix.</figcaption>
               <div class="sheet-stack">
                 <ProofSheet sheet={proof} />
               </div>
             </figure>
           ) : isAudit ? (
             <figure class="proof">
-              <figcaption class="proof-caption">A sample report. Findings are ranked by severity, and each one names the skill that fixes it.</figcaption>
+              <figcaption class="proof-caption">Sample audit output. Issues are ranked by severity and linked to the skill that covers the fix.</figcaption>
               <div class="sheet-stack">
                 <div class="sheet report">
                   <div class="sheet-head">
@@ -248,7 +248,7 @@ const schema = [
         {
           skill.risk === "critical" && (
             <p class="stakes">
-              <strong>High stakes.</strong> Bugs here can lose player data, break purchases, or open exploits. Review and playtest what your agent writes before you ship it.
+              <strong>High-risk area.</strong> Mistakes here can wipe player saves, break Robux purchases, or open live exploits. Review and playtest any generated code before publishing.
             </p>
           )
         }
@@ -276,9 +276,9 @@ const schema = [
         <p class="doc-note">
           {
             skill.hub ? (
-              <>Leave off <code>--skill</code> to install all {skillCount}, so the hub has every specialist to route to.</>
+              <>Drop <code>--skill</code> to install all {skillCount} skills so the hub can route to every specialist.</>
             ) : (
-              <>Leave off <code>--skill</code> to install all {skillCount}, and the <a href="/skills/roblox/">roblox</a> hub loads this one when a task needs it.</>
+              <>Drop <code>--skill</code> to install the full suite of {skillCount} skills and let the <a href="/skills/roblox/">roblox</a> hub load this one automatically.</>
             )
           }{" "}
           <a href="/install/">Install guide</a>
@@ -346,7 +346,7 @@ const schema = [
             }
           </ol>
           <p class="doc-note">
-            Checked {formatDate(lastChecked)}{skill.sources.some((source) => source.verified_at !== lastChecked) && " unless noted"}. <a href={skillSourceUrl(skill.slug)}>Read the SKILL.md</a> or <a href={reportUrl}>report an inaccuracy</a>.
+            Last checked {formatDate(lastChecked)}{skill.sources.some((source) => source.verified_at !== lastChecked) && " unless noted above"}. <a href={skillSourceUrl(skill.slug)}>View SKILL.md</a> or <a href={reportUrl}>report an inaccuracy</a>.
           </p>
         </div>
       </section>

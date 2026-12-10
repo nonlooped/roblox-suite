@@ -73,7 +73,7 @@ export const heroSheet: Sheet = {
   ],
   notes: [
     {
-      text: "Active free trials return true here. Check `res.Owned` from `GetPassOwnershipAsync` for permanent rewards.",
+      text: "`UserOwnsGamePassAsync` returns true during a free trial. Read `res.Owned` from `GetPassOwnershipAsync` before granting permanent perks.",
       cite: { skill: "roblox-gamepasses", source: 1 },
     },
   ],
@@ -102,7 +102,7 @@ export const sheets: Sheet[] = [
     ],
     notes: [
       {
-        text: "`SetAsync` wipes out whatever another server saved in between. `UpdateAsync` runs a pure transform against the latest value.",
+        text: "`SetAsync` blindly overwrites whatever another server saved between read and write. Use `UpdateAsync` so your change runs against the latest stored value.",
         cite: { skill: "roblox-datastores", source: 4 },
       },
     ],
@@ -127,7 +127,7 @@ export const sheets: Sheet[] = [
     ],
     notes: [
       {
-        text: "Any exploiter can pass 0, a negative price, or NaN. Look prices up on the server and validate every argument.",
+        text: "An exploiter can send 0, a negative number, or NaN. Look up prices on the server and validate every argument from the client.",
         cite: { skill: "roblox-networking", source: 2 },
       },
     ],
@@ -135,7 +135,7 @@ export const sheets: Sheet[] = [
   {
     id: "teleports",
     tab: "Reserved servers",
-    title: "Deprecated reserve and teleport calls",
+    title: "Deprecated reserved-server calls",
     file: "ServerScriptService/Matchmaking.server.luau",
     skill: "roblox-teleport",
     start: 22,
@@ -152,7 +152,7 @@ export const sheets: Sheet[] = [
     ],
     notes: [
       {
-        text: "Both calls are deprecated. Put a server-generated GUID in `ReservedServerId`; first use creates the server, reuse routes players back.",
+        text: "Both methods are deprecated. Pass a server-generated GUID in `ReservedServerId`: the first teleport creates the server, and later calls send players to the same one.",
         cite: { skill: "roblox-teleport", source: 3 },
       },
     ],
@@ -160,7 +160,7 @@ export const sheets: Sheet[] = [
   {
     id: "animation",
     tab: "Animation",
-    title: "Humanoid loading and guessed hit timers",
+    title: "Deprecated loader and hardcoded hit delays",
     file: "StarterPlayerScripts/Sword.client.luau",
     skill: "roblox-animation",
     start: 5,
@@ -176,7 +176,7 @@ export const sheets: Sheet[] = [
     ],
     notes: [
       {
-        text: "`Humanoid:LoadAnimation` is deprecated. Load on `Animator` and trigger hits from a keyframe marker instead of guessing with `task.wait`.",
+        text: "`Humanoid:LoadAnimation` is deprecated. Load tracks on `Animator`, and fire hit checks from a keyframe marker instead of guessing with `task.wait`.",
         cite: { skill: "roblox-animation", source: 1 },
       },
     ],
@@ -185,9 +185,9 @@ export const sheets: Sheet[] = [
 
 /** The routing transcript: one request, the hub, and the specialists it opens. */
 export const routing = {
-  prompt: "Save each player's coins and stop duplicates on rejoin",
+  prompt: "Save player coins and prevent item dupes on rejoin",
   steps: [
-    { kind: "hub", skill: "roblox", text: "reads the request, routes to 2 skills" },
+    { kind: "hub", skill: "roblox", text: "reads the prompt, loads 2 skills" },
     { kind: "route", skill: "roblox-datastores", text: "UpdateAsync, session locking, version recovery" },
     { kind: "route", skill: "roblox-networking", text: "server validation for the coin remote" },
     { kind: "read", skill: "", text: "roblox-datastores/references/best-practices-and-gotchas.md" },
@@ -207,21 +207,21 @@ export const auditSample = [
   {
     severity: "High",
     confidence: "Confirmed",
-    title: "ProcessReceipt returns PurchaseGranted before the grant is saved",
+    title: "ProcessReceipt returns PurchaseGranted before saving the reward",
     location: "Receipts.server.luau:31",
     fix: "roblox-gamepasses",
   },
   {
     severity: "High",
     confidence: "Likely",
-    title: "A failed load falls back to defaults, then saves over the profile",
+    title: "Failed DataStore load falls back to defaults and overwrites the profile",
     location: "PlayerData.server.luau:58",
     fix: "roblox-datastores",
   },
   {
     severity: "Medium",
     confidence: "Possible",
-    title: "CharacterAdded connects Heartbeat without disconnecting on respawn",
+    title: "CharacterAdded binds Heartbeat and never disconnects on respawn",
     location: "Combat.server.luau:22",
     fix: "roblox-testing",
   },

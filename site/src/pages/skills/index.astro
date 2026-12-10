@@ -8,8 +8,8 @@ import { absolute, breadcrumbNode, publisherNode, webPageNode, websiteNode } fro
 const searchText = (entry: (typeof groupedSkills)[number]["entries"][number], group: string) =>
   [entry.copy.name, entry.copy.does, ...entry.copy.asks, entry.slug, entry.oneLiner, group].join(" ").toLowerCase();
 
-const pageTitle = `All ${skillCount} Roblox agent skills, by area | Roblox Suite`;
-const description = `Browse all ${skillCount} Roblox Suite skills: DataStores, remotes, game passes, teleports, UI, physics, audits and more, each with its official sources.`;
+const pageTitle = `All ${skillCount} Roblox agent skills | Roblox Suite`;
+const description = `Browse all ${skillCount} Roblox Suite skills covering DataStores, remotes, monetization, teleports, UI, physics, audits, and more, each linked to official docs.`;
 const schema = [
   publisherNode(),
   websiteNode(),
@@ -43,7 +43,7 @@ const schema = [
       <div class="index-intro">
         <h1 class="index-title">All {skillCount} skills</h1>
         <p class="index-lead">
-          Install them all and the <code>roblox</code> hub loads only what each task needs. Every skill page links the official docs it was checked against.
+          Install the full suite and the <code>roblox</code> hub pulls in only what your current task needs. Every skill page links the official docs it was verified against.
         </p>
       </div>
       <div class="index-facts">
@@ -64,7 +64,7 @@ const schema = [
     <label class="filter">
       <Icon name="search" />
       <span class="sr-only">Filter skills</span>
-      <input type="search" placeholder="Filter by task or API" autocomplete="off" spellcheck="false" data-filter />
+      <input type="search" placeholder="Filter by task, service, or API" autocomplete="off" spellcheck="false" data-filter />
       <kbd class="filter-key" aria-hidden="true">/</kbd>
       <span class="filter-count" aria-live="polite"><span data-count>{skillCount}</span> shown</span>
     </label>
@@ -90,7 +90,7 @@ const schema = [
     }
 
     <p class="no-match" role="status" hidden data-empty>
-      No skill matches that. Try a service name like <code>DataStoreService</code> or a task like <code>teleport</code>.
+      No matching skills. Try a service like <code>DataStoreService</code> or a task like <code>teleport</code>.
     </p>
   </div>
 </Base>

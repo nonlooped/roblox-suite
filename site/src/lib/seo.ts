@@ -8,7 +8,7 @@ import { repoUrl, skillCount } from "../data/catalog";
 
 export const siteName = "Roblox Suite";
 export const siteUrl = "https://roblox.nonlooped.xyz/";
-export const siteDescription = `${skillCount} open-source Roblox Engine skills that keep AI coding agents on current, server-safe Luau, each verified against official Roblox Creator Hub docs.`;
+export const siteDescription = `${skillCount} open-source Roblox Engine skills that keep AI coding agents on current, server-safe Luau, backed by official Creator Hub docs.`;
 
 export const ids = {
   website: `${siteUrl}#website`,

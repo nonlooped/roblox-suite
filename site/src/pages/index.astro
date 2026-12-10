@@ -12,7 +12,7 @@ import { ids, publisherNode, softwareNode, webPageNode, websiteNode } from "../l
 const title = "Roblox Engine skills for AI coding agents";
 const words = title.split(" ");
 const pageTitle = "Roblox Suite: Roblox Engine skills for AI coding agents";
-const description = `${skillCount} open-source Roblox Engine skills that keep Claude Code, Cursor, Codex and other agents on current, server-safe Luau. Installed ${bakedInstalls} times.`;
+const description = `${skillCount} open-source Roblox Engine skills that keep Claude Code, Cursor, Codex, and other agents on current, server-safe Luau. ${bakedInstalls} installs.`;
 
 const schema = [
   publisherNode(),
@@ -38,7 +38,7 @@ const schema = [
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="lead hero-lead">
-            {skillCount} skills that keep your agent off deprecated APIs, client-trust exploits, and save-losing DataStore races, each verified against official Creator Hub docs.
+            {skillCount} skills built from current Roblox Creator Hub docs. They keep your agent off deprecated APIs, broken remotes, and DataStore bugs that slip past playtesting.
           </p>
 
           <ul class="stats" aria-label="Live project numbers">
@@ -79,7 +79,7 @@ const schema = [
         <h2 id="corrections-title">The Roblox bugs agents still&nbsp;ship</h2>
         <div class="head-side">
           <p class="lead">
-            Training data lags behind the Roblox Engine. Each skill carries the current API, why the old pattern breaks in production, and the Creator Hub doc that proves it.
+            Model training data lags behind the Roblox Engine. Each skill replaces outdated patterns with current APIs, backed by links to the Creator Hub docs.
           </p>
           <a class="arrow-link" href="/skills/"><span>Browse all {skillCount} skills</span><Icon name="arrow-right" /></a>
         </div>
@@ -128,9 +128,9 @@ const schema = [
         <h2 id="works-title">Works with the agent you already&nbsp;use</h2>
         <div class="head-side">
           <p class="lead">
-            Install once per project or globally. Describe what you are building in plain English and the <code>roblox</code> hub loads only the matching skills, keeping agent context clean.
+            Install once per project or globally. Ask for what you need normally, and the <code>roblox</code> hub pulls in only the skills that apply so your context window stays lean.
           </p>
-          <a class="arrow-link" href="/install/"><span>Install guide for every agent</span><Icon name="arrow-right" /></a>
+          <a class="arrow-link" href="/install/"><span>Read the install guide</span><Icon name="arrow-right" /></a>
         </div>
       </div>
 
@@ -174,13 +174,13 @@ const schema = [
   <section class="closing" aria-labelledby="closing-title">
     <div class="wrap closing-inner">
       <h2 id="closing-title" class="closing-title">
-        Give your agent the Roblox docs it&nbsp;is&nbsp;<span class="pen-under" data-pen="under">missing</span>.
+        Give your agent the Roblox docs&nbsp;it's&nbsp;<span class="pen-under" data-pen="under">missing</span>.
       </h2>
       <div class="closing-actions">
         <CopyCommand command={installCommand} size="lg" />
         <a class="closing-star" href={repoUrl} data-star-link aria-label={`Star Roblox Suite on GitHub, ${bakedStars} stars`}>
           <svg class="closing-star-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 9.93 5.66l4.32.63-3.13 3.05.74 4.3L8 11.61l-3.86 2.03.74-4.3-3.13-3.05 4.32-.63Z" /></svg>
-          <span>Star it on GitHub</span>
+          <span>Star on GitHub</span>
           <span class="closing-star-count tnum" data-stat="stars">{bakedStars}</span>
         </a>
       </div>
