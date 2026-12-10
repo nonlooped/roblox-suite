@@ -5,12 +5,6 @@ last_reviewed: 2026-11-16
 
 # TeleportOptions and TeleportAsyncResult
 
-> The November 2026 GUID routing migration is experimental pending a second human review and Studio integration tests.
-
-> The `ForcePublicServer` guidance is experimental pending a second human review and published-experience verification.
-
-> The September 2026 teleport value-type, GUI-reference, and arrival-confirmation corrections are experimental guidance pending a second human review. Test cross-place behavior in a published test experience.
-
 **Official sources:**
 - https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportOptions
 - https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportAsyncResult

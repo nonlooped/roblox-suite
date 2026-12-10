@@ -31,8 +31,6 @@ For external sales on the game page Store tab: go to the pass → Sales → enab
 
 ## Prompt purchases and grant benefits
 
-> Free-trial guidance and the updated helper are experimental pending a second human review and Studio integration tests. Roblox documents availability for enabled passes starting December 2, 2026.
-
 - Prompt from the client; keep all grants and access checks for gameplay on the server.
 - Use `GetPassOwnershipAsync(player, passId).Owned` for paid ownership and for the shop's **Owned** label. A trial user must still be able to buy the pass.
 - Use `UserOwnsGamePassAsync` as a temporary access check at the point of use. It returns `true` for owners and active trials; do not cache it for the session or persist it.

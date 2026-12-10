@@ -5,8 +5,6 @@ last_reviewed: 2026-06-17
 
 # Open Cloud authentication and keys
 
-> The September 2026 OAuth registration section is experimental guidance pending a second human review; the linked official registration requirements remain authoritative.
-
 **Official source:** https://create.roblox.com/docs/en-us/cloud/auth/api-keys
 
 ## Three auth models

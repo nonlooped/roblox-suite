@@ -5,8 +5,6 @@ last_reviewed: 2026-10-17
 
 # Best practices and common gotchas
 
-> The September 2026 request-scheduling, serialization, and session-locking corrections below are experimental guidance pending a second human review. They follow the linked official sources; the suite does not provide a tested session-lock implementation.
-
 Synthesized from the official "Best practices for data stores" page + all the error codes, limits, versioning, caching, and class reference material.
 
 ## Official general best practices
