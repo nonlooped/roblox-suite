@@ -1,6 +1,6 @@
 ---
 read_when: "Choose events versus functions or define communication payloads"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-10
 ---
 
 # Remote and bindable patterns
@@ -28,6 +28,10 @@ end)
 - `FireAllClients(...)` for everyone
 - To target a specific subset of players, iterate over the desired players and call `FireClient` on each; there are no built-in variants for specific player lists.
 
+## UnreliableRemoteEvent (ephemeral high-frequency updates)
+
+Use `UnreliableRemoteEvent` for fast, loss-tolerant updates such as aim vectors, VR hand poses, or cosmetic hints. Payloads are unordered, may drop under congestion, and have a **1,000-byte compressed limit** (oversized calls drop silently in live servers and warn in Studio). Pack dense numeric fields into a Luau `buffer` if payloads grow close to 1,000 bytes, and keep authoritative economy, inventory, or hit-confirmation messages on `RemoteEvent`.
+
 ## RemoteFunction (request-response)
 
 Use sparingly because it yields the caller.
@@ -38,7 +42,7 @@ Good for:
 
 Bad for frequent or performance-critical traffic.
 
-> **Critical warning:** `RemoteFunction:InvokeClient` yields the server until the targeted client returns a value. A hostile or lagging client can leave the invocation pending and hang the server indefinitely. Avoid server→client invocation; if you must use it, enforce a timeout and treat the client as untrusted.
+> **Timeout caveat:** `RemoteFunction:InvokeClient` yields the server until the targeted client returns a value. A hostile or lagging client can leave the invocation pending and hang the server thread indefinitely. Avoid server→client invocation; if unavoidable, enforce a timeout and treat the return value as untrusted.
 
 On the server, wrap `OnServerInvoke` handlers in `pcall` so an error in your validation logic does not propagate to the invoking client (which could leak internals or cause unexpected client-side failures).
 
@@ -66,10 +70,10 @@ Excellent for clean event-driven architecture within one side of the client/serv
 Validate every argument from the client before using it.
 
 ```lua
--- Type and bounds checks
+-- Type and bounds checks (reject NaN and inf)
 local function sanitizeDamage(amount: unknown): number
     if typeof(amount) ~= "number" then return 0 end
-    if amount ~= amount then return 0 end -- NaN check
+    if amount ~= amount or math.abs(amount) == math.huge then return 0 end
     return math.clamp(amount, 0, 100)
 end
 

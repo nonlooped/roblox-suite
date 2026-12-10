@@ -195,17 +195,17 @@
         {
           "label": "Client-server model",
           "url": "https://create.roblox.com/docs/projects/client-server",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Security tactics",
           "url": "https://create.roblox.com/docs/scripting/security/security-tactics",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "critical",
@@ -219,7 +219,7 @@
           }
         ]
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-datastores",
@@ -249,27 +249,27 @@
         {
           "label": "Data stores",
           "url": "https://create.roblox.com/docs/cloud-services/data-stores",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Versioning, listing & caching",
           "url": "https://create.roblox.com/docs/cloud-services/data-stores/versioning-listing-and-caching",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Error codes & limits",
           "url": "https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits",
-          "verified_at": "2026-10-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Best practices",
           "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
-          "verified_at": "2026-10-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Engine API Reference",
           "url": "https://create.roblox.com/docs/reference/engine",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "critical",
@@ -283,7 +283,7 @@
           }
         ]
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-user-interfaces",
@@ -521,17 +521,17 @@
         {
           "label": "Passes (monetization)",
           "url": "https://create.roblox.com/docs/en-us/production/monetization/passes",
-          "verified_at": "2026-11-20"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Creator Rewards",
           "url": "https://create.roblox.com/docs/en-us/creator-rewards",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Robux transfers",
           "url": "https://create.roblox.com/docs/en-us/production/monetization/robux-transfers",
-          "verified_at": "2026-07-16"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "critical",
@@ -545,7 +545,7 @@
           }
         ]
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-open-cloud",
@@ -575,42 +575,42 @@
         {
           "label": "Open Cloud",
           "url": "https://create.roblox.com/docs/en-us/cloud",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "API keys",
           "url": "https://create.roblox.com/docs/en-us/cloud/auth/api-keys",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "OAuth2 overview",
           "url": "https://create.roblox.com/docs/cloud/auth/oauth2-overview",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "HttpService (in-experience)",
           "url": "https://create.roblox.com/docs/en-us/cloud-services/http-service",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Secrets",
           "url": "https://create.roblox.com/docs/en-us/cloud-services/secrets",
-          "verified_at": "2026-06-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Rate limits",
           "url": "https://create.roblox.com/docs/en-us/cloud/reference/rate-limits",
-          "verified_at": "2026-07-16"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Data store error codes & limits (v2 shared budgets)",
           "url": "https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits",
-          "verified_at": "2026-08-18"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "Open Cloud Data Stores throttling (legacy v1)",
           "url": "https://create.roblox.com/docs/cloud/guides/data-stores/throttling",
-          "verified_at": "2026-07-20"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "critical",
@@ -624,7 +624,7 @@
           }
         ]
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-teleport",
@@ -655,22 +655,22 @@
         {
           "label": "Teleport",
           "url": "https://create.roblox.com/docs/en-us/projects/teleport",
-          "verified_at": "2026-11-16"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "TeleportService",
           "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportService",
-          "verified_at": "2026-10-17"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "TeleportOptions",
           "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportOptions",
-          "verified_at": "2026-11-20"
+          "verified_at": "2026-12-10"
         },
         {
           "label": "TeleportAsyncResult",
           "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportAsyncResult",
-          "verified_at": "2026-11-16"
+          "verified_at": "2026-12-10"
         }
       ],
       "risk": "critical",
@@ -684,7 +684,7 @@
           }
         ]
       },
-      "last_changed_at": "2026-11-20"
+      "last_changed_at": "2026-12-10"
     },
     {
       "slug": "roblox-rojo",
