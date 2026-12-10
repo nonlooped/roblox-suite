@@ -21,7 +21,7 @@
 - Pruned 20 untested `experimental` `.lua` scripts and standardized the 5 kept critical modules (`SafeDataStore.luau`, `RateLimiter.luau`, `PassPurchaseHelper.luau`, `TeleportHelper.luau`, `OpenCloudRequest.luau`) on `.luau` with `reviewed` maturity.
 - Audited and hardened all 5 critical modules (fixing budget-timeout `unknown` preservation and transform error rejection in `SafeDataStore`, fractional action cap validation in `RateLimiter`, prompt debouncing and unconditional ownership re-verification in `PassPurchaseHelper`, forward-only state transitions in `TeleportHelper`, and stale-response cleanup plus a 30s server retry cap in `OpenCloudRequest`).
 - Added a headless Lune test harness (`tests/lune/RobloxMock.luau`, `tests/lune/run.luau`), `PassPurchaseHelper.spec.luau`, and `lune@0.11.1` in `rokit.toml` and CI (40/40 cases + 5/5 portable `RunRegressionTests.server.luau` pass).
-- Updated `REVIEW_POLICY.md` for verifiable solo maintenance, refreshed vendored `types/globalTypes.None.d.luau` (`2026-12-10`), wired `generate-catalog-artifacts.mjs --check` and `check-hub-refs.mjs` into CI, authenticated `rokit` installation in CI without caching credentials, and applied site/action dependency updates (superseding Dependabot #90-#95).
+- Updated `REVIEW_POLICY.md` for verifiable solo maintenance, refreshed vendored `types/globalTypes.None.d.luau` (`2026-12-10`), wired `generate-catalog-artifacts.mjs --check` and `check-hub-refs.mjs` into CI, authenticated `rokit` installation in CI without caching credentials, applied site/action dependency updates (superseding Dependabot #90-#95), and resolved Dependabot `css-what` security alerts (`#34-#36`) in `site/`.
 
 ### Website (`roblox.nonlooped.xyz`)
 
