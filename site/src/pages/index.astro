@@ -5,36 +5,26 @@ import Agents from "../components/Agents.astro";
 import CopyCommand from "../components/CopyCommand.astro";
 import Icon from "../components/Icon.astro";
 import ProofSheet from "../components/ProofSheet.astro";
-import StarButton from "../components/StarButton.astro";
-import { groupedSkills, installCommand, skillCount, skillInstallCommand, skillNumber, totalSources } from "../data/catalog";
-import { auditSample, heroSheet, routing, sheets, stats } from "../data/site";
+import { installCommand, skillCount } from "../data/catalog";
+import { bakedInstalls, bakedStars, heroSheet, routing, sheets, stats } from "../data/site";
+import { ids, publisherNode, softwareNode, webPageNode, websiteNode } from "../lib/seo";
 
 const title = "Roblox Engine skills for AI coding agents";
 const words = title.split(" ");
+const pageTitle = "Roblox Suite: Roblox Engine skills for AI coding agents";
+const description = `${skillCount} open-source Roblox Engine skills that keep Claude Code, Cursor, Codex and other agents on current, server-safe Luau. Installed ${bakedInstalls} times.`;
 
-const passes = [
-  "Backdoors and remote trust",
-  "Purchases and receipts",
-  "Saves and sessions",
-  "Teleports and cross-server",
-  "Memory and connection leaks",
-  "Deprecated or invented APIs",
+const schema = [
+  publisherNode(),
+  websiteNode(),
+  softwareNode(),
+  { ...webPageNode("/", pageTitle, description), about: { "@id": ids.software }, primaryImageOfPage: "https://roblox.nonlooped.xyz/og.png" },
 ];
 ---
 
-<Base
-  page="home"
-  title="Roblox Suite: Roblox Engine skills for AI coding agents"
-  description={`${skillCount} open-source Roblox Engine skills that keep Claude Code, Cursor, Codex and other agents on current, server-safe Luau. Installed ${stats.installs} times.`}
->
+<Base page="home" title={pageTitle} description={description} schema={schema}>
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
-      <a class="notice" href="/skills/roblox-audit/">
-        <span class="tag tag--blue">New</span>
-        <span class="notice-text"><code>roblox-audit</code> scans your repo or Studio place for exploits, dupes, and leaks</span>
-        <Icon name="arrow-right" />
-      </a>
-
       <h1 id="hero-title" class="display hero-title">
         {
           words.map((word, index) => (
@@ -48,11 +38,28 @@ const passes = [
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="lead hero-lead">
-            {skillCount} vanilla Roblox Engine skills verified against official Creator Hub docs. Keep your agent off deprecated APIs, client-trust exploits, and save-losing DataStore races. Installed <a class="link" href={stats.installsUrl}>{stats.installs} times</a>.
+            {skillCount} skills that teach your agent the current Roblox Engine, each verified against official Creator Hub docs. Keep it off deprecated APIs, client-trust exploits, and save-losing DataStore races.
           </p>
+
+          <ul class="stats" aria-label="Live project numbers">
+            <li>
+              <a class="stat" href={stats.installsUrl} data-stat-card>
+                <span class="stat-value tnum" data-stat="installs">{bakedInstalls}</span>
+                <span class="stat-label">Skill installs</span>
+                <span class="stat-source"><span class="stat-dot" aria-hidden="true"></span>skills.sh<Icon name="arrow-up-right" /></span>
+              </a>
+            </li>
+            <li>
+              <a class="stat" href={stats.starsUrl} data-stat-card>
+                <span class="stat-value tnum" data-stat="stars">{bakedStars}</span>
+                <span class="stat-label">GitHub stars</span>
+                <span class="stat-source"><span class="stat-dot" aria-hidden="true"></span>GitHub<Icon name="arrow-up-right" /></span>
+              </a>
+            </li>
+          </ul>
+
           <div class="hero-actions">
             <CopyCommand command={installCommand} size="lg" />
-            <StarButton />
           </div>
           <div class="hero-agents">
             <span class="label">Works with</span>
@@ -73,9 +80,12 @@ const passes = [
     <div class="wrap">
       <div class="section-head">
         <h2 id="corrections-title">The Roblox bugs agents still&nbsp;ship</h2>
-        <p class="lead">
-          Training data lags behind the Roblox Engine. Each skill carries the current API, why the old pattern breaks in production, and the Creator Hub doc that proves it.
-        </p>
+        <div class="head-side">
+          <p class="lead">
+            Training data lags behind the Roblox Engine. Each skill carries the current API, why the old pattern breaks in production, and the Creator Hub doc that proves it.
+          </p>
+          <a class="arrow-link" href="/skills/"><span>Browse all {skillCount} skills</span><Icon name="arrow-right" /></a>
+        </div>
       </div>
 
       <div class="corrections-grid">
@@ -113,100 +123,6 @@ const passes = [
     </div>
   </section>
 
-  <section class="section suite section--paper" id="skills" aria-labelledby="suite-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="suite-title">All {skillCount} skills</h2>
-        <div class="suite-intro">
-          <p class="lead">
-            The <code>roblox</code> hub reads your request and pulls in only the skills that apply. Every skill targets vanilla Roblox Engine APIs and cites {totalSources} dated official sources.
-          </p>
-          <a class="arrow-link" href="/skills/"><span>Browse every skill</span><Icon name="arrow-right" /></a>
-        </div>
-      </div>
-
-      <div class="parts">
-        {
-          groupedSkills.map((group) => (
-            <div class="parts-group">
-              <div class="parts-label">
-                <h3>{group.title}</h3>
-                <p>{group.description}</p>
-              </div>
-              <ul class="parts-rows">
-                {group.entries.map((entry) => (
-                  <li>
-                    <a class="part" href={`/skills/${entry.slug}/`}>
-                      <span class="part-no">{skillNumber(entry.slug)}</span>
-                      <span class="part-id">
-                        <span class="part-name">{entry.copy.name}</span>
-                        <code class="part-slug">{entry.slug}</code>
-                      </span>
-                      <span class="part-does">{entry.copy.does}</span>
-                      <span class="part-meta">
-                        {entry.hub && <span class="tag tag--line">Start here</span>}
-                        {entry.slug === "roblox-audit" && <span class="tag tag--blue">New</span>}
-                      </span>
-                      <Icon name="arrow-right" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section audit" id="audit" aria-labelledby="audit-title">
-    <div class="wrap audit-grid">
-      <div class="audit-copy">
-        <h2 id="audit-title">Audit your place before exploiters&nbsp;do</h2>
-        <p class="lead">
-          <code>roblox-audit</code> runs against a Rojo repo or a live Studio place over MCP. It maps trust boundaries, traces remotes, receipts, saves, and teleports, ranks only findings it can verify, and routes every fix to the skill that owns it.
-        </p>
-        <ul class="audit-passes">
-          {passes.map((pass) => <li>{pass}</li>)}
-        </ul>
-        <div class="audit-actions">
-          <CopyCommand command={skillInstallCommand("roblox-audit")} label="Copy roblox-audit install command" />
-          <a class="arrow-link arrow-link--paper" href="/skills/roblox-audit/"><span>How the audit works</span><Icon name="arrow-right" /></a>
-        </div>
-      </div>
-
-      <div class="audit-report">
-        <div class="sheet-stack">
-          <div class="sheet report">
-            <div class="sheet-head">
-              <span class="sheet-file">roblox-audit <span class="sheet-dir">sample report</span></span>
-              <span class="report-count">{auditSample.length} findings</span>
-            </div>
-            <ol class="findings">
-              {
-                auditSample.map((finding) => (
-                  <li class="finding">
-                    <span class={`sev sev--${finding.severity.toLowerCase()}`}>{finding.severity}</span>
-                    <div class="finding-body">
-                      <p class="finding-title">{finding.title}</p>
-                      <p class="finding-meta">
-                        <code>{finding.location}</code>
-                        <span>
-                          fix with <a href={`/skills/${finding.fix}/`}>{finding.fix}</a>
-                        </span>
-                      </p>
-                    </div>
-                    <span class="finding-conf">{finding.confidence}</span>
-                  </li>
-                ))
-              }
-            </ol>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section works" aria-labelledby="works-title">
     <div class="wrap works-grid">
       <div class="works-copy">
@@ -215,6 +131,7 @@ const passes = [
           Install once per project or globally. Describe what you are building in plain English and the <code>roblox</code> hub loads only the matching skills, keeping agent context clean.
         </p>
         <Agents variant="wall" />
+        <a class="arrow-link works-link" href="/install/"><span>Install guide for every agent</span><Icon name="arrow-right" /></a>
       </div>
 
       <div class="works-session">

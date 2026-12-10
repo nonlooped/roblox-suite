@@ -13,7 +13,7 @@ document.addEventListener("click", async (event) => {
     await navigator.clipboard.writeText(button.dataset.copy!);
   } catch {
     copied = false;
-    const source = button.closest(".cmd, .prompt")?.querySelector("code, [data-copy-source]");
+    const source = button.closest(".cmd, .prompt, [data-copy-scope]")?.querySelector("code, [data-copy-source]");
     if (source) getSelection()?.selectAllChildren(source);
   }
   button.classList.toggle("is-copied", copied);
@@ -116,4 +116,157 @@ if (header) {
   const update = () => root.classList.toggle("is-scrolled", scrollY > 8);
   addEventListener("scroll", update, { passive: true });
   update();
+}
+
+/*
+ * Theme: follows the device until the visitor picks the other one. Picking the
+ * theme the device already uses clears the pin, so the site follows it again.
+ */
+type Theme = "light" | "dark";
+const THEME_KEY = "roblox-suite:theme";
+const THEME_COLOR: Record<Theme, string> = { light: "#e6e4de", dark: "#161512" };
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+const systemTheme = (): Theme => (darkQuery.matches ? "dark" : "light");
+const currentTheme = (): Theme => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : systemTheme());
+const themeToggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+
+const syncThemeToggle = () => {
+  if (!themeToggle) return;
+  const label = `Switch to ${currentTheme() === "dark" ? "light" : "dark"} theme`;
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.title = label;
+};
+
+const setTheme = (theme: Theme) => {
+  const pinned = theme !== systemTheme();
+  if (pinned) root.dataset.theme = theme;
+  else delete root.dataset.theme;
+  try {
+    if (pinned) localStorage.setItem(THEME_KEY, theme);
+    else localStorage.removeItem(THEME_KEY);
+  } catch {
+    /* Storage blocked: the choice lasts for this page only. */
+  }
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const own: Theme = meta.media.includes("dark") ? "dark" : "light";
+    meta.content = THEME_COLOR[pinned ? theme : own];
+  }
+  syncThemeToggle();
+};
+
+themeToggle?.addEventListener("click", () => setTheme(currentTheme() === "dark" ? "light" : "dark"));
+darkQuery.addEventListener("change", syncThemeToggle);
+syncThemeToggle();
+
+/*
+ * Live counts: GitHub stars and skills.sh installs. The page ships baked-in
+ * floors; a cached copy (15 minutes) applies at once, then /api/stats refreshes
+ * in the background. Without the endpoint (local dev), stars come straight from
+ * the GitHub API and installs keep their baked-in value.
+ */
+interface LiveStats {
+  installs: number | null;
+  stars: number | null;
+  at: number;
+}
+
+const STATS_KEY = "roblox-suite:stats";
+const STATS_TTL = 15 * 60 * 1000;
+const GITHUB_REPO_API = "https://api.github.com/repos/nonlooped/roblox-suite";
+const countFormat = new Intl.NumberFormat("en-US");
+const isCount = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
+
+const readStats = (): LiveStats | null => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STATS_KEY) ?? "null");
+    if (!parsed || typeof parsed.at !== "number") return null;
+    return { installs: isCount(parsed.installs) ? parsed.installs : null, stars: isCount(parsed.stars) ? parsed.stars : null, at: parsed.at };
+  } catch {
+    return null;
+  }
+};
+
+const writeStats = (value: LiveStats) => {
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify(value));
+  } catch {
+    /* Storage blocked: the next visit fetches again. */
+  }
+};
+
+const applyStats = (value: LiveStats) => {
+  for (const key of ["installs", "stars"] as const) {
+    const count = value[key];
+    if (!isCount(count)) continue;
+    const text = countFormat.format(count);
+    for (const node of document.querySelectorAll<HTMLElement>(`[data-stat="${key}"]`)) {
+      if (node.textContent !== text) node.textContent = text;
+      node.closest<HTMLElement>("[data-stat-card]")?.setAttribute("data-live", "");
+    }
+  }
+  if (isCount(value.stars)) {
+    const label = `Star Roblox Suite on GitHub, ${countFormat.format(value.stars)} stars`;
+    for (const link of document.querySelectorAll("[data-star-link]")) link.setAttribute("aria-label", label);
+  }
+};
+
+const getJson = async (url: string): Promise<Record<string, unknown>> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch(url, { signal: controller.signal, headers: { accept: "application/json" } });
+    if (!response.ok || !response.headers.get("content-type")?.includes("json")) throw new Error(`${url}: ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const refreshStats = async (previous: LiveStats | null) => {
+  let installs: number | null = null;
+  let stars: number | null = null;
+  try {
+    const live = await getJson("/api/stats/");
+    if (isCount(live.installs)) installs = live.installs;
+    if (isCount(live.stars)) stars = live.stars;
+  } catch {
+    /* No endpoint here; fall through to GitHub for stars. */
+  }
+  if (stars === null) {
+    try {
+      const repo = await getJson(GITHUB_REPO_API);
+      if (isCount(repo.stargazers_count)) stars = repo.stargazers_count;
+    } catch {
+      /* Rate-limited or offline: keep what the page already shows. */
+    }
+  }
+  const next: LiveStats = { installs: installs ?? previous?.installs ?? null, stars: stars ?? previous?.stars ?? null, at: Date.now() };
+  if (installs === null && stars === null) return;
+  writeStats(next);
+  applyStats(next);
+};
+
+if (document.querySelector("[data-stat]")) {
+  const cached = readStats();
+  if (cached) applyStats(cached);
+  if (!cached || Date.now() - cached.at > STATS_TTL) {
+    const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
+    idle(() => void refreshStats(cached));
+  }
+}
+
+/* Skill docs: the sidebar folds into a toggle on narrow screens. */
+const side = document.querySelector<HTMLElement>("[data-side]");
+if (side) {
+  const toggle = side.querySelector<HTMLButtonElement>("[data-side-toggle]");
+  toggle?.addEventListener("click", () => {
+    const open = side.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  // On wide screens the list scrolls on its own; bring the current skill into view.
+  const list = side.querySelector<HTMLElement>("[data-side-list]");
+  const active = list?.querySelector<HTMLElement>("[aria-current=page]");
+  if (list && active && list.scrollHeight > list.clientHeight) {
+    list.scrollTop = active.offsetTop - list.clientHeight / 2 + active.offsetHeight / 2;
+  }
 }

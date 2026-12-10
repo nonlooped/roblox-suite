@@ -3,12 +3,15 @@ import Base from "../../layouts/Base.astro";
 import "../../styles/skills.css";
 import CopyCommand from "../../components/CopyCommand.astro";
 import Icon from "../../components/Icon.astro";
+import ProofSheet from "../../components/ProofSheet.astro";
 import { exampleStatusCopy } from "../../data/copy";
 import { skillStory } from "../../data/plain";
+import { auditSample, heroSheet, sheets } from "../../data/site";
 import {
   fileSourceUrl,
   formatDate,
   getEntry,
+  groupedSkills,
   groupOf,
   installCommand,
   orderedSkills,
@@ -21,6 +24,7 @@ import {
   skills,
   withCode,
 } from "../../data/catalog";
+import { absolute, breadcrumbNode, ids, publisherNode, webPageNode, websiteNode } from "../../lib/seo";
 
 export function getStaticPaths() {
   return skills.map((skill) => ({ params: { slug: skill.slug } }));
@@ -31,26 +35,116 @@ const skill = getEntry(slug!);
 const { copy } = skill;
 const story = skillStory[skill.slug];
 const group = groupOf(skill.slug);
-const others = group.entries.filter((entry) => entry.slug !== skill.slug);
 const references = skillReferences(skill.slug);
 const exampleFiles = skill.examples.files;
 const position = orderedSkills.findIndex((entry) => entry.slug === skill.slug);
 const previous = orderedSkills[(position - 1 + orderedSkills.length) % orderedSkills.length];
 const next = orderedSkills[(position + 1) % orderedSkills.length];
 const lastChecked = skill.sources.map((source) => source.verified_at).reduce((a, b) => (a > b ? a : b));
-const stakes = { critical: "High (data, Robux, or exploits)", medium: "Medium", lower: "Lower" }[skill.risk] ?? skill.risk;
-const exampleLabel = skill.examples.status === "none" ? "None" : exampleStatusCopy[skill.examples.status]?.label;
+const stakes = { critical: "High stakes", medium: "Medium stakes", lower: "Lower stakes" }[skill.risk] ?? skill.risk;
 const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, "");
+const isAudit = skill.slug === "roblox-audit";
+
+// Proof for the Problem and Fix comparison: a marked-up sheet when one exists.
+const proof = [heroSheet, ...sheets].find((sheet) => sheet.skill === skill.slug);
+
+// Related: the hub, the rest of the group, then the skills this one hands fixes to.
+const relatedSlugs = [
+  ...(skill.hub ? [] : ["roblox"]),
+  ...group.entries.map((entry) => entry.slug),
+  ...(isAudit ? auditSample.map((finding) => finding.fix) : []),
+  ...(skill.hub ? orderedSkills.map((entry) => entry.slug) : []),
+].filter((value, index, all) => value !== skill.slug && all.indexOf(value) === index);
+const related = relatedSlugs.slice(0, skill.hub ? 8 : 6).map(getEntry);
+
+const [mainAsk, ...moreAsks] = copy.asks;
+const toc = [
+  { id: "try", label: "Try it" },
+  { id: "how", label: "How it works" },
+  { id: "related", label: "Related skills" },
+  { id: "install", label: "Install & sources" },
+];
+
+const path = `/skills/${skill.slug}/`;
+const pageTitle = `${copy.name}: ${skill.slug} skill for AI agents | Roblox Suite`;
+// Keep the snippet within about 160 characters: drop the source count when it would run over.
+const withSources = `${skill.overview} Checked against ${skill.sources.length} official Roblox sources.`;
+const description = withSources.length <= 160 ? withSources : skill.overview;
+const schema = [
+  publisherNode(),
+  websiteNode(),
+  webPageNode(path, pageTitle, description),
+  breadcrumbNode(path, [
+    { name: "Home", path: "/" },
+    { name: "Skills", path: "/skills/" },
+    { name: copy.name, path },
+  ]),
+  {
+    "@type": "TechArticle",
+    "@id": `${absolute(path)}#article`,
+    headline: `${copy.name}: the ${skill.slug} skill`,
+    alternativeHeadline: skill.displayTitle,
+    description,
+    url: absolute(path),
+    mainEntityOfPage: { "@id": `${absolute(path)}#webpage` },
+    image: absolute("/og.png"),
+    inLanguage: "en",
+    datePublished: skill.created_at,
+    dateModified: skill.last_changed_at,
+    articleSection: group.title,
+    keywords: [skill.slug, "Roblox", "Luau", "AI coding agent", copy.name].join(", "),
+    author: { "@id": ids.publisher },
+    publisher: { "@id": ids.publisher },
+    isPartOf: { "@id": ids.website },
+    about: { "@type": "SoftwareSourceCode", name: skill.slug, codeRepository: skillSourceUrl(skill.slug), programmingLanguage: "Luau" },
+    citation: skill.sources.map((source) => ({ "@type": "CreativeWork", name: source.label, url: source.url })),
+  },
+];
 ---
 
 <Base
   page="skill"
-  title={`${copy.name} skill (${skill.slug}) | Roblox Suite`}
-  description={`${copy.does}. ${skill.overview} Checked against ${skill.sources.length} official Roblox sources.`}
+  title={pageTitle}
+  description={description}
+  ogType="article"
+  published={skill.created_at}
+  modified={skill.last_changed_at}
+  section={group.title}
+  schema={schema}
 >
-  <article>
-    <header class="skill-hero">
-      <div class="wrap">
+  <div class="wrap docs">
+    <aside class="side" aria-label="All skills" data-side>
+      <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-list" data-side-toggle>
+        <span class="side-toggle-text">
+          <span class="label">All {skillCount} skills</span>
+          <span class="side-toggle-current">{copy.name}</span>
+        </span>
+        <svg class="side-toggle-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </button>
+      <nav class="side-list" id="side-list" aria-label="Skills by group" data-side-list>
+        {
+          groupedSkills.map((entryGroup) => (
+            <div class="side-group">
+              <p class="side-group-title">{entryGroup.title}</p>
+              <ul>
+                {entryGroup.entries.map((entry) => (
+                  <li>
+                    <a class="side-link" href={`/skills/${entry.slug}/`} aria-current={entry.slug === skill.slug ? "page" : undefined}>
+                      <span class="side-no">{skillNumber(entry.slug)}</span>
+                      <span class="side-name">{entry.copy.name}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        <a class="side-all" href="/skills/"><span>Browse the index</span><Icon name="arrow-right" /></a>
+      </nav>
+    </aside>
+
+    <article class="doc">
+      <header class="doc-head">
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol>
             <li><a href="/skills/">Skills</a></li>
@@ -58,82 +152,57 @@ const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, 
             <li aria-current="page"><span>{copy.name}</span></li>
           </ol>
         </nav>
+        <h1 class="doc-title">{copy.name}</h1>
+        <p class="doc-slug"><code>{skill.slug}</code><span>Skill {skillNumber(skill.slug)} of {skillCount}</span></p>
+        <p class="doc-lede">{skill.overview}</p>
+        <ul class="doc-facts" aria-label="Skill facts">
+          <li class:list={{ "fact--risk": skill.risk === "critical" }}>{stakes}</li>
+          <li>{skill.sources.length} official sources</li>
+          <li>Checked {formatDate(lastChecked)}</li>
+          {skill.examples.status !== "none" && <li>{exampleStatusCopy[skill.examples.status]?.label} example</li>}
+        </ul>
+        <nav class="toc" aria-label="On this page">
+          <span class="toc-label">On this page</span>
+          <ol>
+            {toc.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}
+          </ol>
+        </nav>
+      </header>
 
-        <div class="skill-hero-grid">
-          <div class="skill-intro">
-            <p class="skill-count label">Skill {skillNumber(skill.slug)} of {skillCount}</p>
-            <h1 class="skill-title">{copy.name}</h1>
-            <p class="lead">{skill.overview}</p>
-            <div class="skill-install">
-              <CopyCommand command={skillInstallCommand(skill.slug)} label={`Copy install command for ${skill.slug}`} />
-              <p class="skill-install-note">
-                Or install all {skillCount} skills with <code>{installCommand}</code> so the hub can route between them.
-              </p>
-            </div>
-          </div>
-
-          <aside class="title-block" aria-label="Skill facts">
-            <dl>
-              <div class="tb-wide">
-                <dt>Skill</dt>
-                <dd><code>{skill.slug}</code></dd>
-              </div>
-              <div>
-                <dt>Group</dt>
-                <dd>{group.title}</dd>
-              </div>
-              <div>
-                <dt>Stakes</dt>
-                <dd>{stakes}</dd>
-              </div>
-              <div>
-                <dt>Sources</dt>
-                <dd>{skill.sources.length} official</dd>
-              </div>
-              <div>
-                <dt>Last checked</dt>
-                <dd>{formatDate(lastChecked)}</dd>
-              </div>
-              <div>
-                <dt>Updated</dt>
-                <dd>{formatDate(skill.last_changed_at)}</dd>
-              </div>
-              <div>
-                <dt>Examples</dt>
-                <dd>{exampleLabel}</dd>
-              </div>
-            </dl>
-            <a class="tb-link" href={skillSourceUrl(skill.slug)}>
-              <span>Read {skill.slug}/SKILL.md on GitHub</span>
-              <Icon name="arrow-up-right" />
-            </a>
-          </aside>
-        </div>
+      <div class="doc-intro">
+        <p>{story.when}</p>
+        {
+          skill.hub ? (
+            <p>
+              It plans the architecture, then hands each part of a task to the specialist skill that owns it. Install the full suite so it has all {skillCount} to route between.
+            </p>
+          ) : (
+            <p>
+              With the full suite installed, the <a class="link" href="/skills/roblox/">roblox</a> hub loads <code>{skill.slug}</code> automatically when a task needs it. You can also install it standalone.
+            </p>
+          )
+        }
       </div>
-    </header>
 
-    <div class="wrap skill-body">
-      {skill.hub && <p class="callout">This is the entry skill. It plans the architecture and hands each part of a task to the specialist skill that owns it.</p>}
+      <section class="doc-section" id="try" aria-labelledby="try-title">
+        <h2 id="try-title">Try it</h2>
+        <p class="doc-text">Paste a prompt like this into your agent once the skill is installed.</p>
 
-      <section class="spec" aria-labelledby="change-title">
-        <h2 id="change-title" class="spec-title">What changes</h2>
-        <div class="spec-body compare">
-          <div class="compare-card compare-card--without">
-            <h3>Agent on its own</h3>
-            <p>{story.without}</p>
-          </div>
-          <div class="compare-card compare-card--with">
-            <h3>With <code>{skill.slug}</code></h3>
-            <p>{story.with}</p>
-          </div>
+        <div class="try-card" data-copy-scope>
+          <p class="try-text" data-copy-source>{mainAsk}</p>
+          <button class="try-copy" type="button" data-copy={mainAsk} aria-label={`Copy prompt: ${mainAsk}`}>
+            <span class="cmd-copy-idle" aria-hidden="true">
+              <svg viewBox="0 0 16 16" class="ico"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M3.5 10.5h-.25A.75.75 0 0 1 2.5 9.75v-6.5c0-.41.34-.75.75-.75h6.5c.41 0 .75.34.75.75v.25" /></svg>
+              Copy prompt
+            </span>
+            <span class="cmd-copy-done" aria-hidden="true"><Icon name="check" /> Copied</span>
+            <span class="sr-only" data-copy-status aria-live="polite"></span>
+          </button>
         </div>
-      </section>
 
-      <section class="spec" aria-labelledby="ask-title">
-        <h2 id="ask-title" class="spec-title">Try asking</h2>
-        <ul class="spec-body prompts">
+        <ul class="prompts" aria-label="More prompts to try">
           {
-            copy.asks.map((ask) => (
+            moreAsks.map((ask) => (
               <li>
                 <button class="prompt" type="button" data-copy={ask} aria-label={`Copy prompt: ${ask}`}>
                   <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -150,15 +219,87 @@ const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, 
             ))
           }
         </ul>
+
+        <div class="compare">
+          <div class="compare-card compare-card--without">
+            <p class="compare-kicker">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg>
+              Problem
+            </p>
+            <h3>Your agent on its own</h3>
+            <p>{story.without}</p>
+          </div>
+          <div class="compare-card compare-card--with">
+            <p class="compare-kicker">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5" /></svg>
+              Fix
+            </p>
+            <h3>With <code>{skill.slug}</code></h3>
+            <p>{story.with}</p>
+          </div>
+        </div>
+
+        {
+          proof && (
+            <figure class="proof">
+              <figcaption class="proof-caption">
+                <span class="label">In code</span>
+                <span>{proof.title}. Struck through in blue and rewritten using the skill's pattern.</span>
+              </figcaption>
+              <div class="sheet-stack">
+                <ProofSheet sheet={proof} />
+              </div>
+            </figure>
+          )
+        }
+
+        {
+          isAudit && (
+            <figure class="proof">
+              <figcaption class="proof-caption">
+                <span class="label">Sample report</span>
+                <span>Findings ranked by severity and confidence, each routed to the skill that fixes it.</span>
+              </figcaption>
+              <div class="sheet-stack">
+                <div class="sheet report">
+                  <div class="sheet-head">
+                    <span class="sheet-file">roblox-audit <span class="sheet-dir">sample report</span></span>
+                    <span class="report-count">{auditSample.length} findings</span>
+                  </div>
+                  <ol class="findings">
+                    {auditSample.map((finding) => (
+                      <li class="finding">
+                        <span class={`sev sev--${finding.severity.toLowerCase()}`}>{finding.severity}</span>
+                        <div class="finding-body">
+                          <p class="finding-title">{finding.title}</p>
+                          <p class="finding-meta">
+                            <code>{finding.location}</code>
+                            <span>
+                              fix with <a href={`/skills/${finding.fix}/`}>{finding.fix}</a>
+                            </span>
+                          </p>
+                        </div>
+                        <span class="finding-conf">{finding.confidence}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </figure>
+          )
+        }
       </section>
 
-      <section class="spec" aria-labelledby="covers-title">
-        <h2 id="covers-title" class="spec-title">What it covers</h2>
-        <ol class="spec-body covers">
+      <section class="doc-section" id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <p class="doc-text">
+          Key rules the skill loads into your agent's context. Select any citation number to jump straight to its official source below.
+        </p>
+        <ol class="covers">
           {
             skill.covers.map((cover, index) => (
               <li>
-                <span class="cover-no">{index + 1}</span>
+                <span class="cover-no">{String(index + 1).padStart(2, "0")}</span>
                 <p>
                   <Fragment set:html={withCode(cover)} />
                   <span class="cites">
@@ -173,11 +314,92 @@ const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, 
             ))
           }
         </ol>
+        {
+          skill.risk === "critical" && (
+            <p class="callout">
+              <strong>High stakes.</strong> Bugs here can lose player data, break purchases, or open exploits. Review and playtest what your agent writes before you ship it.
+            </p>
+          )
+        }
       </section>
 
-      <section class="spec" aria-labelledby="sources-title">
-        <h2 id="sources-title" class="spec-title">Sources</h2>
-        <div class="spec-body">
+      <section class="doc-section" id="related" aria-labelledby="related-title">
+        <h2 id="related-title">Related skills</h2>
+        <ul class="pills">
+          {
+            related.map((entry) => (
+              <li>
+                <a class="pill" href={`/skills/${entry.slug}/`}>
+                  <span class="pill-name">{entry.copy.name}</span>
+                  <code class="pill-slug">{entry.slug}</code>
+                  {entry.hub && <span class="tag tag--line">Hub</span>}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="doc-section" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Install &amp; sources</h2>
+
+        <div class="block">
+          <h3>Install this skill</h3>
+          <CopyCommand command={skillInstallCommand(skill.slug)} label={`Copy install command for ${skill.slug}`} />
+          <p class="doc-note">
+            Or install all {skillCount} with <code>{installCommand}</code> so the hub can route between them. <a class="link" href="/install/">Install guide</a>
+          </p>
+        </div>
+
+        {
+          references.length > 0 && (
+            <div class="block">
+              <h3>Reference files</h3>
+              <p class="doc-note">Your agent opens these only when the task calls for them.</p>
+              <ul class="refs">
+                {references.map((ref) => (
+                  <li>
+                    <a class="ref" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
+                      <span class="ref-when">{ref.readWhen || ref.file}</span>
+                      <code class="ref-file">references/{ref.file}</code>
+                      {ref.reviewed && <span class="ref-date">Reviewed {formatDate(ref.reviewed)}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          exampleFiles.length > 0 && (
+            <div class="block">
+              <h3>{exampleFiles.length > 1 ? "Example scripts" : "Example script"}</h3>
+              <ul class="scripts">
+                {exampleFiles.map((file) => {
+                  const status = exampleStatusCopy[file.status];
+                  return (
+                    <li>
+                      <a class="script-file" href={fileSourceUrl(skill.slug, file.path)}>
+                        <code>{file.path}</code>
+                        <Icon name="arrow-up-right" />
+                      </a>
+                      {status && (
+                        <p class="script-status">
+                          <span class="tag tag--line">{status.label}</span>
+                          <span>{status.explain}</span>
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="block">
+          <h3>Verified sources</h3>
           <ol class="sources">
             {
               skill.sources.map((source, index) => (
@@ -192,90 +414,12 @@ const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, 
               ))
             }
           </ol>
-          <p class="spec-note">
+          <p class="doc-note">
             Spotted something stale? <a class="link" href={reportUrl}>Report an inaccuracy</a> and it gets checked against the source.
           </p>
+          <a class="arrow-link doc-source" href={skillSourceUrl(skill.slug)}><span>Read {skill.slug}/SKILL.md on GitHub</span><Icon name="arrow-up-right" /></a>
         </div>
       </section>
-
-      {
-        references.length > 0 && (
-          <section class="spec" aria-labelledby="refs-title">
-            <h2 id="refs-title" class="spec-title">Reference files</h2>
-            <div class="spec-body">
-              <p class="spec-intro">Your agent opens these only when the task calls for them.</p>
-              <ul class="refs">
-                {references.map((ref) => (
-                  <li>
-                    <a class="ref" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
-                      <span class="ref-when">{ref.readWhen || ref.file}</span>
-                      <code class="ref-file">references/{ref.file}</code>
-                      {ref.reviewed && <span class="ref-date">Reviewed {formatDate(ref.reviewed)}</span>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )
-      }
-
-      {
-        exampleFiles.length > 0 && (
-          <section class="spec" aria-labelledby="scripts-title">
-            <h2 id="scripts-title" class="spec-title">Example scripts</h2>
-            <ul class="spec-body scripts">
-              {exampleFiles.map((file) => {
-                const status = exampleStatusCopy[file.status];
-                return (
-                  <li>
-                    <a class="script-file" href={fileSourceUrl(skill.slug, file.path)}>
-                      <code>{file.path}</code>
-                      <Icon name="arrow-up-right" />
-                    </a>
-                    {status && (
-                      <p class="script-status">
-                        <span class="tag tag--line">{status.label}</span>
-                        <span>{status.explain}</span>
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )
-      }
-
-      {
-        skill.risk === "critical" && (
-          <p class="callout callout--risk">
-            <strong>High stakes.</strong> Bugs here can lose player data, break purchases, or open exploits. Review and playtest what your agent writes before you ship it.
-          </p>
-        )
-      }
-
-      {
-        others.length > 0 && (
-          <section class="spec spec--stack" aria-labelledby="more-title">
-            <h2 id="more-title" class="spec-title">More in {group.title}</h2>
-            <ul class="cards cards--compact">
-              {others.map((entry) => (
-                <li>
-                  <a class="card card-link" href={`/skills/${entry.slug}/`}>
-                    <span class="card-top">
-                      <span class="card-no">{skillNumber(entry.slug)}</span>
-                    </span>
-                    <h3 class="card-name">{entry.copy.name}</h3>
-                    <code class="card-slug">{entry.slug}</code>
-                    <p class="card-does">{entry.copy.does}</p>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
 
       <nav class="pager" aria-label="Previous and next skill">
         <a class="pager-link" href={`/skills/${previous.slug}/`}>
@@ -289,6 +433,6 @@ const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, 
           <code>{next.slug}</code>
         </a>
       </nav>
-    </div>
-  </article>
+    </article>
+  </div>
 </Base>

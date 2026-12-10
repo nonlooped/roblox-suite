@@ -7,19 +7,36 @@ import geistMonoLatin from "@fontsource-variable/geist-mono/files/geist-mono-lat
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { siteName } from "../lib/seo";
+
+type Schema = Record<string, unknown>;
 
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
   page?: string;
+  /** Open Graph type: "website" for hubs, "article" for skill pages. */
+  ogType?: "website" | "article";
+  /** ISO dates for article pages. */
+  published?: string;
+  modified?: string;
+  section?: string;
+  /** schema.org nodes for this page, emitted as one JSON-LD @graph. */
+  schema?: Schema[];
 }
 
-const { title, description, noindex = false, page = "page" } = Astro.props;
+const { title, description, noindex = false, page = "page", ogType = "website", published, modified, section, schema = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Google Search Console HTML-tag verification for roblox.nonlooped.xyz.
 const googleSiteVerification = "d5maEtSw1GYOz8UJ1bQmUxojH-Pk34YWDovb2u_cR_Q";
 const ogImage = new URL("/og.png", Astro.site).href;
+const ogImageAlt = "Roblox Suite: Roblox Engine skills for AI coding agents, with a Luau proof sheet corrected in blue pencil.";
+const themeColor = { light: "#e6e4de", dark: "#161512" };
+
+// JSON-LD sits inside a script tag, so "<" is escaped to keep "</script>" out of it.
+const jsonLd =
+  schema.length > 0 ? JSON.stringify({ "@context": "https://schema.org", "@graph": schema }).replace(/</g, "\\u003c") : "";
 ---
 
 <!doctype html>
@@ -30,25 +47,50 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <meta name="google-site-verification" content={googleSiteVerification} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
     <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMonoLatin} as="font" type="font/woff2" crossorigin />
-    <meta property="og:type" content="website" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="Roblox Suite" />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {ogType === "article" && published && <meta property="article:published_time" content={published} />}
+    {ogType === "article" && modified && <meta property="article:modified_time" content={modified} />}
+    {ogType === "article" && section && <meta property="article:section" content={section} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#e6e4de" />
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)" />
+    <script is:inline define:vars={{ themeColor }}>
+      // Runs before paint: mark script support and apply a theme the visitor pinned.
+      const root = document.documentElement;
+      root.classList.add("js");
+      try {
+        const pinned = localStorage.getItem("roblox-suite:theme");
+        if (pinned === "light" || pinned === "dark") {
+          root.dataset.theme = pinned;
+          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute("content", themeColor[pinned]);
+        }
+      } catch {}
+    </script>
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

@@ -31,56 +31,66 @@
   margin-top: 36px;
 }
 
-.install-steps h2 {
-  max-width: 16ch;
+.steps-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: end;
+  gap: 20px clamp(40px, 6vw, 96px);
 }
+
+.steps-head h2 {
+  max-width: 12ch;
+}
+
+/* Steps: full-width numbered rows, so a command always has room for one line. */
 
 .steps {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
   margin-top: clamp(40px, 5vw, 64px);
   list-style: none;
   border-top: 1.5px solid var(--ink);
 }
 
 .step {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 24px 24px 8px 0;
-}
-
-.step + .step {
-  padding-left: 24px;
-  border-left: 1px solid var(--line-2);
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items: baseline;
+  gap: 12px 32px;
+  padding-block: 28px;
+  border-bottom: 1px solid var(--line-2);
+  scroll-margin-top: calc(var(--header) + 24px);
 }
 
 .step-no {
   color: var(--blue);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-.step h3 {
-  font-size: 22px;
+.step-title {
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
   font-stretch: 106%;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
-.step p {
+.step-body {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+
+.step-body p {
+  max-width: 52ch;
   color: var(--text);
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.55;
 }
 
-.step .cmd {
-  width: 100%;
-  margin-top: 8px;
-}
-
-.step .cmd-text {
-  font-size: 13.5px;
-  white-space: normal;
+.step-body .cmd {
+  max-width: 100%;
 }
 
 .split {
@@ -109,7 +119,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper);
-  box-shadow: 0 30px 60px -44px rgba(29, 28, 24, 0.45);
+  box-shadow: var(--shadow-box);
 }
 
 .prompt-box-text {
@@ -161,7 +171,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .prompt-box-copy:hover {
-    background: #3a3832;
+    background: var(--ink-hover);
     transform: translateY(-1px);
   }
 
@@ -305,7 +315,9 @@
   top: 50%;
   height: 10px;
   margin-top: -4px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.4C34 4.6 61 6.9 96 5.2S163 3.9 198.5 5.6' fill='none' stroke='%232152d0' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  background: var(--blue);
+  -webkit-mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
 }
 
 .lost-fix {
@@ -358,33 +370,37 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .steps-head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
   }
 
-  .step:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
+  .step {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
   }
 
-  .step:nth-child(n + 3) {
-    border-top: 1px solid var(--line-2);
+  .step-body {
+    grid-column: 2;
   }
 }
 
 @media (max-width: 640px) {
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
+  .step {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 10px 12px;
+    padding-block: 22px;
   }
 
-  .step,
-  .step + .step {
-    padding: 22px 0 20px;
-    border-left: 0;
+  .step-body {
+    grid-column: 1 / -1;
   }
 
-  .step + .step {
-    border-top: 1px solid var(--line-2);
+  .step-body p {
+    font-size: 16px;
+  }
+
+  .step-body .cmd {
+    width: 100%;
   }
 
   .install-actions .star {

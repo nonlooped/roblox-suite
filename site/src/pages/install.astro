@@ -7,6 +7,7 @@ import Icon from "../components/Icon.astro";
 import StarButton from "../components/StarButton.astro";
 import { faq } from "../data/copy";
 import { installCommand, reportUrl, skillCount, skillInstallCommand, withCode } from "../data/catalog";
+import { absolute, breadcrumbNode, plain, publisherNode, webPageNode, websiteNode } from "../lib/seo";
 
 const agentPrompt =
   "Install Roblox Suite in this project: run npx skills add nonlooped/roblox-suite --skill '*' -y -a <your-agent-name> (for example cursor or claude-code), then remind me to restart you.";
@@ -31,6 +32,9 @@ const steps = [
   },
 ];
 
+const pageTitle = "How to install Roblox Suite skills for any AI agent";
+const description = `Install all ${skillCount} Roblox Suite skills with one command for Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Gemini CLI, Cline and OpenCode.`;
+
 const commands = [
   { label: "Install one skill", command: skillInstallCommand("roblox-datastores") },
   { label: "List what is installed", command: "npx skills list" },
@@ -53,13 +57,48 @@ const fixes = [
     body: "Run <code>npx skills update</code>. If it still looks wrong, report it and it gets checked against the source.",
   },
 ];
+
+const schema = [
+  publisherNode(),
+  websiteNode(),
+  webPageNode("/install/", pageTitle, description),
+  breadcrumbNode("/install/", [
+    { name: "Home", path: "/" },
+    { name: "Install", path: "/install/" },
+  ]),
+  {
+    "@type": "HowTo",
+    "@id": `${absolute("/install/")}#howto`,
+    name: "Install Roblox Suite skills for an AI coding agent",
+    description,
+    totalTime: "PT2M",
+    estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "0" },
+    supply: [{ "@type": "HowToSupply", name: "A Roblox project folder, such as a Rojo repo or Script Sync folder" }],
+    tool: [
+      { "@type": "HowToTool", name: "Node.js" },
+      { "@type": "HowToTool", name: "A coding agent supported by the skills CLI" },
+    ],
+    step: steps.map((step, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: step.title,
+      text: step.command ? `${step.text} Command: ${installCommand}` : step.text,
+      url: absolute(`/install/#step-${index + 1}`),
+    })),
+  },
+  {
+    "@type": "FAQPage",
+    "@id": `${absolute("/install/")}#faq`,
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: plain(item.a) },
+    })),
+  },
+];
 ---
 
-<Base
-  page="install"
-  title="Install | Roblox Suite"
-  description={`Install all ${skillCount} Roblox Suite skills with one command for Claude Code, Cursor, Codex, GitHub Copilot, Windsurf, Gemini CLI, Cline and OpenCode.`}
->
+<Base page="install" title={pageTitle} description={description} schema={schema}>
   <section class="install-hero">
     <div class="wrap install-hero-grid">
       <div class="install-intro">
@@ -80,15 +119,20 @@ const fixes = [
 
   <section class="section install-steps" aria-labelledby="steps-title">
     <div class="wrap">
-      <h2 id="steps-title">Four steps</h2>
+      <div class="steps-head">
+        <h2 id="steps-title">Four steps</h2>
+        <p class="lead">About two minutes, start to finish. You need Node.js and an agent that can read skill files.</p>
+      </div>
       <ol class="steps">
         {
           steps.map((step, index) => (
-            <li class="step">
-              <span class="step-no">{index + 1}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-              {step.command && <CopyCommand command={installCommand} label="Copy install command" />}
+            <li class:list={["step", { "step--command": step.command }]} id={`step-${index + 1}`}>
+              <span class="step-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <h3 class="step-title"><span class="sr-only">Step {index + 1}: </span>{step.title}</h3>
+              <div class="step-body">
+                <p>{step.text}</p>
+                {step.command && <CopyCommand command={installCommand} size="lg" label="Copy install command" />}
+              </div>
             </li>
           ))
         }
@@ -102,7 +146,7 @@ const fixes = [
         <h2 id="agent-title">Or let your agent install&nbsp;it</h2>
         <p class="lead">Paste this into any agent that can run shell commands. Swap in your agent's name, then restart it when it is done.</p>
       </div>
-      <div class="agent-prompt prompt-box">
+      <div class="agent-prompt prompt-box" data-copy-scope>
         <p class="prompt-box-text" data-copy-source>{agentPrompt}</p>
         <button class="prompt-box-copy" type="button" data-copy={agentPrompt} aria-label="Copy the install prompt">
           <span class="cmd-copy-idle" aria-hidden="true">Copy prompt</span>

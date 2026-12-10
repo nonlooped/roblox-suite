@@ -3,7 +3,7 @@ import CopyCommand from "./CopyCommand.astro";
 import StarButton from "./StarButton.astro";
 import Icon from "./Icon.astro";
 import { installCommand, repoUrl, reportUrl, skillCount } from "../data/catalog";
-import { stats } from "../data/site";
+import { bakedInstalls, bakedStars, stats } from "../data/site";
 
 const columns = [
   {
@@ -48,7 +48,7 @@ const columns = [
           <StarButton tone="ink" />
         </div>
         <p class="close-facts">
-          Installed <a href={stats.installsUrl}>{stats.installs} times</a> via skills.sh, with {stats.stars} stars on <a href={repoUrl}>GitHub</a>. Open source under MIT.
+          Installed <a href={stats.installsUrl}><span class="tnum" data-stat="installs">{bakedInstalls}</span> times</a> via skills.sh, with <span class="tnum" data-stat="stars">{bakedStars}</span> stars on <a href={repoUrl}>GitHub</a>. Open source under MIT.
         </p>
       </div>
     </div>

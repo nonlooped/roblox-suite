@@ -4,19 +4,44 @@ import "../../styles/skills.css";
 import CopyCommand from "../../components/CopyCommand.astro";
 import Icon from "../../components/Icon.astro";
 import { exampleStatusCopy } from "../../data/copy";
-import { formatDate, groupedSkills, installCommand, skillCount, skillNumber, totalSources } from "../../data/catalog";
+import { formatDate, groupedSkills, installCommand, orderedSkills, skillCount, skillNumber, totalSources } from "../../data/catalog";
+import { absolute, breadcrumbNode, publisherNode, webPageNode, websiteNode } from "../../lib/seo";
 
 const searchText = (entry: (typeof groupedSkills)[number]["entries"][number], group: string) =>
   [entry.copy.name, entry.copy.does, ...entry.copy.asks, entry.slug, entry.oneLiner, group].join(" ").toLowerCase();
 
 const latest = (dates: string[]) => dates.reduce((a, b) => (a > b ? a : b));
+
+const pageTitle = `All ${skillCount} Roblox agent skills, by area | Roblox Suite`;
+const description = `Browse all ${skillCount} Roblox Suite skills: DataStores, remotes, game passes, teleports, UI, physics, audits and more, each with its official sources.`;
+const schema = [
+  publisherNode(),
+  websiteNode(),
+  {
+    ...webPageNode("/skills/", pageTitle, description, "CollectionPage"),
+    mainEntity: {
+      "@type": "ItemList",
+      "@id": `${absolute("/skills/")}#list`,
+      name: `All ${skillCount} Roblox Suite skills`,
+      numberOfItems: skillCount,
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      itemListElement: orderedSkills.map((entry, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: absolute(`/skills/${entry.slug}/`),
+        name: `${entry.copy.name} (${entry.slug})`,
+        description: entry.overview,
+      })),
+    },
+  },
+  breadcrumbNode("/skills/", [
+    { name: "Home", path: "/" },
+    { name: "Skills", path: "/skills/" },
+  ]),
+];
 ---
 
-<Base
-  page="skills"
-  title="All skills | Roblox Suite"
-  description={`Browse all ${skillCount} Roblox Suite skills: DataStores, remotes, game passes, teleports, UI, physics, audits and more, each with its official sources.`}
->
+<Base page="skills" title={pageTitle} description={description} schema={schema}>
   <section class="index-hero">
     <div class="wrap index-hero-grid">
       <div>

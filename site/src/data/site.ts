@@ -9,12 +9,24 @@
  * URL always comes from catalog.json.
  */
 
+/**
+ * Baked-in counts, shown before the live numbers load and whenever they cannot.
+ * Keep them at or below the live figures (skills.sh showed 20.7K installs and
+ * GitHub 45 stars on 2026-12-11) so the live swap only ever counts up.
+ * src/scripts/site.ts refreshes them from /api/stats (api/stats.js).
+ */
 export const stats = {
-  installs: "21,500+",
-  installsUrl: "https://www.skills.sh/nonlooped/roblox-suite/roblox",
-  stars: "45+",
+  installs: 20600,
+  installsUrl: "https://www.skills.sh/nonlooped/roblox-suite",
+  stars: 45,
   starsUrl: "https://github.com/nonlooped/roblox-suite/stargazers",
 };
+
+export const formatCount = (value: number) => value.toLocaleString("en-US");
+
+/** "20,600+" and "45+": the floor we can promise at build time. */
+export const bakedInstalls = `${formatCount(stats.installs)}+`;
+export const bakedStars = `${formatCount(stats.stars)}+`;
 
 export interface SheetLine {
   code: string;

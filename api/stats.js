@@ -1,0 +1,73 @@
+/*
+ * GET /api/stats: live GitHub stars and skills.sh installs for the site's
+ * counters. Vercel's CDN caches the answer for an hour and serves a stale copy
+ * for up to a day while it refreshes, so upstream APIs see about one call an hour.
+ *
+ * Response: { stars: number | null, installs: number | null, updatedAt: string }
+ */
+
+const REPO = "nonlooped/roblox-suite";
+const GITHUB_URL = `https://api.github.com/repos/${REPO}`;
+const SKILLS_URL = `https://skills.sh/api/search?q=${encodeURIComponent(REPO)}&limit=50`;
+const TIMEOUT_MS = 5000;
+
+const CACHE_FULL = "public, s-maxage=3600, stale-while-revalidate=86400";
+const CACHE_PARTIAL = "public, s-maxage=300, stale-while-revalidate=86400";
+
+async function getJson(url, headers = {}) {
+  const response = await fetch(url, {
+    headers: { accept: "application/json", "user-agent": "roblox-suite-site", ...headers },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return response.json();
+}
+
+async function fetchStars() {
+  // An optional token lifts the 60 requests per hour unauthenticated limit.
+  const token = process.env.GITHUB_TOKEN;
+  const repo = await getJson(GITHUB_URL, {
+    accept: "application/vnd.github+json",
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  });
+  const stars = repo?.stargazers_count;
+  if (!Number.isInteger(stars) || stars < 0) throw new Error("GitHub returned no star count");
+  return stars;
+}
+
+async function fetchInstalls() {
+  const data = await getJson(SKILLS_URL);
+  const entries = Array.isArray(data?.skills) ? data.skills : [];
+  // The search is fuzzy, so keep only skills published from this repository.
+  const total = entries
+    .filter((entry) => entry?.source === REPO && Number.isFinite(entry.installs))
+    .reduce((sum, entry) => sum + entry.installs, 0);
+  if (total <= 0) throw new Error("skills.sh returned no installs for this repository");
+  return total;
+}
+
+export default {
+  async fetch(request) {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
+    }
+
+    const [stars, installs] = await Promise.allSettled([fetchStars(), fetchInstalls()]);
+    const body = {
+      stars: stars.status === "fulfilled" ? stars.value : null,
+      installs: installs.status === "fulfilled" ? installs.value : null,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const complete = body.stars !== null && body.installs !== null;
+    const empty = body.stars === null && body.installs === null;
+    for (const result of [stars, installs]) {
+      if (result.status === "rejected") console.error("stats:", result.reason?.message ?? result.reason);
+    }
+
+    return Response.json(body, {
+      status: empty ? 502 : 200,
+      headers: { "cache-control": empty ? "no-store" : complete ? CACHE_FULL : CACHE_PARTIAL },
+    });
+  },
+};

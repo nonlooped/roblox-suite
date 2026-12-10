@@ -4,7 +4,14 @@
  * (wider at display sizes), Geist Mono carries code and labels.
  */
 
+/*
+ * Colors are tokens. Light is the default; dark follows the device theme
+ * (prefers-color-scheme) unless the header toggle pins one with data-theme.
+ */
+
 :root {
+  color-scheme: light dark;
+
   --stone: #e6e4de;
   --stone-2: #dcd9d1;
   --paper: #f9f8f4;
@@ -19,6 +26,7 @@
   --blue: #2152d0;
   --blue-dark: #1a43ae;
   --blue-wash: rgba(33, 82, 208, 0.08);
+  --blue-ring: rgba(33, 82, 208, 0.16);
   --blueprint: #173a99;
   --night: #1b1a16;
   --night-2: #262520;
@@ -26,7 +34,25 @@
   --night-muted: #b9b6ab;
   --night-line: rgba(243, 241, 234, 0.14);
   --night-line-2: rgba(243, 241, 234, 0.24);
+  --night-blue: #7fa4ff;
+  --footer-edge: transparent;
   --string: #74531f;
+
+  --header-bg: rgba(230, 228, 222, 0.9);
+  --chip: rgba(29, 28, 24, 0.06);
+  --hover-wash: rgba(255, 255, 255, 0.45);
+  --ink-hover: #3a3832;
+  --selection: rgba(33, 82, 208, 0.2);
+  --plate: var(--paper);
+  --plate-line: rgba(29, 28, 24, 0.1);
+  --shadow-btn: 0 1px 0 rgba(29, 28, 24, 0.04);
+  --shadow-sheet: 0 1px 0 rgba(29, 28, 24, 0.04), 0 36px 64px -44px rgba(29, 28, 24, 0.5);
+  --shadow-lift: 0 18px 32px -24px rgba(29, 28, 24, 0.35);
+  --shadow-box: 0 30px 60px -44px rgba(29, 28, 24, 0.45);
+
+  /* Hand-drawn pencil strokes, used as masks so they take the theme's blue. */
+  --pen-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.4C34 4.6 61 6.9 96 5.2S163 3.9 198.5 5.6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --pen-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.2C40 3.2 79 6 120 4.1S170 3.3 198.5 4.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 
   --sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -40,6 +66,87 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/*
+ * Dark: a warm charcoal ground, sheets lifted one step lighter, ink turned to
+ * bone, and the pencil blue raised so it still reads on dark paper.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stone: #161512;
+    --stone-2: #1d1c18;
+    --paper: #22211c;
+    --paper-2: #1b1a16;
+    --ink: #f1eee6;
+    --text: #d2cec3;
+    --muted: #a6a296;
+    --faint: rgba(241, 238, 230, 0.4);
+    --line: rgba(241, 238, 230, 0.1);
+    --line-2: rgba(241, 238, 230, 0.17);
+    --line-3: rgba(241, 238, 230, 0.3);
+    --blue: #82a6ff;
+    --blue-dark: #a4beff;
+    --blue-wash: rgba(130, 166, 255, 0.12);
+    --blue-ring: rgba(130, 166, 255, 0.26);
+    --blueprint: #1d3a8f;
+    --night: #0f0e0c;
+    --night-2: #1d1c18;
+    --footer-edge: rgba(241, 238, 230, 0.12);
+    --string: #ddb06c;
+
+    --header-bg: rgba(22, 21, 18, 0.86);
+    --chip: rgba(241, 238, 230, 0.08);
+    --hover-wash: rgba(241, 238, 230, 0.05);
+    --ink-hover: #ffffff;
+    --selection: rgba(130, 166, 255, 0.32);
+    --plate: #ebe8df;
+    --plate-line: rgba(29, 28, 24, 0.12);
+    --shadow-btn: none;
+    --shadow-sheet: 0 1px 0 rgba(0, 0, 0, 0.3), 0 36px 64px -40px rgba(0, 0, 0, 0.85);
+    --shadow-lift: 0 18px 32px -22px rgba(0, 0, 0, 0.8);
+    --shadow-box: 0 30px 60px -40px rgba(0, 0, 0, 0.8);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --stone: #161512;
+  --stone-2: #1d1c18;
+  --paper: #22211c;
+  --paper-2: #1b1a16;
+  --ink: #f1eee6;
+  --text: #d2cec3;
+  --muted: #a6a296;
+  --faint: rgba(241, 238, 230, 0.4);
+  --line: rgba(241, 238, 230, 0.1);
+  --line-2: rgba(241, 238, 230, 0.17);
+  --line-3: rgba(241, 238, 230, 0.3);
+  --blue: #82a6ff;
+  --blue-dark: #a4beff;
+  --blue-wash: rgba(130, 166, 255, 0.12);
+  --blue-ring: rgba(130, 166, 255, 0.26);
+  --blueprint: #1d3a8f;
+  --night: #0f0e0c;
+  --night-2: #1d1c18;
+  --footer-edge: rgba(241, 238, 230, 0.12);
+  --string: #ddb06c;
+
+  --header-bg: rgba(22, 21, 18, 0.86);
+  --chip: rgba(241, 238, 230, 0.08);
+  --hover-wash: rgba(241, 238, 230, 0.05);
+  --ink-hover: #ffffff;
+  --selection: rgba(130, 166, 255, 0.32);
+  --plate: #ebe8df;
+  --plate-line: rgba(29, 28, 24, 0.12);
+  --shadow-btn: none;
+  --shadow-sheet: 0 1px 0 rgba(0, 0, 0, 0.3), 0 36px 64px -40px rgba(0, 0, 0, 0.85);
+  --shadow-lift: 0 18px 32px -22px rgba(0, 0, 0, 0.8);
+  --shadow-box: 0 30px 60px -40px rgba(0, 0, 0, 0.8);
 }
 
 *,
@@ -105,7 +212,7 @@ kbd {
 }
 
 ::selection {
-  background: rgba(33, 82, 208, 0.2);
+  background: var(--selection);
 }
 
 :focus-visible {
@@ -268,7 +375,7 @@ h3,
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--paper);
-  box-shadow: 0 1px 0 rgba(29, 28, 24, 0.04);
+  box-shadow: var(--shadow-btn);
 }
 
 .cmd--lg {
@@ -375,7 +482,7 @@ h3,
 }
 
 .cmd--ink .cmd-copy.is-copied {
-  background: #6f9bff;
+  background: var(--night-blue);
   color: var(--night);
 }
 
@@ -408,7 +515,7 @@ h3,
   height: calc(100% - 14px);
   padding: 0 10px;
   border-radius: 7px;
-  background: rgba(29, 28, 24, 0.06);
+  background: var(--chip);
   font-family: var(--mono);
   font-size: 13.5px;
   font-weight: 500;
@@ -426,7 +533,7 @@ h3,
 }
 
 .star:hover {
-  background: rgba(255, 255, 255, 0.45);
+  background: var(--hover-wash);
   border-color: var(--line-3);
 }
 
@@ -462,13 +569,13 @@ h3,
 }
 
 .star--ink:hover .star-count svg {
-  fill: #6f9bff;
-  stroke: #6f9bff;
+  fill: var(--night-blue);
+  stroke: var(--night-blue);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .cmd-copy:hover {
-    background: #3a3832;
+    background: var(--ink-hover);
     transform: translateY(-1px);
   }
 
@@ -500,14 +607,19 @@ h3,
   list-style: none;
 }
 
-.agents--row .agent {
+/* Logos sit on a light plate in both themes, so monochrome marks never vanish. */
+.agent-plate {
   display: grid;
   place-items: center;
+  flex: none;
+  border-radius: 9px;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--plate-line);
+}
+
+.agents--row .agent-plate {
   width: 36px;
   height: 36px;
-  border-radius: 9px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .agents--row .agent img {
@@ -531,15 +643,21 @@ h3,
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 28px;
+  gap: 24px;
   min-height: 128px;
   padding: 18px;
   background: var(--paper);
 }
 
+.agents--wall .agent-plate {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
 .agents--wall .agent img {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
 }
 
 .agent-name {
@@ -556,7 +674,7 @@ h3,
   top: 0;
   z-index: 50;
   border-bottom: 1px solid transparent;
-  background: rgba(230, 228, 222, 0.9);
+  background: var(--header-bg);
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   backdrop-filter: saturate(1.4) blur(14px);
   transition: border-color 200ms var(--ease);
@@ -640,10 +758,83 @@ h3,
   transform: scaleX(1);
 }
 
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Theme toggle: only with script, since it needs storage to stick. */
+
+.theme-toggle {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 90ms var(--ease);
+}
+
+.js .theme-toggle {
+  display: inline-grid;
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.theme-sun {
+  visibility: hidden;
+}
+
+:root[data-theme="dark"] .theme-moon {
+  visibility: hidden;
+}
+
+:root[data-theme="dark"] .theme-sun {
+  visibility: visible;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-moon {
+    visibility: hidden;
+  }
+
+  :root:not([data-theme="light"]) .theme-sun {
+    visibility: visible;
+  }
+}
+
+.theme-toggle:hover {
+  border-color: var(--line-3);
+  background: var(--hover-wash);
+}
+
+.theme-toggle:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Footer: the closing call and the links, on ink */
 
 .site-footer {
   padding-block: var(--section) 40px;
+  border-top: 1px solid var(--footer-edge);
   background: var(--night);
   color: var(--night-text);
 }
@@ -843,7 +1034,7 @@ h3,
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper);
-  box-shadow: 0 1px 0 rgba(29, 28, 24, 0.04), 0 36px 64px -44px rgba(29, 28, 24, 0.5);
+  box-shadow: var(--shadow-sheet);
 }
 
 .sheet--hero {
@@ -992,7 +1183,9 @@ h3,
   top: 50%;
   height: 10px;
   margin-top: -4px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.4C34 4.6 61 6.9 96 5.2S163 3.9 198.5 5.6' fill='none' stroke='%232152d0' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  background: var(--blue);
+  -webkit-mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-strike) 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
 
@@ -1068,6 +1261,7 @@ h3,
   font-size: 0.86em;
   font-style: normal;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .pen-cite {
@@ -1203,7 +1397,7 @@ h3,
 @media (hover: hover) and (pointer: fine) {
   .card-link:hover {
     transform: translateY(-2px);
-    box-shadow: 0 18px 32px -24px rgba(29, 28, 24, 0.35);
+    box-shadow: var(--shadow-lift);
   }
 }
 
@@ -1239,7 +1433,11 @@ h3,
   }
 
   .header-inner {
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .header-tools {
+    gap: 6px;
   }
 
   .wordmark {
@@ -1247,12 +1445,12 @@ h3,
   }
 
   .nav-link {
-    padding: 12px 9px;
+    padding: 12px 8px;
   }
 
   .nav-link::after {
-    left: 9px;
-    right: 9px;
+    left: 8px;
+    right: 8px;
   }
 
   .nav-link--wide {
@@ -1260,8 +1458,8 @@ h3,
   }
 
   .star--compact {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     justify-content: center;
     padding: 0;
   }

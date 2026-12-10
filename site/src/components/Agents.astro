@@ -12,7 +12,9 @@ const { variant = "row" } = Astro.props;
   {
     assistants.map((agent) => (
       <li class="agent" title={agent.name}>
-        <img src={`/agents/${agent.icon}`} alt="" width="24" height="24" loading="lazy" decoding="async" />
+        <span class="agent-plate">
+          <img src={`/agents/${agent.icon}`} alt="" width="24" height="24" loading="lazy" decoding="async" />
+        </span>
         <span class:list={["agent-name", { "sr-only": variant === "row" }]}>{agent.name}</span>
       </li>
     ))
