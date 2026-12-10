@@ -4,13 +4,12 @@ import "../styles/install.css";
 import Agents from "../components/Agents.astro";
 import CopyCommand from "../components/CopyCommand.astro";
 import Icon from "../components/Icon.astro";
-import StarButton from "../components/StarButton.astro";
 import { faq } from "../data/copy";
 import { installCommand, reportUrl, skillCount, skillInstallCommand, withCode } from "../data/catalog";
 import { absolute, breadcrumbNode, plain, publisherNode, webPageNode, websiteNode } from "../lib/seo";
 
 const agentPrompt =
-  "Install Roblox Suite in this project: run npx skills add nonlooped/roblox-suite --skill '*' -y -a <your-agent-name> (for example cursor or claude-code), then remind me to restart you.";
+  "Install Roblox Suite in this project: run npx skills add nonlooped/roblox-suite -y --skill '*' -a <your-agent-name> (for example cursor or claude-code), then remind me to restart you.";
 
 const steps = [
   {
@@ -19,7 +18,7 @@ const steps = [
   },
   {
     title: "Run the installer",
-    text: "Paste the command into a terminal at the project root and pick your agent when prompted. Requires Node.js.",
+    text: "Paste the install command above into a terminal at the project root, then pick your agent when prompted.",
     command: true,
   },
   {
@@ -43,20 +42,23 @@ const commands = [
   { label: "Remove every skill", command: "npx skills remove --all" },
 ];
 
+// Troubleshooting first, then the general questions: one list, one shape.
 const fixes = [
   {
-    title: "npx: command not found",
-    body: 'Install <a class="link" href="https://nodejs.org/">Node.js</a>, open a new terminal, and run the command again.',
+    q: "What if npx is not found?",
+    a: 'Install <a href="https://nodejs.org/">Node.js</a>, open a new terminal, and run the command again.',
   },
   {
-    title: "The agent ignores the skills",
-    body: "Restart the agent, then run <code>npx skills list</code> to check the agent target and whether you installed per project or globally.",
+    q: "What if my agent ignores the skills?",
+    a: "Restart the agent, then run <code>npx skills list</code> to check the agent target and whether you installed per project or globally.",
   },
   {
-    title: "The guidance looks out of date",
-    body: "Run <code>npx skills update</code>. If it still looks wrong, report it and it gets checked against the source.",
+    q: "What if the guidance looks out of date?",
+    a: `Run <code>npx skills update</code>. If it still looks wrong, <a href="${reportUrl}">report an inaccuracy</a> and it gets checked against the source.`,
   },
 ];
+const questions = [...fixes, ...faq.map((item) => ({ q: item.q, a: withCode(item.a) }))];
+const stripTags = (html: string) => html.replace(/<[^>]+>/g, "");
 
 const schema = [
   publisherNode(),
@@ -89,10 +91,10 @@ const schema = [
   {
     "@type": "FAQPage",
     "@id": `${absolute("/install/")}#faq`,
-    mainEntity: faq.map((item) => ({
+    mainEntity: questions.map((item) => ({
       "@type": "Question",
       name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: plain(item.a) },
+      acceptedAnswer: { "@type": "Answer", text: plain(stripTags(item.a)) },
     })),
   },
 ];
@@ -104,110 +106,94 @@ const schema = [
       <div class="install-intro">
         <h1 class="install-title">One command, every&nbsp;agent</h1>
         <p class="lead">
-          Run it once per project (or pass <code>--global</code>). The installer asks which agent you use and places all {skillCount} skills where that agent loads them.
+          Run it once per project. The installer asks which agent you use and places all {skillCount} skills where that agent loads them. Requires Node.js.
         </p>
         <div class="install-actions">
           <CopyCommand command={installCommand} size="lg" />
-          <StarButton />
         </div>
       </div>
       <div class="install-agents">
-        <Agents variant="wall" />
+        <Agents />
       </div>
     </div>
   </section>
 
-  <section class="section install-steps" aria-labelledby="steps-title">
+  <section class="install-block" aria-labelledby="setup-title">
     <div class="wrap">
-      <div class="steps-head">
-        <h2 id="steps-title">Four steps</h2>
-        <p class="lead">About two minutes, start to finish. You need Node.js and an agent that can read skill files.</p>
+      <div class="block-head">
+        <h2 id="setup-title">Setup &amp; CLI commands</h2>
+        <p>About two minutes, start to finish.</p>
       </div>
+
       <ol class="steps">
         {
           steps.map((step, index) => (
-            <li class:list={["step", { "step--command": step.command }]} id={`step-${index + 1}`}>
-              <span class="step-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <li class="step" id={`step-${index + 1}`}>
+              <span class="step-no" aria-hidden="true">{index + 1}</span>
               <h3 class="step-title"><span class="sr-only">Step {index + 1}: </span>{step.title}</h3>
-              <div class="step-body">
-                <p>{step.text}</p>
-                {step.command && <CopyCommand command={installCommand} size="lg" label="Copy install command" />}
-              </div>
+              <p>{step.text}</p>
             </li>
           ))
         }
       </ol>
-    </div>
-  </section>
 
-  <section class="section section--paper install-agent" aria-labelledby="agent-title">
-    <div class="wrap split">
-      <div>
-        <h2 id="agent-title">Or let your agent install&nbsp;it</h2>
-        <p class="lead">Paste this into any agent that can run shell commands. Swap in your agent's name, then restart it when it is done.</p>
-      </div>
-      <div class="agent-prompt prompt-box" data-copy-scope>
-        <p class="prompt-box-text" data-copy-source>{agentPrompt}</p>
-        <button class="prompt-box-copy" type="button" data-copy={agentPrompt} aria-label="Copy the install prompt">
-          <span class="cmd-copy-idle" aria-hidden="true">Copy prompt</span>
-          <span class="cmd-copy-done" aria-hidden="true"><Icon name="check" /> Copied</span>
-          <span class="sr-only" data-copy-status aria-live="polite"></span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <section class="section install-manage" aria-labelledby="manage-title">
-    <div class="wrap split">
-      <div>
-        <h2 id="manage-title">Manage the install</h2>
-        <p class="lead">
-          Add <code>--global</code> to install for every project, or <code>--agent</code> to pick a target. The <a class="link" href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md">skills CLI reference</a> lists every option.
-        </p>
-      </div>
-      <ul class="commands">
-        {
-          commands.map((item) => (
-            <li class="command-row">
-              <span class="command-label">{item.label}</span>
-              <CopyCommand command={item.command} label={`Copy: ${item.label}`} />
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section--paper install-help" aria-labelledby="help-title">
-    <div class="wrap">
-      <div class="split split--top">
-        <h2 id="help-title">If something is off</h2>
-        <div class="fixes">
-          {
-            fixes.map((fix) => (
-              <div class="fix">
-                <h3>{fix.title}</h3>
-                <p set:html={fix.body} />
-              </div>
-            ))
-          }
-          <p class="fix-report">
-            Found a wrong or outdated API in a skill? <a class="link" href={reportUrl}>Report an inaccuracy</a>.
+      <div class="cli">
+        <div class="cli-ref">
+          <h3>CLI reference</h3>
+          <p class="cli-note">
+            Add <code>--global</code> to install for every project, or <code>--agent</code> to pick a target. The <a href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md">skills CLI docs</a> list every option.
           </p>
+          <table class="commands">
+            <thead class="sr-only">
+              <tr><th scope="col">Task</th><th scope="col">Command</th><th scope="col">Copy</th></tr>
+            </thead>
+            <tbody>
+              {
+                commands.map((item) => (
+                  <tr data-copy-scope>
+                    <th scope="row">{item.label}</th>
+                    <td><code data-copy-source>{item.command}</code></td>
+                    <td class="commands-copy">
+                      <button class="text-copy" type="button" data-copy={item.command} aria-label={`Copy: ${item.label}`}>
+                        <span class="cmd-copy-idle" aria-hidden="true">Copy</span>
+                        <span class="cmd-copy-done" aria-hidden="true">Copied</span>
+                        <span class="sr-only" data-copy-status aria-live="polite"></span>
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cli-agent">
+          <h3>Or paste this into your agent</h3>
+          <p class="cli-note">Any agent that can run shell commands. Swap in its name, then restart it.</p>
+          <div class="paste" data-copy-scope>
+            <p class="paste-text" data-copy-source>{agentPrompt}</p>
+            <button class="text-copy" type="button" data-copy={agentPrompt} aria-label="Copy the install prompt">
+              <span class="cmd-copy-idle" aria-hidden="true">Copy prompt</span>
+              <span class="cmd-copy-done" aria-hidden="true"><Icon name="check" /> Copied</span>
+              <span class="sr-only" data-copy-status aria-live="polite"></span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section install-faq" aria-labelledby="faq-title">
-    <div class="wrap split split--top">
-      <h2 id="faq-title">Questions</h2>
-      <div class="faq">
+  <section class="install-block" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="block-head">
+        <h2 id="faq-title">Troubleshooting &amp; FAQ</h2>
+      </div>
+      <div class="qa">
         {
-          faq.map((item) => (
-            <div class="faq-item">
+          questions.map((item) => (
+            <div class="qa-item">
               <h3>{item.q}</h3>
-              <p set:html={withCode(item.a)} />
+              <p set:html={item.a} />
             </div>
           ))
         }

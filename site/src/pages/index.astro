@@ -38,7 +38,7 @@ const schema = [
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="lead hero-lead">
-            {skillCount} skills that teach your agent the current Roblox Engine, each verified against official Creator Hub docs. Keep it off deprecated APIs, client-trust exploits, and save-losing DataStore races.
+            {skillCount} skills that keep your agent off deprecated APIs, client-trust exploits, and save-losing DataStore races, each verified against official Creator Hub docs.
           </p>
 
           <ul class="stats" aria-label="Live project numbers">
@@ -60,10 +60,6 @@ const schema = [
 
           <div class="hero-actions">
             <CopyCommand command={installCommand} size="lg" />
-          </div>
-          <div class="hero-agents">
-            <span class="label">Works with</span>
-            <Agents />
           </div>
         </div>
 
@@ -130,7 +126,7 @@ const schema = [
         <p class="lead">
           Install once per project or globally. Describe what you are building in plain English and the <code>roblox</code> hub loads only the matching skills, keeping agent context clean.
         </p>
-        <Agents variant="wall" />
+        <Agents />
         <a class="arrow-link works-link" href="/install/"><span>Install guide for every agent</span><Icon name="arrow-right" /></a>
       </div>
 
@@ -164,6 +160,13 @@ const schema = [
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing-inner">
+      <h2 id="closing-title" class="closing-title">Give your agent the Roblox docs it&nbsp;is&nbsp;missing.</h2>
+      <CopyCommand command={installCommand} size="lg" />
     </div>
   </section>
 </Base>

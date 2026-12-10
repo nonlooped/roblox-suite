@@ -73,7 +73,7 @@ export const heroSheet: Sheet = {
   ],
   notes: [
     {
-      text: "Active free trials make `UserOwnsGamePassAsync` return true. Gate permanent rewards on `GetPassOwnershipAsync(...).Owned` instead.",
+      text: "Active free trials return true here. Check `res.Owned` from `GetPassOwnershipAsync` for permanent rewards.",
       cite: { skill: "roblox-gamepasses", source: 1 },
     },
   ],

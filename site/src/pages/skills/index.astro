@@ -1,16 +1,12 @@
 ---
 import Base from "../../layouts/Base.astro";
 import "../../styles/skills.css";
-import CopyCommand from "../../components/CopyCommand.astro";
 import Icon from "../../components/Icon.astro";
-import { exampleStatusCopy } from "../../data/copy";
-import { formatDate, groupedSkills, installCommand, orderedSkills, skillCount, skillNumber, totalSources } from "../../data/catalog";
+import { groupedSkills, orderedSkills, skillCount } from "../../data/catalog";
 import { absolute, breadcrumbNode, publisherNode, webPageNode, websiteNode } from "../../lib/seo";
 
 const searchText = (entry: (typeof groupedSkills)[number]["entries"][number], group: string) =>
   [entry.copy.name, entry.copy.does, ...entry.copy.asks, entry.slug, entry.oneLiner, group].join(" ").toLowerCase();
-
-const latest = (dates: string[]) => dates.reduce((a, b) => (a > b ? a : b));
 
 const pageTitle = `All ${skillCount} Roblox agent skills, by area | Roblox Suite`;
 const description = `Browse all ${skillCount} Roblox Suite skills: DataStores, remotes, game passes, teleports, UI, physics, audits and more, each with its official sources.`;
@@ -42,67 +38,35 @@ const schema = [
 ---
 
 <Base page="skills" title={pageTitle} description={description} schema={schema}>
-  <section class="index-hero">
-    <div class="wrap index-hero-grid">
-      <div>
-        <h1 class="index-title">All {skillCount} skills</h1>
-        <p class="lead">
-          One command gives your agent all {skillCount} vanilla Roblox Engine skills below. The <code>roblox</code> hub routes tasks on demand, and every skill page links the dated official docs it was checked against.
-        </p>
-      </div>
-      <div class="index-side">
-        <CopyCommand command={installCommand} />
-        <p class="index-note">{totalSources} official sources across the suite. Pick single skills with <code>--skill</code>.</p>
-      </div>
-    </div>
-  </section>
+  <div class="wrap index">
+    <header class="index-head">
+      <h1 class="index-title">All {skillCount} skills</h1>
+      <p class="index-lead">
+        Install them all and the <code>roblox</code> hub loads only what each task needs. Every skill page links the official docs it was checked against.
+      </p>
+    </header>
 
-  <div class="wrap index-body">
-    <div class="index-tools">
-      <label class="filter">
-        <Icon name="search" />
-        <span class="sr-only">Filter skills</span>
-        <input type="search" placeholder="Filter: DataStore, remote, UI, NPC" autocomplete="off" spellcheck="false" data-filter />
-        <span class="filter-count" aria-live="polite"><span data-count>{skillCount}</span> shown</span>
-      </label>
-      <nav class="jump" aria-label="Skill groups">
-        {groupedSkills.map((group) => <a href={`#${group.id}`}>{group.title}</a>)}
-      </nav>
-    </div>
+    <label class="filter">
+      <Icon name="search" />
+      <span class="sr-only">Filter skills</span>
+      <input type="search" placeholder="Filter by task or API" autocomplete="off" spellcheck="false" data-filter />
+      <span class="filter-count" aria-live="polite"><span data-count>{skillCount}</span> shown</span>
+    </label>
 
     {
       groupedSkills.map((group) => (
         <section class="group" id={group.id} aria-labelledby={`${group.id}-title`} data-group>
-          <div class="group-head">
-            <h2 id={`${group.id}-title`}>{group.title}</h2>
-            <p>{group.description}</p>
-          </div>
-          <ul class="cards">
-            {group.entries.map((entry) => {
-              const status = exampleStatusCopy[entry.examples.status];
-              return (
-                <li data-search={searchText(entry, group.title)}>
-                  <a class="card card-link" href={`/skills/${entry.slug}/`}>
-                    <span class="card-top">
-                      <span class="card-no">{skillNumber(entry.slug)}</span>
-                      <span class="card-tags">
-                        {entry.hub && <span class="tag tag--line">Start here</span>}
-                        {entry.slug === "roblox-audit" && <span class="tag tag--blue">New</span>}
-                        {entry.risk === "critical" && <span class="tag tag--ink">High stakes</span>}
-                      </span>
-                    </span>
-                    <h3 class="card-name">{entry.copy.name}</h3>
-                    <code class="card-slug">{entry.slug}</code>
-                    <p class="card-does">{entry.copy.does}</p>
-                    <span class="card-foot">
-                      <span>{entry.sources.length} sources</span>
-                      <span>Checked {formatDate(latest(entry.sources.map((source) => source.verified_at)))}</span>
-                      {status && <span>{status.label} example</span>}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+          <h2 class="group-title" id={`${group.id}-title`}>{group.title}</h2>
+          <ul class="rows">
+            {group.entries.map((entry) => (
+              <li data-search={searchText(entry, group.title)}>
+                <a class="row" href={`/skills/${entry.slug}/`}>
+                  <h3 class="row-name">{entry.copy.name}</h3>
+                  <p class="row-does">{entry.copy.does}</p>
+                  <code class="row-slug">{entry.slug}</code>
+                </a>
+              </li>
+            ))}
           </ul>
         </section>
       ))

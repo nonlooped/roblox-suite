@@ -110,14 +110,6 @@ if (input) {
   run();
 }
 
-/* Header: a hairline once the page scrolls. */
-const header = document.querySelector<HTMLElement>("[data-header]");
-if (header) {
-  const update = () => root.classList.toggle("is-scrolled", scrollY > 8);
-  addEventListener("scroll", update, { passive: true });
-  update();
-}
-
 /*
  * Theme: follows the device until the visitor picks the other one. Picking the
  * theme the device already uses clears the pin, so the site follows it again.

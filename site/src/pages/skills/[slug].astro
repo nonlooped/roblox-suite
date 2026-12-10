@@ -2,7 +2,6 @@
 import Base from "../../layouts/Base.astro";
 import "../../styles/skills.css";
 import CopyCommand from "../../components/CopyCommand.astro";
-import Icon from "../../components/Icon.astro";
 import ProofSheet from "../../components/ProofSheet.astro";
 import { exampleStatusCopy } from "../../data/copy";
 import { skillStory } from "../../data/plain";
@@ -13,12 +12,10 @@ import {
   getEntry,
   groupedSkills,
   groupOf,
-  installCommand,
   orderedSkills,
   reportUrl,
   skillCount,
   skillInstallCommand,
-  skillNumber,
   skillReferences,
   skillSourceUrl,
   skills,
@@ -40,13 +37,20 @@ const exampleFiles = skill.examples.files;
 const position = orderedSkills.findIndex((entry) => entry.slug === skill.slug);
 const previous = orderedSkills[(position - 1 + orderedSkills.length) % orderedSkills.length];
 const next = orderedSkills[(position + 1) % orderedSkills.length];
-const lastChecked = skill.sources.map((source) => source.verified_at).reduce((a, b) => (a > b ? a : b));
-const stakes = { critical: "High stakes", medium: "Medium stakes", lower: "Lower stakes" }[skill.risk] ?? skill.risk;
 const shortUrl = (url: string) => url.replace(/^https:\/\//, "").replace(/\/$/, "");
 const isAudit = skill.slug === "roblox-audit";
 
-// Proof for the Problem and Fix comparison: a marked-up sheet when one exists.
+// The header carries one sentence; the rest of the overview stays in the meta description.
+const lede = skill.overview.match(/^.*?\.(?=\s|$)/)?.[0] ?? skill.overview;
+const intro = skill.hub
+  ? `It plans the architecture, then hands each part of a task to the specialist skill that owns it. Install the full suite so it has all ${skillCount} to route between.`
+  : story.when;
+
+// One proof per page: a marked-up sheet, else the audit report, else the problem and fix in words.
 const proof = [heroSheet, ...sheets].find((sheet) => sheet.skill === skill.slug);
+
+// Sources share one check date in the common case; only an older one is called out on its row.
+const lastChecked = skill.sources.map((source) => source.verified_at).reduce((a, b) => (a > b ? a : b));
 
 // Related: the hub, the rest of the group, then the skills this one hands fixes to.
 const relatedSlugs = [
@@ -57,13 +61,7 @@ const relatedSlugs = [
 ].filter((value, index, all) => value !== skill.slug && all.indexOf(value) === index);
 const related = relatedSlugs.slice(0, skill.hub ? 8 : 6).map(getEntry);
 
-const [mainAsk, ...moreAsks] = copy.asks;
-const toc = [
-  { id: "try", label: "Try it" },
-  { id: "how", label: "How it works" },
-  { id: "related", label: "Related skills" },
-  { id: "install", label: "Install & sources" },
-];
+const [mainAsk] = copy.asks;
 
 const path = `/skills/${skill.slug}/`;
 const pageTitle = `${copy.name}: ${skill.slug} skill for AI agents | Roblox Suite`;
@@ -116,7 +114,7 @@ const schema = [
     <aside class="side" aria-label="All skills" data-side>
       <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-list" data-side-toggle>
         <span class="side-toggle-text">
-          <span class="label">All {skillCount} skills</span>
+          <span class="side-toggle-label">All {skillCount} skills</span>
           <span class="side-toggle-current">{copy.name}</span>
         </span>
         <svg class="side-toggle-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
@@ -130,8 +128,7 @@ const schema = [
                 {entryGroup.entries.map((entry) => (
                   <li>
                     <a class="side-link" href={`/skills/${entry.slug}/`} aria-current={entry.slug === skill.slug ? "page" : undefined}>
-                      <span class="side-no">{skillNumber(entry.slug)}</span>
-                      <span class="side-name">{entry.copy.name}</span>
+                      {entry.copy.name}
                     </a>
                   </li>
                 ))}
@@ -139,127 +136,42 @@ const schema = [
             </div>
           ))
         }
-        <a class="side-all" href="/skills/"><span>Browse the index</span><Icon name="arrow-right" /></a>
+        <a class="side-all" href="/skills/">Skill index</a>
       </nav>
     </aside>
 
     <article class="doc">
       <header class="doc-head">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <ol>
-            <li><a href="/skills/">Skills</a></li>
-            <li><a href={`/skills/#${group.id}`}>{group.title}</a></li>
-            <li aria-current="page"><span>{copy.name}</span></li>
-          </ol>
-        </nav>
         <h1 class="doc-title">{copy.name}</h1>
-        <p class="doc-slug"><code>{skill.slug}</code><span>Skill {skillNumber(skill.slug)} of {skillCount}</span></p>
-        <p class="doc-lede">{skill.overview}</p>
-        <ul class="doc-facts" aria-label="Skill facts">
-          <li class:list={{ "fact--risk": skill.risk === "critical" }}>{stakes}</li>
-          <li>{skill.sources.length} official sources</li>
-          <li>Checked {formatDate(lastChecked)}</li>
-          {skill.examples.status !== "none" && <li>{exampleStatusCopy[skill.examples.status]?.label} example</li>}
-        </ul>
-        <nav class="toc" aria-label="On this page">
-          <span class="toc-label">On this page</span>
-          <ol>
-            {toc.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}
-          </ol>
-        </nav>
+        <code class="doc-slug">{skill.slug}</code>
+        <p class="doc-lede">{lede}</p>
       </header>
 
-      <div class="doc-intro">
-        <p>{story.when}</p>
-        {
-          skill.hub ? (
-            <p>
-              It plans the architecture, then hands each part of a task to the specialist skill that owns it. Install the full suite so it has all {skillCount} to route between.
-            </p>
-          ) : (
-            <p>
-              With the full suite installed, the <a class="link" href="/skills/roblox/">roblox</a> hub loads <code>{skill.slug}</code> automatically when a task needs it. You can also install it standalone.
-            </p>
-          )
-        }
-      </div>
+      <p class="doc-intro">{intro}</p>
 
       <section class="doc-section" id="try" aria-labelledby="try-title">
         <h2 id="try-title">Try it</h2>
-        <p class="doc-text">Paste a prompt like this into your agent once the skill is installed.</p>
 
-        <div class="try-card" data-copy-scope>
-          <p class="try-text" data-copy-source>{mainAsk}</p>
-          <button class="try-copy" type="button" data-copy={mainAsk} aria-label={`Copy prompt: ${mainAsk}`}>
-            <span class="cmd-copy-idle" aria-hidden="true">
-              <svg viewBox="0 0 16 16" class="ico"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M3.5 10.5h-.25A.75.75 0 0 1 2.5 9.75v-6.5c0-.41.34-.75.75-.75h6.5c.41 0 .75.34.75.75v.25" /></svg>
-              Copy prompt
-            </span>
-            <span class="cmd-copy-done" aria-hidden="true"><Icon name="check" /> Copied</span>
+        <div class="ask" data-copy-scope>
+          <p class="ask-text" data-copy-source>{mainAsk}</p>
+          <button class="ask-copy" type="button" data-copy={mainAsk} aria-label={`Copy prompt: ${mainAsk}`}>
+            <span class="cmd-copy-idle" aria-hidden="true">Copy</span>
+            <span class="cmd-copy-done" aria-hidden="true">Copied</span>
             <span class="sr-only" data-copy-status aria-live="polite"></span>
           </button>
         </div>
 
-        <ul class="prompts" aria-label="More prompts to try">
-          {
-            moreAsks.map((ask) => (
-              <li>
-                <button class="prompt" type="button" data-copy={ask} aria-label={`Copy prompt: ${ask}`}>
-                  <svg viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="m4 2.5 3.5 3.5L4 9.5" />
-                  </svg>
-                  <span class="prompt-text" data-copy-source>{ask}</span>
-                  <span class="prompt-hint" aria-hidden="true">
-                    <span class="prompt-idle">Copy</span>
-                    <span class="prompt-done">Copied</span>
-                  </span>
-                  <span class="sr-only" data-copy-status aria-live="polite"></span>
-                </button>
-              </li>
-            ))
-          }
-        </ul>
-
-        <div class="compare">
-          <div class="compare-card compare-card--without">
-            <p class="compare-kicker">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7" /></svg>
-              Problem
-            </p>
-            <h3>Your agent on its own</h3>
-            <p>{story.without}</p>
-          </div>
-          <div class="compare-card compare-card--with">
-            <p class="compare-kicker">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3L13 4.5" /></svg>
-              Fix
-            </p>
-            <h3>With <code>{skill.slug}</code></h3>
-            <p>{story.with}</p>
-          </div>
-        </div>
-
         {
-          proof && (
+          proof ? (
             <figure class="proof">
-              <figcaption class="proof-caption">
-                <span class="label">In code</span>
-                <span>{proof.title}. Struck through in blue and rewritten using the skill's pattern.</span>
-              </figcaption>
+              <figcaption class="proof-caption">{proof.title}. Marked in blue pencil and rewritten with the skill's pattern.</figcaption>
               <div class="sheet-stack">
                 <ProofSheet sheet={proof} />
               </div>
             </figure>
-          )
-        }
-
-        {
-          isAudit && (
+          ) : isAudit ? (
             <figure class="proof">
-              <figcaption class="proof-caption">
-                <span class="label">Sample report</span>
-                <span>Findings ranked by severity and confidence, each routed to the skill that fixes it.</span>
-              </figcaption>
+              <figcaption class="proof-caption">A sample report. Findings are ranked by severity, and each one names the skill that fixes it.</figcaption>
               <div class="sheet-stack">
                 <div class="sheet report">
                   <div class="sheet-head">
@@ -286,37 +198,42 @@ const schema = [
                 </div>
               </div>
             </figure>
+          ) : (
+            <dl class="contrast">
+              <div class="contrast-row">
+                <dt>Without it</dt>
+                <dd>{story.without}</dd>
+              </div>
+              <div class="contrast-row contrast-row--with">
+                <dt>With it</dt>
+                <dd>{story.with}</dd>
+              </div>
+            </dl>
           )
         }
       </section>
 
-      <section class="doc-section" id="how" aria-labelledby="how-title">
-        <h2 id="how-title">How it works</h2>
-        <p class="doc-text">
-          Key rules the skill loads into your agent's context. Select any citation number to jump straight to its official source below.
-        </p>
-        <ol class="covers">
+      <section class="doc-section" id="covers" aria-labelledby="covers-title">
+        <h2 id="covers-title">What it covers</h2>
+        <ul class="covers">
           {
             skill.covers.map((cover, index) => (
               <li>
-                <span class="cover-no">{String(index + 1).padStart(2, "0")}</span>
-                <p>
-                  <Fragment set:html={withCode(cover)} />
-                  <span class="cites">
-                    {skill.cover_sources[index].map((source) => (
-                      <a href={`#source-${source}`} data-claim-citation={`${index + 1}:${source}`} aria-label={`Source ${source}: ${skill.sources[source - 1].label}`}>
-                        {source}
-                      </a>
-                    ))}
-                  </span>
-                </p>
+                <Fragment set:html={withCode(cover)} />{" "}
+                <span class="cites">
+                  {skill.cover_sources[index].map((source) => (
+                    <a class="cite" href={`#source-${source}`} data-claim-citation={`${index + 1}:${source}`} aria-label={`Source ${source}: ${skill.sources[source - 1].label}`}>
+                      {source}
+                    </a>
+                  ))}
+                </span>
               </li>
             ))
           }
-        </ol>
+        </ul>
         {
           skill.risk === "critical" && (
-            <p class="callout">
+            <p class="stakes">
               <strong>High stakes.</strong> Bugs here can lose player data, break purchases, or open exploits. Review and playtest what your agent writes before you ship it.
             </p>
           )
@@ -325,15 +242,11 @@ const schema = [
 
       <section class="doc-section" id="related" aria-labelledby="related-title">
         <h2 id="related-title">Related skills</h2>
-        <ul class="pills">
+        <ul class="related">
           {
             related.map((entry) => (
               <li>
-                <a class="pill" href={`/skills/${entry.slug}/`}>
-                  <span class="pill-name">{entry.copy.name}</span>
-                  <code class="pill-slug">{entry.slug}</code>
-                  {entry.hub && <span class="tag tag--line">Hub</span>}
-                </a>
+                <a href={`/skills/${entry.slug}/`} title={entry.slug}>{entry.copy.name}</a>
               </li>
             ))
           }
@@ -342,27 +255,28 @@ const schema = [
 
       <section class="doc-section" id="install" aria-labelledby="install-title">
         <h2 id="install-title">Install &amp; sources</h2>
-
-        <div class="block">
-          <h3>Install this skill</h3>
-          <CopyCommand command={skillInstallCommand(skill.slug)} label={`Copy install command for ${skill.slug}`} />
-          <p class="doc-note">
-            Or install all {skillCount} with <code>{installCommand}</code> so the hub can route between them. <a class="link" href="/install/">Install guide</a>
-          </p>
-        </div>
+        <CopyCommand command={skillInstallCommand(skill.slug)} label={`Copy install command for ${skill.slug}`} />
+        <p class="doc-note">
+          {
+            skill.hub ? (
+              <>Leave off <code>--skill</code> to install all {skillCount}, so the hub has every specialist to route to.</>
+            ) : (
+              <>Leave off <code>--skill</code> to install all {skillCount}, and the <a href="/skills/roblox/">roblox</a> hub loads this one when a task needs it.</>
+            )
+          }{" "}
+          <a href="/install/">Install guide</a>
+        </p>
 
         {
           references.length > 0 && (
-            <div class="block">
+            <div class="facts">
               <h3>Reference files</h3>
-              <p class="doc-note">Your agent opens these only when the task calls for them.</p>
-              <ul class="refs">
+              <ul class="facts-list">
                 {references.map((ref) => (
                   <li>
-                    <a class="ref" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
-                      <span class="ref-when">{ref.readWhen || ref.file}</span>
-                      <code class="ref-file">references/{ref.file}</code>
-                      {ref.reviewed && <span class="ref-date">Reviewed {formatDate(ref.reviewed)}</span>}
+                    <a class="fact" href={fileSourceUrl(skill.slug, `references/${ref.file}`)}>
+                      <span class="fact-main">{ref.readWhen || ref.file}</span>
+                      <code class="fact-sub">references/{ref.file}</code>
                     </a>
                   </li>
                 ))}
@@ -373,23 +287,21 @@ const schema = [
 
         {
           exampleFiles.length > 0 && (
-            <div class="block">
+            <div class="facts">
               <h3>{exampleFiles.length > 1 ? "Example scripts" : "Example script"}</h3>
-              <ul class="scripts">
+              <ul class="facts-list">
                 {exampleFiles.map((file) => {
                   const status = exampleStatusCopy[file.status];
                   return (
                     <li>
-                      <a class="script-file" href={fileSourceUrl(skill.slug, file.path)}>
-                        <code>{file.path}</code>
-                        <Icon name="arrow-up-right" />
+                      <a class="fact" href={fileSourceUrl(skill.slug, file.path)}>
+                        <code class="fact-main fact-main--code">{file.path}</code>
+                        {status && (
+                          <span class="fact-note">
+                            {status.label}. {status.explain}
+                          </span>
+                        )}
                       </a>
-                      {status && (
-                        <p class="script-status">
-                          <span class="tag tag--line">{status.label}</span>
-                          <span>{status.explain}</span>
-                        </p>
-                      )}
                     </li>
                   );
                 })}
@@ -398,39 +310,38 @@ const schema = [
           )
         }
 
-        <div class="block">
+        <div class="facts">
           <h3>Verified sources</h3>
-          <ol class="sources">
+          <ol class="facts-list sources">
             {
               skill.sources.map((source, index) => (
                 <li id={`source-${index + 1}`}>
-                  <span class="src-no">{index + 1}</span>
-                  <span class="src-main">
-                    <a class="src-label" href={source.url}>{source.label}</a>
-                    <span class="src-url">{shortUrl(source.url)}</span>
-                  </span>
-                  <span class="src-date">Checked {formatDate(source.verified_at)}</span>
+                  <a class="fact" href={source.url}>
+                    <span class="src-no">{index + 1}</span>
+                    <span class="fact-main">{source.label}</span>
+                    <span class="fact-sub">
+                      {shortUrl(source.url)}
+                      {source.verified_at !== lastChecked && <>, checked {formatDate(source.verified_at)}</>}
+                    </span>
+                  </a>
                 </li>
               ))
             }
           </ol>
           <p class="doc-note">
-            Spotted something stale? <a class="link" href={reportUrl}>Report an inaccuracy</a> and it gets checked against the source.
+            Checked {formatDate(lastChecked)}{skill.sources.some((source) => source.verified_at !== lastChecked) && " unless noted"}. <a href={skillSourceUrl(skill.slug)}>Read the SKILL.md</a> or <a href={reportUrl}>report an inaccuracy</a>.
           </p>
-          <a class="arrow-link doc-source" href={skillSourceUrl(skill.slug)}><span>Read {skill.slug}/SKILL.md on GitHub</span><Icon name="arrow-up-right" /></a>
         </div>
       </section>
 
       <nav class="pager" aria-label="Previous and next skill">
-        <a class="pager-link" href={`/skills/${previous.slug}/`}>
-          <span class="label">Previous</span>
+        <a class="pager-link" href={`/skills/${previous.slug}/`} rel="prev">
+          <span class="pager-dir">Previous</span>
           <span class="pager-name">{previous.copy.name}</span>
-          <code>{previous.slug}</code>
         </a>
-        <a class="pager-link pager-link--next" href={`/skills/${next.slug}/`}>
-          <span class="label">Next</span>
+        <a class="pager-link pager-link--next" href={`/skills/${next.slug}/`} rel="next">
+          <span class="pager-dir">Next</span>
           <span class="pager-name">{next.copy.name}</span>
-          <code>{next.slug}</code>
         </a>
       </nav>
     </article>

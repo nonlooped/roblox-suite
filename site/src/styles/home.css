@@ -131,14 +131,6 @@
   outline-offset: -2px;
 }
 
-.hero-agents {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-  margin-top: 32px;
-}
-
 .hero-proof {
   padding-right: 8px;
 }
@@ -163,10 +155,6 @@
 
   .hero-copy > :nth-child(3) {
     animation-delay: 540ms;
-  }
-
-  .hero-copy > :nth-child(4) {
-    animation-delay: 600ms;
   }
 
   .hero-proof {
@@ -434,6 +422,30 @@
 .route-step--edit .route-text {
   color: var(--text);
   overflow-wrap: break-word;
+}
+
+/* Closing: one quiet line and the command, on the same ground as the page. */
+
+.closing {
+  padding-block: 0 clamp(72px, 8vw, 120px);
+}
+
+.closing-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding-top: clamp(40px, 4vw, 56px);
+  border-top: 1px solid var(--line-2);
+}
+
+.closing-title {
+  max-width: 22ch;
+  font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+  font-stretch: 108%;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 
 /* Tablet and phone */

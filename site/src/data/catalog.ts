@@ -85,15 +85,6 @@ for (const skill of skills) copyFor(skill.slug);
 /** Skills in catalog group order, which is the order every page lists them in. */
 export const orderedSkills: SkillEntry[] = groupedSkills.flatMap((group) => group.entries);
 
-/** A skill's two-digit position in that order, "01" to "17". */
-export const skillNumber = (slug: string) => {
-  const index = orderedSkills.findIndex((entry) => entry.slug === slug);
-  if (index === -1) throw new Error(`Unknown skill "${slug}"`);
-  return String(index + 1).padStart(2, "0");
-};
-
-export const totalSources = skills.reduce((sum, skill) => sum + skill.sources.length, 0);
-
 export const groupOf = (slug: string) => groupedSkills.find((group) => group.entries.some((entry) => entry.slug === slug))!;
 
 const repoRoot = path.resolve(process.cwd(), "..");

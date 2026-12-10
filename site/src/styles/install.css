@@ -31,256 +31,258 @@
   margin-top: 36px;
 }
 
-.steps-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  align-items: end;
-  gap: 20px clamp(40px, 6vw, 96px);
+/* Two blocks under the hero, each opened by a hairline and its heading. */
+
+.install-block {
+  padding-bottom: clamp(80px, 9vw, 136px);
 }
 
-.steps-head h2 {
-  max-width: 12ch;
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line-2);
 }
 
-/* Steps: full-width numbered rows, so a command always has room for one line. */
+.block-head h2 {
+  font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.75rem);
+}
+
+.block-head p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Steps: four short columns, no boxes. The command lives in the hero above. */
 
 .steps {
   display: grid;
-  margin-top: clamp(40px, 5vw, 64px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px clamp(24px, 3vw, 48px);
+  margin-top: clamp(32px, 4vw, 48px);
   list-style: none;
-  border-top: 1.5px solid var(--ink);
 }
 
 .step {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.55fr);
-  align-items: baseline;
-  gap: 12px 32px;
-  padding-block: 28px;
-  border-bottom: 1px solid var(--line-2);
-  scroll-margin-top: calc(var(--header) + 24px);
+  scroll-margin-top: 24px;
 }
 
 .step-no {
+  display: block;
   color: var(--blue);
   font-family: var(--mono);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
 .step-title {
-  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
-  font-stretch: 106%;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  margin-top: 10px;
+  font-size: 19px;
+  font-stretch: 104%;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
-.step-body {
-  display: grid;
-  justify-items: start;
-  gap: 18px;
-}
-
-.step-body p {
-  max-width: 52ch;
+.step p {
+  max-width: 34ch;
+  margin-top: 8px;
   color: var(--text);
-  font-size: 17px;
+  font-size: 15.5px;
   line-height: 1.55;
 }
 
-.step-body .cmd {
-  max-width: 100%;
-}
+/* CLI reference beside the paste-in prompt. */
 
-.split {
+.cli {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  align-items: center;
-  gap: 40px clamp(40px, 6vw, 96px);
-}
-
-.split--top {
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
   align-items: start;
+  gap: 56px clamp(40px, 5vw, 72px);
+  margin-top: clamp(64px, 7vw, 96px);
 }
 
-.split .lead {
-  margin-top: 24px;
-}
-
-.split .lead code {
-  color: var(--ink);
-}
-
-.prompt-box {
-  display: grid;
-  gap: 20px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: var(--shadow-box);
-}
-
-.prompt-box-text {
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 15px;
-  line-height: 1.65;
-}
-
-.prompt-box-copy {
-  display: inline-grid;
-  justify-self: start;
-  height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 15px;
-  font-weight: 600;
+.cli h3 {
+  font-size: 19px;
   font-stretch: 104%;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease), transform 90ms var(--ease);
+  letter-spacing: -0.015em;
 }
 
-.prompt-box-copy > span {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+.cli-note {
+  max-width: 54ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
-.prompt-box-copy .cmd-copy-done {
-  visibility: hidden;
+.cli-note code {
+  color: var(--ink);
 }
 
-.prompt-box-copy.is-copied {
-  background: var(--blue);
+.cli-note a,
+.qa-item a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
 }
 
-.prompt-box-copy.is-copied .cmd-copy-idle {
-  visibility: hidden;
-}
-
-.prompt-box-copy.is-copied .cmd-copy-done {
-  visibility: visible;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .prompt-box-copy:hover {
-    background: var(--ink-hover);
-    transform: translateY(-1px);
-  }
-
-  .prompt-box-copy.is-copied:hover {
-    background: var(--blue);
-  }
-}
-
-.prompt-box-copy:active {
-  transform: translateY(1px) scale(0.985);
+.cli-note a:hover,
+.qa-item a:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
 }
 
 .commands {
-  display: grid;
-  list-style: none;
-  border-top: 1.5px solid var(--ink);
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  border-top: 1px solid var(--line-2);
 }
 
-.command-row {
-  display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 24px;
-  padding-block: 12px;
+.commands tr {
   border-bottom: 1px solid var(--line);
 }
 
-.command-label {
+.commands th,
+.commands td {
+  padding: 12px 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.commands th {
+  width: 1%;
+  padding-right: 20px;
+  white-space: nowrap;
   color: var(--text);
-  font-size: 15.5px;
-  font-weight: 540;
+  font-size: 15px;
+  font-weight: 520;
 }
 
-.command-row .cmd {
+.commands td:not(.commands-copy) {
   width: 100%;
-  min-height: 46px;
-  --cmd-h: 46px;
 }
 
-.command-row .cmd-text {
-  font-size: 13.5px;
-  white-space: normal;
+.commands code {
+  color: var(--ink);
+  font-size: 13px;
+  overflow-wrap: break-word;
 }
 
-.fixes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+.commands .commands-copy {
+  width: 1%;
+  padding-left: 16px;
+  text-align: right;
 }
 
-.fix {
-  padding: 22px;
-  border: 1px solid var(--line);
+/* A copy action set as text: quiet until it is needed. */
+
+.text-copy {
+  display: inline-grid;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 0.3em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
+}
+
+.text-copy > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.text-copy .ico {
+  width: 13px;
+  height: 13px;
+}
+
+.text-copy .cmd-copy-done {
+  visibility: hidden;
+  color: var(--blue);
+}
+
+.text-copy.is-copied .cmd-copy-idle {
+  visibility: hidden;
+}
+
+.text-copy.is-copied .cmd-copy-done {
+  visibility: visible;
+}
+
+.text-copy:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+
+.paste {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-2);
   border-radius: var(--radius);
   background: var(--paper);
 }
 
-.fix h3 {
-  font-size: 18px;
-}
-
-.fix p {
-  margin-top: 10px;
-  color: var(--text);
-  font-size: 15.5px;
-}
-
-.fix code {
+.paste-text {
   color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
-.fix-report {
-  grid-column: 1 / -1;
+.paste .text-copy {
   margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
 }
 
-.install-help .split {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+.paste .text-copy > span {
+  justify-content: flex-start;
 }
 
-.install-faq .split {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+/* Troubleshooting and questions: one ruled list. */
+
+.qa {
+  margin-top: clamp(24px, 3vw, 40px);
 }
 
-.faq {
+.qa-item {
   display: grid;
-  border-top: 1.5px solid var(--ink);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 8px clamp(24px, 4vw, 64px);
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
 }
 
-.faq-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 8px 32px;
-  padding-block: 22px;
-  border-bottom: 1px solid var(--line-2);
+.qa-item h3 {
+  font-size: 17.5px;
+  font-stretch: 104%;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
-.faq-item h3 {
-  font-size: 18px;
-}
-
-.faq-item p {
+.qa-item p {
+  max-width: 60ch;
   color: var(--text);
   font-size: 16px;
+  line-height: 1.6;
 }
 
-.faq-item code {
+.qa-item code {
   color: var(--ink);
   white-space: nowrap;
 }
@@ -364,59 +366,46 @@
 
 @media (max-width: 1023px) {
   .install-hero-grid,
-  .split,
-  .install-help .split,
-  .install-faq .split {
+  .cli {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .steps-head {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .step {
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-  }
-
-  .step-body {
-    grid-column: 2;
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .step {
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    gap: 10px 12px;
-    padding-block: 22px;
+  .steps,
+  .qa-item {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .step-body {
+  .step p {
+    max-width: none;
+  }
+
+  .commands tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    padding-block: 12px;
+  }
+
+  .commands th,
+  .commands td {
+    padding: 0;
+  }
+
+  .commands th {
     grid-column: 1 / -1;
+    width: auto;
+    white-space: normal;
   }
 
-  .step-body p {
-    font-size: 16px;
-  }
-
-  .step-body .cmd {
-    width: 100%;
-  }
-
-  .install-actions .star {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .command-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .fixes {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .faq-item {
-    grid-template-columns: minmax(0, 1fr);
+  .commands td:not(.commands-copy),
+  .commands .commands-copy {
+    width: auto;
+    padding-left: 0;
   }
 }
