@@ -149,6 +149,15 @@ export const skillCopy: Record<string, SkillCopy> = {
       "Isolate a bug that only reproduces in live servers",
     ],
   },
+  "roblox-audit": {
+    name: "Code audit",
+    does: "Security, monetization, data-loss, and leak audits",
+    asks: [
+      "Audit my Rojo repo for remote exploits and backdoors",
+      "Check ProcessReceipt and DataStore code for dupe bugs",
+      "Scan my Studio place over MCP for memory leaks and bad APIs",
+    ],
+  },
   "roblox-rojo": {
     name: "Rojo",
     does: "Rojo 7 live sync and project mappings",

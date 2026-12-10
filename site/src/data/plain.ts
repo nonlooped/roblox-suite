@@ -61,6 +61,10 @@ export const skillStory: Record<string, { without: string; with: string }> = {
     without: "Guesses at fixes and skips reproduction or performance profiling.",
     with: "Reproduces bugs first, profiles with MicroProfiler and Scene Analysis, and verifies with TestService.",
   },
+  "roblox-audit": {
+    without: "Skims a few files and misses subtle remote, purchase, save-race, or backdoor bugs.",
+    with: "Maps trust boundaries, traces exploit and save paths end to end, and ranks verified findings.",
+  },
   "roblox-rojo": {
     without: "Writes broken default.project.json trees that sync scripts to the wrong services.",
     with: "Writes valid Rojo 7 project trees with .server/.client conventions and syncback.",
@@ -87,6 +91,7 @@ export const glyphs: Record<string, string[]> = {
   "roblox-gamepasses": [".........", "..#####..", ".#.#.#.#.", "#########", ".#.....#.", "..#...#..", "...#.#...", "....#....", "........."],
   "roblox-open-cloud": [".........", "....##...", "..##..#..", ".#.....##", "#.......#", "#.......#", ".#######.", ".........", "........."],
   "roblox-testing": [".#.....#.", "..#...#..", "...###...", "#.#####.#", ".#######.", "#.#####.#", ".#######.", "#..###..#", "........."],
+  "roblox-audit": ["..#####..", ".#.....#.", "#...#...#", "#...#...#", "#..###..#", ".#.....#.", "..#####..", "......##.", ".......##"],
   "roblox-rojo": [".........", "####.....", "#########", "#.......#", "#.......#", "#.......#", "#.......#", "#########", "........."],
   "roblox-mcp": ["..#...#..", "..#...#..", ".#######.", ".#######.", ".#######.", "..#####..", "....#....", "....#....", "....#...."],
 };
