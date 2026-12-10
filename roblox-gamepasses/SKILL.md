@@ -120,7 +120,7 @@ See the developer-products doc for the repeatable flow.
 
 ## Scripts
 
-- `scripts/PassPurchaseHelper.lua`: a client-side helper for game pass button state, price display, and prompting.
+- `scripts/PassPurchaseHelper.luau`: a reviewed client-side helper for game pass button state, price display, and prompting.
 
 
 <!-- catalog:references:start -->

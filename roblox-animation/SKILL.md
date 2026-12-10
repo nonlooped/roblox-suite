@@ -76,9 +76,7 @@ For text reveal, use `TextLabel.MaxVisibleGraphemes` and account for localizatio
 - Ignoring IK constraints (elbows/knees bending backwards, wrists at impossible angles).
 - Tweening dozens of individual UI elements instead of using CanvasGroup or layouts.
 
-## Examples and verification
-
-Adapt [AnimationLoader.lua](scripts/AnimationLoader.lua), [TweenHelper.lua](scripts/TweenHelper.lua), or [IKSetup.lua](scripts/IKSetup.lua) when the helper fits the task.
+## Verification
 
 For a changed animation, verify that it plays at the intended priority, fires its markers, and cleans up when the rig is removed. For UI motion, check the target screen sizes and cancellation path. Use [integration-and-events.md](references/integration-and-events.md) when motion drives another system.
 

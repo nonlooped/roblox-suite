@@ -1,10 +1,10 @@
 --!strict
 -- Status: reviewed
--- Last verified: 2026-07-16
--- Test coverage: deterministic regression fixture in tests/RateLimiter.spec.lua
+-- Last verified: 2026-12-10
+-- Test coverage: CI-run Lune suite tests/RateLimiter.spec.luau (min-interval vs token bucket, refill, action cap, isolation, validation, destroy); Studio integration still required.
 -- Intended use: example; adapt configuration and enforcement policy before production.
 --[[
-RateLimiter.lua
+RateLimiter.luau
 Per-player, per-action minimum-interval and token-bucket limiter.
 
 The minimum interval is a hard rejection: rejected attempts do not consume a
@@ -57,8 +57,21 @@ export type RateLimiter = typeof(setmetatable({} :: RateLimiterState, RateLimite
 
 local function positiveNumber(value: number?, fallback: number, name: string): number
     local resolved = if value == nil then fallback else value
-    if resolved ~= resolved or resolved == math.huge or resolved <= 0 then
-        error(`RateLimiter.new: {name} must be a positive number`, 3)
+    if
+        type(resolved) ~= "number"
+        or resolved ~= resolved
+        or resolved == math.huge
+        or resolved <= 0
+    then
+        error(`RateLimiter: {name} must be a positive finite number`, 3)
+    end
+    return resolved
+end
+
+local function positiveInteger(value: number?, fallback: number, name: string): number
+    local resolved = positiveNumber(value, fallback, name)
+    if resolved % 1 ~= 0 then
+        error(`RateLimiter: {name} must be a positive integer`, 3)
     end
     return resolved
 end
@@ -77,12 +90,10 @@ function RateLimiter.new(config: Config?): RateLimiter
                 DEFAULT_MIN_INTERVAL,
                 "defaultMinInterval"
             ),
-            _maxActionsPerPlayer = math.floor(
-                positiveNumber(
-                    options.maxActionsPerPlayer,
-                    MAX_ACTIONS_PER_PLAYER,
-                    "maxActionsPerPlayer"
-                )
+            _maxActionsPerPlayer = positiveInteger(
+                options.maxActionsPerPlayer,
+                MAX_ACTIONS_PER_PLAYER,
+                "maxActionsPerPlayer"
             ),
             _destroyed = false,
         } :: RateLimiterState,
@@ -102,10 +113,16 @@ function RateLimiter:_canPerformUserId(
     if self._destroyed then
         return false, "destroyed"
     end
-    if userId ~= userId or userId == math.huge or userId == -math.huge or userId % 1 ~= 0 then
+    if
+        type(userId) ~= "number"
+        or userId ~= userId
+        or userId == math.huge
+        or userId == -math.huge
+        or userId % 1 ~= 0
+    then
         error("RateLimiter: userId must be a finite integer", 2)
     end
-    if action == "" or #action > MAX_ACTION_LENGTH then
+    if type(action) ~= "string" or action == "" or #action > MAX_ACTION_LENGTH then
         error(`RateLimiter: action must contain 1-{MAX_ACTION_LENGTH} bytes`, 2)
     end
 

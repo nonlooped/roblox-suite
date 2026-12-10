@@ -199,7 +199,7 @@ Source: https://create.roblox.com/docs/en-us/projects/teleport#test-teleports-in
 
 ## Scripts
 
-- `scripts/TeleportHelper.lua`: an experimental server-side example with atomic reserved-ID publication, expiry, ambiguous-allocation reconciliation, and separate `teleporting`/`arrived` states (uses a separate v3 store; drain legacy v2 access-code sessions before adopting).
+- `scripts/TeleportHelper.luau`: a reviewed server-side example with atomic reserved-ID publication, expiry, ambiguous-allocation reconciliation, and separate `teleporting`/`arrived` states (uses a separate v3 store; drain legacy v2 access-code sessions before adopting).
 
 ## How to proceed
 

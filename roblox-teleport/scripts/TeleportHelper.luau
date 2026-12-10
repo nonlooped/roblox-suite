@@ -1,16 +1,18 @@
 --!strict
--- Status: experimental
--- Last verified: 2026-11-16
--- Test coverage: concurrent-allocation fixture in tests/TeleportHelper.spec.lua; Studio integration still required.
+-- Status: reviewed
+-- Last verified: 2026-12-10
+-- Test coverage: CI-run Lune suite tests/TeleportHelper.spec.luau (allocation races, ambiguous-write reconciliation, monotonic state, arrival, validation); Studio integration still required.
 -- Uses a separate v3 store; drain legacy v2 access-code sessions before adopting.
 -- Intended use: example; choose DataStore or MemoryStore coordination for your matchmaking lifetime.
 --[[
-TeleportHelper.lua
+TeleportHelper.luau
 
 Reserved-server allocation publishes a candidate through UpdateAsync and every
 allocator uses the winning record. Teleport initiation and destination arrival
 are tracked separately. A successful TeleportAsync call only means initiation;
-the destination must call markReservedServerArrival().
+the destination must call markReservedServerArrival(). Allocation state only
+moves forward (allocated -> teleporting -> arrived), so a late teleport for the
+same match never erases a recorded arrival.
 ]]
 
 local DataStoreService = game:GetService("DataStoreService")
@@ -20,7 +22,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local ALLOCATION_LIFETIME_SECONDS = 60 * 60
 local MAX_MATCH_ID_LENGTH = 20
-local reservedServers = DataStoreService:GetDataStore("ReservedServerAllocations_v3")
+local STATE_RANK: { [string]: number } = { allocated = 1, teleporting = 2, arrived = 3 }
 
 export type TeleportData = { [string]: any }
 export type AllocationState = "allocated" | "teleporting" | "arrived"
@@ -42,6 +44,9 @@ export type ReservedTeleportResult = {
 }
 
 local TeleportHelper = {}
+
+-- Test seam: specs replace this with a deterministic fake store and restore it.
+TeleportHelper._store = DataStoreService:GetDataStore("ReservedServerAllocations_v3")
 
 local function allocationKey(placeId: number, matchId: string): string
     return `reserved_{placeId}_{matchId}`
@@ -97,6 +102,10 @@ local function teleport(
     return true, response
 end
 
+local function stateRank(state: any): number
+    return if type(state) == "string" then STATE_RANK[state] or 0 else 0
+end
+
 local function isAllocation(value: any): boolean
     return type(value) == "table"
         and type(value.allocationId) == "string"
@@ -108,7 +117,7 @@ local function freshAllocation(key: string): AllocationRecord?
     local getOptions = Instance.new("DataStoreGetOptions")
     getOptions.UseCache = false
     local ok, value = pcall(function()
-        return reservedServers:GetAsync(key, getOptions)
+        return TeleportHelper._store:GetAsync(key, getOptions)
     end)
     if ok and isAllocation(value) then
         return value :: AllocationRecord
@@ -127,7 +136,7 @@ function TeleportHelper._selectAllocation(
     return candidate
 end
 
-local function allocate(placeId: number, matchId: string): (AllocationRecord?, any?)
+function TeleportHelper._allocate(placeId: number, matchId: string): (AllocationRecord?, any?)
     local now = os.time()
     local candidate: AllocationRecord = {
         allocationId = HttpService:GenerateGUID(false),
@@ -141,7 +150,7 @@ local function allocate(placeId: number, matchId: string): (AllocationRecord?, a
     }
     local key = allocationKey(placeId, matchId)
     local publishOk, winner = pcall(function()
-        return reservedServers:UpdateAsync(key, function(current: any): AllocationRecord?
+        return TeleportHelper._store:UpdateAsync(key, function(current: any): AllocationRecord?
             return TeleportHelper._selectAllocation(current, candidate, now)
         end)
     end)
@@ -158,37 +167,45 @@ local function allocate(placeId: number, matchId: string): (AllocationRecord?, a
     return nil, winner
 end
 
-local function updateState(
+function TeleportHelper._updateState(
     allocation: AllocationRecord,
     state: AllocationState,
     destinationJobId: string?
 ): (AllocationRecord?, any?)
     local key = allocationKey(allocation.placeId, allocation.matchId)
+    local function isTarget(value: any): boolean
+        return isAllocation(value)
+            and value.allocationId == allocation.allocationId
+            and stateRank(value.state) >= stateRank(state)
+    end
+
     local ok, updated = pcall(function()
-        return reservedServers:UpdateAsync(key, function(current: any): AllocationRecord?
-            if not isAllocation(current) then
+        return TeleportHelper._store:UpdateAsync(key, function(current: any): AllocationRecord?
+            if not isAllocation(current) or current.allocationId ~= allocation.allocationId then
                 return nil
             end
             local record = current :: AllocationRecord
-            if record.allocationId ~= allocation.allocationId then
-                return nil
+            if stateRank(state) > stateRank(record.state) then
+                record.state = state
             end
-            record.state = state
-            record.destinationJobId = destinationJobId
+            if destinationJobId ~= nil then
+                record.destinationJobId = destinationJobId
+            end
             return record
         end)
     end)
-    if ok and isAllocation(updated) then
+    if ok and isTarget(updated) then
         return updated :: AllocationRecord, nil
     end
 
+    -- Ambiguous failure, or the record was replaced/expired: trust only a
+    -- fresh read of the backend.
     local reconciled = freshAllocation(key)
-    if
-        reconciled
-        and reconciled.allocationId == allocation.allocationId
-        and reconciled.state == state
-    then
+    if isTarget(reconciled) then
         return reconciled, nil
+    end
+    if ok then
+        return nil, "allocation was replaced or removed"
     end
     return nil, updated
 end
@@ -234,12 +251,13 @@ function TeleportHelper.teleportToReservedServer(
         return false, { state = "failed", allocation = nil, error = validationError }
     end
 
-    local allocation, allocationError = allocate(placeId, matchId)
+    local allocation, allocationError = TeleportHelper._allocate(placeId, matchId)
     if not allocation then
         return false, { state = "failed", allocation = nil, error = allocationError }
     end
 
-    local trackingRecord, trackingError = updateState(allocation, "teleporting", nil)
+    local trackingRecord, trackingError =
+        TeleportHelper._updateState(allocation, "teleporting", nil)
     if not trackingRecord then
         return false, { state = "allocated", allocation = allocation, error = trackingError }
     end
@@ -274,7 +292,7 @@ function TeleportHelper.markReservedServerArrival(
     if not current or current.allocationId ~= allocationId then
         return false, nil
     end
-    local updated = updateState(current, "arrived", game.JobId)
+    local updated = TeleportHelper._updateState(current, "arrived", game.JobId)
     return updated ~= nil, updated
 end
 

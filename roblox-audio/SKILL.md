@@ -223,10 +223,6 @@ To use STT without broadcasting voice to other players, disable `VoiceChatServic
 - Not preloading, causing first-play hitches on mobile.
 - Hardcoding asset IDs for third-party audio that may be permission-restricted.
 
-## Scripts
-
-- `scripts/AudioBus.lua`: a small music/SFX bus helper using `AudioFader` to control group volume and duck music when SFX play. Adapt for your mix.
-
 ## How to proceed
 
 1. Pick the system: graph for new/complex work, `Sound` for simple/legacy.

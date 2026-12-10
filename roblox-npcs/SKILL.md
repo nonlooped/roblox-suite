@@ -147,12 +147,6 @@ Common NPC states: Idle, Patrol, Chase, Attack, Return. Each state handles its o
 - Forgetting `pcall` around `ComputeAsync`.
 - Using material names incorrectly in `Costs` (must match `Enum.Material` names as strings).
 
-## Scripts
-
-- `scripts/NPCPathFollower.lua`: Humanoid-based path follower with blocked-path recompute, custom-label support, and connection cleanup.
-- `scripts/PatrolBehavior.lua`: state-driven patrol/chase behavior with spatial detection and throttled recomputation.
-- `scripts/PathfindingUtility.lua`: helpers for throttled recomputation and waypoint formatting.
-
 ## Best practices
 
 - Set `Path.CalculationSecondsTimeout` after `CreatePath` to cap solver time.

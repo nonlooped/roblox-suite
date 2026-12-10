@@ -123,7 +123,7 @@ Prefer `xpcall` at top-level entry points, scheduled callbacks, and connection h
 
 ## Visual debugging
 
-Use `DebugDraw` (see scripts) or temporary `Part` instances to visualize:
+Use temporary anchored `Part` / `BoxHandleAdornment` instances to visualize:
 - Raycast hits
 - Hitboxes
 - Path waypoints

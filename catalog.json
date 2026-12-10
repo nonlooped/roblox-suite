@@ -73,7 +73,18 @@
         "Routing to specialist skills by task.",
         "Cross-skill workflows for data, UI, animation, monetization, and networking."
       ],
-      "cover_sources": [[1], [2], [2, 3]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
       "sources": [
         {
           "label": "Engine API Reference",
@@ -110,7 +121,18 @@
         "Script locations and execution contexts, including modern `BaseScript.RunContext`.",
         "The client-server data model and alternatives to filesystem I/O at runtime."
       ],
-      "cover_sources": [[1, 3], [2], [4]],
+      "cover_sources": [
+        [
+          1,
+          3
+        ],
+        [
+          2
+        ],
+        [
+          4
+        ]
+      ],
       "sources": [
         {
           "label": "Luau",
@@ -141,13 +163,8 @@
       "risk": "medium",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/ServiceHelper.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-09-19"
     },
@@ -162,7 +179,18 @@
         "Server authority as the foundation: validation and rate-limiting on every request.",
         "Common exploit vectors and capability-based access control."
       ],
-      "cover_sources": [[1, 3], [2], [2]],
+      "cover_sources": [
+        [
+          1,
+          3
+        ],
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ],
       "sources": [
         {
           "label": "Client-server model",
@@ -186,7 +214,7 @@
         "status": "reviewed",
         "files": [
           {
-            "path": "scripts/RateLimiter.lua",
+            "path": "scripts/RateLimiter.luau",
             "status": "reviewed"
           }
         ]
@@ -204,7 +232,19 @@
         "`UpdateAsync` with a pure transform for contended values; hourly versioning for recovery.",
         "Every error code, quota, and throttling strategy, with patterns that avoid data loss."
       ],
-      "cover_sources": [[1], [1, 2], [3, 4]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
       "sources": [
         {
           "label": "Data stores",
@@ -235,14 +275,10 @@
       "risk": "critical",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
+        "status": "reviewed",
         "files": [
           {
-            "path": "scripts/BudgetMonitor.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/SafeDataStore.lua",
+            "path": "scripts/SafeDataStore.luau",
             "status": "reviewed"
           }
         ]
@@ -260,7 +296,19 @@
         "Scale + offset responsive layouts tested across target screen sizes.",
         "Native beta and scripted 2D particles; 3D emitters do not render in ViewportFrame."
       ],
-      "cover_sources": [[1, 2], [2], [3, 5]],
+      "cover_sources": [
+        [
+          1,
+          2
+        ],
+        [
+          2
+        ],
+        [
+          3,
+          5
+        ]
+      ],
       "sources": [
         {
           "label": "In-experience containers",
@@ -291,13 +339,8 @@
       "risk": "lower",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/UIParticlePool.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-11-20"
     },
@@ -312,7 +355,18 @@
         "`IKControl` for procedural posing; CurveAnimation vs KeyframeSequence.",
         "`TweenService` for UI and 3D, sequences, chaining, and typewriter effects."
       ],
-      "cover_sources": [[1], [2, 4], [3]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3
+        ]
+      ],
       "sources": [
         {
           "label": "Animation",
@@ -338,21 +392,8 @@
       "risk": "lower",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/AnimationLoader.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/IKSetup.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/TweenHelper.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-11-20"
     },
@@ -367,7 +408,18 @@
         "Beam, Trail, Highlight, plus one-shot vs continuous emission.",
         "Performance: LOD-aware patterns that degrade gracefully on low-end devices."
       ],
-      "cover_sources": [[1], [1, 2], [1]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1
+        ]
+      ],
       "sources": [
         {
           "label": "Particle emitters",
@@ -383,13 +435,8 @@
       "risk": "lower",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/EffectBurst.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-11-20"
     },
@@ -404,7 +451,19 @@
         "Legacy Sound/SoundGroup: discouraged for new work, and when to still use it.",
         "2D vs 3D audio, effect chains, and mobile performance caps."
       ],
-      "cover_sources": [[1], [1, 3], [1, 2]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
       "sources": [
         {
           "label": "Audio objects",
@@ -430,13 +489,8 @@
       "risk": "lower",
       "created_at": "2026-06-17",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/AudioBus.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-12-09"
     },
@@ -451,7 +505,18 @@
         "Server-authoritative pass granting: separate trial access from paid ownership.",
         "Policy changes, including cross-experience sales restrictions and the move to Creator Rewards."
       ],
-      "cover_sources": [[1], [1], [2, 3]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
       "sources": [
         {
           "label": "Passes (monetization)",
@@ -472,11 +537,11 @@
       "risk": "critical",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
+        "status": "reviewed",
         "files": [
           {
-            "path": "scripts/PassPurchaseHelper.lua",
-            "status": "experimental"
+            "path": "scripts/PassPurchaseHelper.luau",
+            "status": "reviewed"
           }
         ]
       },
@@ -493,7 +558,19 @@
         "API keys, OAuth2, least-privilege scopes, and the 60-day key auto-expiry rule.",
         "Secrets Store + `HttpService:GetSecret` so keys never sit in scripts."
       ],
-      "cover_sources": [[1, 4], [2, 3], [5]],
+      "cover_sources": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          5
+        ]
+      ],
       "sources": [
         {
           "label": "Open Cloud",
@@ -542,7 +619,7 @@
         "status": "reviewed",
         "files": [
           {
-            "path": "scripts/OpenCloudRequest.lua",
+            "path": "scripts/OpenCloudRequest.luau",
             "status": "reviewed"
           }
         ]
@@ -560,7 +637,20 @@
         "`TeleportOptions`, reserved servers, and `TeleportAsyncResult` error handling.",
         "Multi-place architecture, DataStore handoff, and matchmaking patterns."
       ],
-      "cover_sources": [[1, 2], [2, 3, 4], [1]],
+      "cover_sources": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          1
+        ]
+      ],
       "sources": [
         {
           "label": "Teleport",
@@ -586,11 +676,11 @@
       "risk": "critical",
       "created_at": "2026-06-17",
       "examples": {
-        "status": "experimental",
+        "status": "reviewed",
         "files": [
           {
-            "path": "scripts/TeleportHelper.lua",
-            "status": "experimental"
+            "path": "scripts/TeleportHelper.luau",
+            "status": "reviewed"
           }
         ]
       },
@@ -607,7 +697,20 @@
         "Project format, file→instance mapping (`.server.luau` / `.client.luau` / modules), meta files.",
         "`rojo build` / `upload` / `sourcemap` / `syncback`; live-sync limits and two-way caveats."
       ],
-      "cover_sources": [[1, 2], [3], [1, 4, 5]],
+      "cover_sources": [
+        [
+          1,
+          2
+        ],
+        [
+          3
+        ],
+        [
+          1,
+          4,
+          5
+        ]
+      ],
       "sources": [
         {
           "label": "Rojo docs (v7)",
@@ -654,7 +757,18 @@
         "Read and write scripts, explore the data model, run Luau, and capture the viewport.",
         "Combine with Script Sync for a file-based workflow."
       ],
-      "cover_sources": [[1], [1], [2, 3]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
       "sources": [
         {
           "label": "Studio MCP",
@@ -675,17 +789,8 @@
       "risk": "medium",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/MCPReadyChecker.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/StudioModelProbe.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-11-20"
     },
@@ -700,7 +805,20 @@
         "Mechanical and mover constraints, the modern replacements for deprecated BodyMovers.",
         "Network ownership for vehicles, the sleep system, and adaptive timestepping."
       ],
-      "cover_sources": [[1, 5], [2, 3], [1, 4]],
+      "cover_sources": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ],
       "sources": [
         {
           "label": "Physics",
@@ -736,25 +854,8 @@
       "risk": "medium",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/DoorHinge.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/PlatformMover.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/Suspension.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/VehicleController.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-09-19"
     },
@@ -769,7 +870,18 @@
         "PathfindingModifier and PathfindingLink, with material and region costs.",
         "State machines, behavior trees, and patrol/chase patterns at scale."
       ],
-      "cover_sources": [[1], [1], [1, 2]],
+      "cover_sources": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
       "sources": [
         {
           "label": "Pathfinding (characters)",
@@ -790,21 +902,8 @@
       "risk": "medium",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/NPCPathFollower.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/PathfindingUtility.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/PatrolBehavior.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-09-19"
     },
@@ -819,7 +918,21 @@
         "MicroProfiler, Scene Analysis, and the Script Profiler.",
         "TestEZ and Studio TestService patterns, memory diagnostics, and steps for isolating failures."
       ],
-      "cover_sources": [[3, 6], [1, 2, 4], [3, 7]],
+      "cover_sources": [
+        [
+          3,
+          6
+        ],
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          3,
+          7
+        ]
+      ],
       "sources": [
         {
           "label": "MicroProfiler",
@@ -860,21 +973,8 @@
       "risk": "medium",
       "created_at": "2026-06-16",
       "examples": {
-        "status": "experimental",
-        "files": [
-          {
-            "path": "scripts/DebugDraw.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/Logger.lua",
-            "status": "experimental"
-          },
-          {
-            "path": "scripts/TestRunner.lua",
-            "status": "experimental"
-          }
-        ]
+        "status": "none",
+        "files": []
       },
       "last_changed_at": "2026-11-20"
     }

@@ -12,7 +12,7 @@ Current focus is Roblox Suite v2: raising guidance accuracy, cutting bloat and u
 - [x] Replace the deadlocked second-reviewer gate in `REVIEW_POLICY.md` with verifiable solo-maintenance criteria.
 - [x] Add a scheduled official-doc change monitor (`source-monitor.yml`) that opens review issues without rewriting content.
 - [x] Enable public issue creation and direct inaccuracy-report templates.
-- [ ] Cut `scripts/` down to a tight, tested `.luau` core and run headless Lune regression tests in CI.
+- [x] Cut `scripts/` down to a tight, tested `.luau` core and run headless Lune regression tests in CI.
 - [ ] Run critical fixtures in an automated Roblox environment (e.g., Open Cloud Luau Execution).
 
 ## Track B: v2 skill overhaul

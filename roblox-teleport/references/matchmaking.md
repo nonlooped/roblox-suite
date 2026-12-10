@@ -80,7 +80,7 @@ local function getOrCreateServerId(matchId: string): string?
         return winner.reservedServerId -- all concurrent allocators use the atomic winner
     end
     -- A failed write can be ambiguous. Reconcile with GetAsync(UseCache=false)
-    -- before deciding whether allocation failed; see scripts/TeleportHelper.lua.
+    -- before deciding whether allocation failed; see scripts/TeleportHelper.luau.
     return nil
 end
 

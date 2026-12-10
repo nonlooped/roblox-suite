@@ -201,11 +201,9 @@ See references/versioning-metadata-recovery.md (covers listing/caching) and the 
 
 ## Scripts folder usage
 
-The `scripts/` directory contains maturity-labeled examples:
-- `SafeDataStore.lua`: reviewed example with automatic read retries, explicit write states, opt-in idempotent replay, and uncached reconciliation.
-- `BudgetMonitor.lua`: experimental budget-inspection example.
+- `scripts/SafeDataStore.luau`: reviewed example with automatic read retries, explicit write states, opt-in idempotent replay, and uncached reconciliation.
 
-Adapt and validate them in a dedicated test experience; this directory is not a versioned production library.
+Adapt and validate in a dedicated test experience; this is a reference example, not a versioned production library.
 
 ## How to proceed in practice
 

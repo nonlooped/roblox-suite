@@ -71,7 +71,6 @@ The current reference no longer lists legacy `TestService:Error()` as a test API
 - Place TestEZ test scripts under `ReplicatedStorage.Tests` or another discoverable folder.
 - Use `TestEZ.TestBootstrap:run({ folder })` from a single entry point.
 - For CI-style testing, collect all test modules and run them with a single runner.
-- The scripts/TestRunner.lua module is a minimal shim for environments where TestEZ is unavailable.
 
 ## Good test habits
 

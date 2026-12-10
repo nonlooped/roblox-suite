@@ -98,7 +98,7 @@ Many profile systems wrap `UpdateAsync`, but the wrapper must still expose an am
 
 ## Safety-oriented wrapper pattern (high level)
 
-See the scripts/ folder for concrete examples (SafeDataStore.lua).
+See the scripts/ folder for concrete examples (SafeDataStore.luau).
 
 Typical features of a good wrapper:
 - Central pcall + specific error classification (isThrottle, isShutdown, isPermanentBadData, etc.).

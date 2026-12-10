@@ -60,7 +60,7 @@ jobs:
         run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -print0 | xargs -0 stylua --check
 
       - name: Lint Luau examples
-        run: find roblox* tests -type f -name '*.lua' -print0 | xargs -0 selene
+        run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -not -path 'tests/lune/*' -print0 | xargs -0 selene
 
       - name: Build controlled Studio regression fixture
         run: rojo build default.project.json --output regression-fixture.rbxlx
@@ -69,7 +69,10 @@ jobs:
         run: rojo sourcemap default.project.json --output sourcemap.json
 
       - name: Analyze every Luau example and regression fixture in Roblox mode
-        run: find roblox* tests -type f -name '*.lua' -print0 | xargs -0 luau-lsp analyze --platform roblox --definitions:@roblox=types/globalTypes.None.d.luau --sourcemap sourcemap.json
+        run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -not -path 'tests/lune/*' -print0 | xargs -0 luau-lsp analyze --platform roblox --definitions:@roblox=types/globalTypes.None.d.luau --sourcemap sourcemap.json
+
+      - name: Run headless Lune regression suite
+        run: lune run tests/lune/run
 
   links-and-spelling:
     runs-on: ubuntu-latest

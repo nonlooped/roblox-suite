@@ -103,11 +103,6 @@ See [references/security-and-troubleshooting.md](references/security-and-trouble
 - [ ] `execute_luau` can run a simple `print` and return output.
 - [ ] `start_stop_play` enters/exits play mode successfully.
 
-## Scripts
-
-- `scripts/MCPReadyChecker.lua`: a diagnostic snippet you can run with `execute_luau` to verify Script Sync status and basic model health.
-- `scripts/StudioModelProbe.lua`: a reusable utility for summarizing the game tree, useful as a pattern for agent exploration prompts.
-
 ## How to proceed
 
 1. Confirm prerequisites and enable MCP in Studio.

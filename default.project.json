@@ -57,7 +57,7 @@
     },
     "ServerScriptService": {
       "RunRegressionTests": {
-        "$path": "tests/RunRegressionTests.server.lua"
+        "$path": "tests/RunRegressionTests.server.luau"
       }
     }
   }
