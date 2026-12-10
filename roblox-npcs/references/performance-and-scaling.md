@@ -8,7 +8,7 @@ last_reviewed: 2026-06-17
 ## Throttle pathfinding
 
 Avoid recomputing every frame. Use:
-- Time interval (e.g., every 0.5–1 s).
+- Time interval (e.g., every 0.5-1 s).
 - Distance threshold (only recompute if target moved > N studs).
 - Event-driven recomputation (on `path.Blocked`).
 

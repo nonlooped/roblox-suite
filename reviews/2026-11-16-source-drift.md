@@ -1,4 +1,4 @@
-# Source drift review — 2026-11-16
+# Source drift review - 2026-11-16
 
 Compared official [Creator Docs](https://github.com/Roblox/creator-docs) from `d99df2ea0ed1b0ad93acf15b05bfb762c38741e2` (the latest upstream commit before v1.12.0) through `5a56d0d361d709aa785585b738354134ae47b4ae` (November 14). This covers the gap after the October 21 review, including issue [#72](https://github.com/nonlooped/roblox-suite/issues/72) and later commits not yet included in that issue.
 

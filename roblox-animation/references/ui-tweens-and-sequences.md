@@ -136,7 +136,7 @@ Performance warning: ViewportFrames have a cost. Limit how many are active and v
 
 - ClipsDescendants does not clip rotated descendants reliably.
 - Tweening very large numbers of transparent UI elements at once is a major source of fill-rate / overdraw problems on mobile.
-- Always work in scale (0–1) + AnchorPoint for resolution independence. Hard pixel offsets are a maintenance nightmare.
+- Always work in scale (0-1) + AnchorPoint for resolution independence. Hard pixel offsets are a maintenance nightmare.
 - UDim2.fromScale vs UDim2.new: prefer the former for clarity when doing relative work.
 - RichText tags will break simple character-by-character reveals unless you strip them first (as shown in the official typewriter example).
 - Tween objects are GC'd when no longer referenced and finished. Keep a reference only while you need to Cancel/Pause/Resume or listen to Completed.

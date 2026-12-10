@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.15.1 — 2026-12-09
+## 1.15.1 - 2026-12-09
 
 ### Guidance
 
@@ -10,7 +10,7 @@
 
 - Catalog sync, hub reference routing, and `site/` content, type, build, and route checks pass.
 
-## 1.15.0 — 2026-11-20
+## 1.15.0 - 2026-11-20
 
 ### Website
 
@@ -23,7 +23,7 @@
 
 - Site content, type, build, and route checks pass. No skill guidance changed.
 
-## 1.14.0 — 2026-11-20
+## 1.14.0 - 2026-11-20
 
 ### Guidance and examples
 
@@ -38,7 +38,7 @@
 - Scope and dispositions are recorded in the [November 20 source-drift review](https://github.com/nonlooped/roblox-suite/blob/main/reviews/2026-11-20-source-drift.md) for [issue #77](https://github.com/nonlooped/roblox-suite/issues/77).
 - Site checks, Luau static checks, and the mocked pass-helper regression pass. Roblox Studio and production integration were not run.
 
-## 1.13.0 — 2026-11-16
+## 1.13.0 - 2026-11-16
 
 ### Guidance and examples
 
@@ -52,13 +52,13 @@
 
 - Updated Astro to 7.4.12, React integration to 7.1.9, React/React DOM to 19.3.1, Lucide React to 1.73.0, Tailwind to 4.3.5, sitemap to 3.7.5, and fast-uri to 3.1.9. Full npm audit reports zero vulnerabilities.
 - Updated Luau tooling, vendored Roblox definitions/checksum, and the pinned typos action. Added effects coverage and commit-file pagination to source monitoring.
-- Recorded the October 21–November 14 official-source drift review in [the November 16 review report](reviews/2026-11-16-source-drift.md), including coverage, checks, and limitations. Verification dates were renewed only for the scoped teleport guidance and MCP tool reference.
+- Recorded the October 21 to November 14 official-source drift review in [the November 16 review report](reviews/2026-11-16-source-drift.md), including coverage, checks, and limitations. Verification dates were renewed only for the scoped teleport guidance and MCP tool reference.
 
 ### Validation
 
 - Site content/type/build/route checks, all Luau formatting/lint/analysis, Rojo fixture build, allocation regression checks, and spelling pass. Studio and production integration remain untested.
 
-## 1.12.0 — 2026-10-21
+## 1.12.0 - 2026-10-21
 
 ### Corrected and added
 
@@ -75,7 +75,7 @@
 - Updated lucide-react to 1.57.0 in the site.
 - Bumped the suite and site version to 1.12.0.
 
-## 1.11.0 — 2026-10-17
+## 1.11.0 - 2026-10-17
 
 ### Corrected and added
 
@@ -91,7 +91,7 @@
 - Pinned sharp to 0.35.5 through an override to fix GHSA-wq5f-xc86-pv6w, a high-severity advisory on the version astro depended on.
 - Pinned actions/setup-node to v7.1.0 and crate-ci/typos to v1.51.1 in CI.
 
-## 1.10.0 — 2026-09-19
+## 1.10.0 - 2026-09-19
 
 ### Website
 
@@ -99,7 +99,7 @@
 - Replaced the grouped catalog list with a searchable, filterable index of skill tiles. It still renders on the server, so the full catalog is present without JavaScript.
 - Removed the standalone `/evidence/` source list and folded each skill's sources into a disclosure on its own page, beside the claims they support. `/evidence/` now redirects to the catalog.
 - Removed the home page's API-correction section and the timed carousel that presented it, along with the `CorrectionPanel` component and the `corrections.ts` data that only it used.
-- Restricted section backgrounds to cobalt or yellow. Off-white is now a panel fill only — skill tiles, unpressed keys, the search field, the sources disclosure — so it no longer drenches whole sections.
+- Restricted section backgrounds to cobalt or yellow. Off-white is now a panel fill only (skill tiles, unpressed keys, the search field, the sources disclosure), so it no longer drenches whole sections.
 - Renamed the risk badges to plain language, added a copy button to every install command, and gave the hero tower a pointer lean.
 - Dropped the Motion dependency with the carousel. Total built client JavaScript is down from 364 KB to 240 KB.
 
@@ -109,7 +109,7 @@
 - Added task cues to reference indexes, generated from each reference's `read_when` field.
 - Edited documentation, catalog summaries, website copy, and the social preview using writing-for-agents and unslop. Source verification dates and saved evaluation outputs are unchanged.
 
-## 1.9.0 — 2026-09-19
+## 1.9.0 - 2026-09-19
 
 ### Corrected and added
 
@@ -127,7 +127,7 @@
 - Updated the pinned toolchain to luau-lsp 1.69.0 and Rojo 7.7.0, refreshed vendored Roblox API definitions and checksum, and updated typos to 1.50.2.
 - Expanded source monitoring to cover all engine reference files and relevant guide directories, including APIs whose class names lack the old keyword patterns.
 
-## 1.8.0 — 2026-08-18
+## 1.8.0 - 2026-08-18
 
 ### Corrected
 
@@ -148,7 +148,7 @@
 
 - Marked local `.opencode/` caches as internal (gitignored) and removed the tracked release skill from the product tree.
 
-## 1.7.1 — 2026-07-20
+## 1.7.1 - 2026-07-20
 
 ### Corrected
 
@@ -163,7 +163,7 @@
 
 - Upgraded Astro to clear Dependabot alerts and TypeScript to 6.0.3.
 
-## 1.7.0 — 2026-07-19
+## 1.7.0 - 2026-07-19
 
 ### Site
 
@@ -182,31 +182,31 @@
 - Expanded gitignore for local AI caches and scratch artifacts.
 - Added a tracked release skill for cutting versions consistently.
 
-## 1.6.4 — 2026-07-16
+## 1.6.4 - 2026-07-16
 
 ### CI
 
 - Allowlisted the opaque Google site-verification token in spelling checks.
 
-## 1.6.3 — 2026-07-16
+## 1.6.3 - 2026-07-16
 
 ### CI
 
-- Allowlisted the Roblox-specific terms “LOD” and “unparented” in the spelling checker.
+- Allowlisted the Roblox-specific terms "LOD" and "unparented" in the spelling checker.
 
-## 1.6.2 — 2026-07-16
+## 1.6.2 - 2026-07-16
 
 ### CI
 
 - Excluded vendored Roblox API identifiers from spelling checks and replaced a partial-word deprecation regex that the spelling checker correctly rejected.
 
-## 1.6.1 — 2026-07-16
+## 1.6.1 - 2026-07-16
 
 ### CI
 
 - Excluded the project's live GitHub Pages URLs from the external Markdown link check; generated-route and post-deployment smoke tests validate those URLs without racing the deployment job.
 
-## 1.6.0 — 2026-07-16
+## 1.6.0 - 2026-07-16
 
 ### Corrected
 

@@ -37,7 +37,7 @@ last_reviewed: 2026-08-18
 - **Only stores integer values.**
 - No support for userIds, metadata, or versioning (DataStoreKeyInfo is always nil).
 - Primary additional method: `GetSortedAsync(ascending: boolean, pageSize: int, minValue?, maxValue?)` → DataStorePages
-  - pageSize: 1–100 (default 50 in many examples).
+  - pageSize: 1-100 (default 50 in many examples).
   - Returns pages of `{key, value}` entries sorted numerically.
   - Iterate with `pages:GetCurrentPage()` and `pages:AdvanceToNextPageAsync()`.
 - Batch reads: `GlobalDataStore:BatchGetAsync(keys: {string})` → `Dictionary<string, {value: any}>`. Read multiple ordered entries in one call (N keys = N reads against `OrderedRead` limits; missing keys are omitted from the returned dictionary; see `content/en-us/cloud-services/data-stores/index.md` "Read multiple entries" section).

@@ -13,7 +13,7 @@ Roblox Suite publishes agent skills and Luau examples for Roblox development. Th
 
 Bump the version for changes to published skills or source (`roblox*/`, `catalog.json`, `types/`, `schemas/`, `tests/`, and `site/` source). CI workflows and repo-level docs need a bump only when they change published guidance. Gitignored local agent tooling (`.agents/`, `.claude/`) stays outside releases.
 
-For each bump, add a `## X.Y.Z — YYYY-MM-DD` section at the top of `CHANGELOG.md`, and set `"version"` in `site/package.json` plus both `"version"` fields in `site/package-lock.json` (root and `packages[""]`).
+For each bump, add a `## X.Y.Z - YYYY-MM-DD` section at the top of `CHANGELOG.md`, and set `"version"` in `site/package.json` plus both `"version"` fields in `site/package-lock.json` (root and `packages[""]`).
 
 When releasing, commit the bump with the changes it releases, push to `origin/main`, and create the GitHub release using that version's changelog section without its heading:
 

@@ -44,7 +44,7 @@ if (home && !/<meta name="google-site-verification" content="[^"]+">/.test(home)
   fail("home page is missing Google Search Console verification metadata");
 }
 
-// The deploy workflow greps both pages for "<count> skills" — enforce it here.
+// The deploy workflow greps both pages for "<count> skills", so enforce it here.
 for (const [name, html] of [
   ["home", home],
   ["skills index", skillsIndex],

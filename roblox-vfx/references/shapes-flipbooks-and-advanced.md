@@ -98,7 +98,7 @@ Layer them with different ZOffset values when needed.
 
 ## LOD and distance culling
 
-- Disable emitters beyond 100–300 studs; reduce Rate at half that distance.
+- Disable emitters beyond 100-300 studs; reduce Rate at half that distance.
 - Use a tagged heartbeat or spatial partition instead of per-frame distance checks for many emitters.
 - Only spawn ambient weather/crowd emitters in the near-camera region.
 
