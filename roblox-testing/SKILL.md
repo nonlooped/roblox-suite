@@ -95,7 +95,7 @@ end)
 TestEZ.TestBootstrap:run({ game.ReplicatedStorage.Tests })
 ```
 
-For Roblox's [in-playtest `TestService`](https://create.roblox.com/docs/en-us/reference/engine/classes/TestService), see the [testing patterns](references/testing-patterns.md#in-playtest-tests-with-testservice). Keep existing TestEZ tests unless you need engine-native playtest checks. `TestRunner.lua` is the suite's standalone fallback.
+For Roblox's [in-playtest `TestService`](https://create.roblox.com/docs/en-us/reference/engine/classes/TestService), see the [testing patterns](references/testing-patterns.md#in-playtest-tests-with-testservice). Keep existing TestEZ tests unless you need engine-native playtest checks.
 
 ## Luau type checking
 
@@ -211,7 +211,7 @@ Incorrect network ownership causes jittery physics and replication lag. Visualiz
 part:SetNetworkOwner(player)
 
 -- Client-side visualization (debug only)
-local ownershipLabel -- create BillboardGui or use DebugDraw
+local ownershipLabel -- create BillboardGui or temporary visual marker
 ```
 
 Use `BasePart:GetNetworkOwner()` to inspect ownership. Vehicles and held items should usually be owned by the controlling player.
@@ -313,12 +313,6 @@ end)
 ```
 
 Run this from a `LocalScript` in `ReplicatedFirst`. It starts timing when `ReplicatedFirst` replicates and stops when `game.Loaded` fires, so it excludes the time to connect to the server and load the avatar. Load time as players experience it, from clicking **Play** to the world rendering, is longer. Enable **Print Join Size Breakdown** in Studio Settings → Network to see the largest replicated instances.
-
-## Scripts
-
-- `scripts/TestRunner.lua`: a minimal TestEZ fallback with nested suites, lifecycle hooks, matchers, async support, and optional legacy TestService reporting.
-- `scripts/Logger.lua`: a structured logger with level filtering and guarded formatting.
-- `scripts/DebugDraw.lua`: utility for drawing rays, points, and boxes in 3D for visual debugging.
 
 ## How to proceed
 

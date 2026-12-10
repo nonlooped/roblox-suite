@@ -81,7 +81,7 @@ Use `RunService` context checks everywhere you are unsure.
 
 ## Scripts
 
-- `scripts/RateLimiter.lua`: a reviewed per-player/per-action limiter with a hard minimum interval, token capacity/refill, bounded action-key allocation, and denial reasons. Call `destroy()` on dedicated instances to disconnect cleanup; `RateLimiter.default` is the shared singleton.
+- `scripts/RateLimiter.luau`: a reviewed per-player/per-action limiter with a hard minimum interval, token capacity/refill, bounded action-key allocation, and denial reasons. Call `destroy()` on dedicated instances to disconnect cleanup; `RateLimiter.default` is the shared singleton.
 
 <!-- catalog:references:start -->
 ## Reference index

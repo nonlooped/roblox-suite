@@ -91,7 +91,7 @@ These sound different. There's no "correct" order. Choose by ear and by intent (
 
 `AudioCompressor` can duck one stream when another is active (sidechain-style). The pattern: route music through a compressor whose threshold is driven by SFX volume. When SFX play, the compressor reduces music gain, then releases. This keeps SFX audible without a hard music cut.
 
-For a simpler approach, use `AudioFader` to tween music volume down when SFX fire and back up after. See `scripts/AudioBus.lua`.
+For a simpler approach, use `AudioFader` to tween music volume down when SFX fire and back up after.
 
 ## Tweening volume and effect parameters
 

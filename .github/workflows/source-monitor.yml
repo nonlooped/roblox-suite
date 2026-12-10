@@ -30,7 +30,7 @@ jobs:
             if [ -n "$files" ]; then
               summary=$(gh api "repos/Roblox/creator-docs/commits/$sha" --jq '.commit.message' | head -1)
               url="https://github.com/Roblox/creator-docs/commit/$sha"
-              printf -- '- [%s](%s) — %s\n' "${sha:0:8}" "$url" "$summary" >> /tmp/changes.txt
+              printf -- '- [%s](%s) - %s\n' "${sha:0:8}" "$url" "$summary" >> /tmp/changes.txt
               while read -r file; do printf '  - `%s`\n' "$file" >> /tmp/changes.txt; done <<< "$files"
             fi
           done
@@ -57,5 +57,5 @@ jobs:
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file /tmp/body.md
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "Official Roblox docs changed — review required" --label source-drift --body-file /tmp/body.md
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Official Roblox docs changed - review required" --label source-drift --body-file /tmp/body.md
           fi

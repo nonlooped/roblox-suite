@@ -150,8 +150,6 @@ Versioning is an important recovery tool. Use `ListVersionsAsync`, `GetVersionAs
 
 ## Deletion and backend caches
 
-> November 2026 clarification: experimental pending a second human review.
-
 Scheduling a data store for permanent deletion does not immediately stop every read and write. Backend caches can allow reads for up to 24 hours and writes for several minutes. Do not use deletion as an immediate access-control mechanism or treat a successful read as proof that deletion was canceled.
 
 Source: https://create.roblox.com/docs/en-us/cloud-services/data-stores/data-stores-manager#delete-data-stores-and-keys

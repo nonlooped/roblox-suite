@@ -123,10 +123,6 @@ For complex data you often serialize tables to JSON strings for storage or trans
 - CollectionService tags + Attributes for lightweight grouping and data without heavy Instance hierarchies.
 - Parallel Luau + Actors when you need CPU-bound work off the main thread.
 
-## Scripts
-
-- `scripts/ServiceHelper.lua`: small utilities for safely acquiring services and requiring modules with timeouts.
-
 <!-- catalog:references:start -->
 ## Reference index
 

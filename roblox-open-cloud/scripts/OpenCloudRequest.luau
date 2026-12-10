@@ -1,16 +1,17 @@
 --!strict
 -- Status: reviewed
--- Last verified: 2026-07-16
--- Test coverage: retry-policy regression fixture in tests/OpenCloudRequest.spec.lua; endpoint integration still required.
+-- Last verified: 2026-12-10
+-- Test coverage: CI-run Lune suite tests/OpenCloudRequest.spec.luau (retry policy, Retry-After handling, mutation replay, input validation, decoding); Studio integration still required, including live endpoint calls.
 -- Intended use: example; confirm endpoint-specific idempotency and authentication requirements.
 --[[
-OpenCloudRequest.lua
+OpenCloudRequest.luau
 
 GET/HEAD/OPTIONS retry transient failures by default. Mutation retries require
 an explicit idempotent=true declaration from the caller. In-experience Open
 Cloud currently restricts request headers to x-api-key and content-type, so
 idempotency must come from the endpoint/resource semantics rather than a custom
-Idempotency-Key header.
+Idempotency-Key header. A server-requested retry delay longer than
+MAX_RETRY_DELAY seconds ends the retry loop instead of parking the thread.
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -28,6 +29,7 @@ export type RequestOptions = {
 }
 
 local BASE_URL = "https://apis.roblox.com/cloud/v2/"
+local MAX_RETRY_DELAY = 30
 local SAFE_METHODS = {
     GET = true,
     HEAD = true,
@@ -44,6 +46,9 @@ local SUPPORTED_METHODS = {
 }
 
 local OpenCloudRequest = {}
+
+-- Test seam: specs replace this with a deterministic fake and restore it.
+OpenCloudRequest._http = HttpService
 
 local function getHeader(headers: { [string]: string }, wanted: string): string?
     local lowerWanted = string.lower(wanted)
@@ -89,7 +94,7 @@ end
 OpenCloudRequest._retryDelay = retryDelay
 
 local function getApiKey()
-    local secret = HttpService:GetSecret("APIKey")
+    local secret = OpenCloudRequest._http:GetSecret("APIKey")
     if not secret then
         error('APIKey secret not found. Store the key as a Secret named "APIKey".', 0)
     end
@@ -127,7 +132,7 @@ function OpenCloudRequest.call(
     end
 
     local setupOk, apiKey, encodedBody = pcall(function()
-        local encoded = if body == nil then nil else HttpService:JSONEncode(body)
+        local encoded = if body == nil then nil else OpenCloudRequest._http:JSONEncode(body)
         return getApiKey(), encoded
     end)
     if not setupOk then
@@ -145,7 +150,7 @@ function OpenCloudRequest.call(
         }
         local response: CloudResponse? = nil
         local requestOk, requestError = pcall(function()
-            response = HttpService:RequestAsync({
+            response = OpenCloudRequest._http:RequestAsync({
                 Url = BASE_URL .. path,
                 Method = normalizedMethod,
                 Headers = headers,
@@ -163,11 +168,17 @@ function OpenCloudRequest.call(
                 return false, response, lastError
             end
         else
+            -- Do not pair this error with a response from an earlier attempt.
+            lastResponse = nil
             lastError = requestError
         end
 
         if attempt < allowedAttempts then
             local delay = retryDelay(lastResponse, attempt)
+            if delay > MAX_RETRY_DELAY then
+                warn(`Open Cloud requested a {delay}s retry delay; not retrying`)
+                break
+            end
             warn(`Open Cloud attempt {attempt} failed; retrying in {delay}s: {tostring(lastError)}`)
             task.wait(delay)
         end
@@ -181,7 +192,7 @@ function OpenCloudRequest.decodeBody(body: string): (any?, any?)
         return nil, nil
     end
     local ok, decoded = pcall(function()
-        return HttpService:JSONDecode(body)
+        return OpenCloudRequest._http:JSONDecode(body)
     end)
     if not ok then
         return nil, decoded

@@ -62,7 +62,7 @@ const markdown = [
   "",
   "| Task | Result | Machine-check failures |",
   "| --- | --- | --- |",
-  ...results.map((result) => `| ${result.id} | ${result.passed ? "pass" : "fail"} | ${result.failures.join("; ") || "—"} |`),
+  ...results.map((result) => `| ${result.id} | ${result.passed ? "pass" : "fail"} | ${result.failures.join("; ") || " - "} |`),
   "",
   "> Pattern checks are a reproducible first gate, not proof of runtime correctness. Critical tasks also require human and Roblox integration review.",
   "",

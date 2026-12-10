@@ -127,13 +127,6 @@ See [references/units-and-physical-properties.md](references/units-and-physical-
 - Trusting `Touched` events from client-owned parts for damage/authority.
 - Letting actuated joints fall asleep prematurely.
 
-## Scripts
-
-- `scripts/VehicleController.lua`: chassis setup with `HingeConstraint` steering and motor drive, with client ownership and server validation.
-- `scripts/DoorHinge.lua`: motorized/servo door with limits and state machine.
-- `scripts/PlatformMover.lua`: `AlignPosition` + `AlignOrientation` platform with configurable waypoints.
-- `scripts/Suspension.lua`: spring-damper suspension using `SpringConstraint`.
-
 ## How to proceed
 
 1. Decide if the object is a rigid mechanism (mechanical constraint) or force-driven (mover constraint).

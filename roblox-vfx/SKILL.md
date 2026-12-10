@@ -106,10 +106,6 @@ See the references/ folder (particle-emitter-properties.md, shapes-flipbooks-and
 - For attached continuous emitters, set `Enabled = false` and `:Clear()` before reparenting or destroying to avoid orphaned particles.
 - When pooling emitters, reset Rate, Lifetime, Size, and Transparency to known defaults before reuse so stale state does not leak into the next burst.
 
-## Scripts
-
-- `scripts/EffectBurst.lua`: clone-and-destroy helper for one-shot particle bursts. Clones every ParticleEmitter under a template Attachment/BasePart, emits a burst locally, and schedules cleanup after the maximum lifetime. Safe for continuous emitters because the original emitters are never mutated.
-
 <!-- catalog:references:start -->
 ## Reference index
 

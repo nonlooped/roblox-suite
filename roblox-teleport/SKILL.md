@@ -6,8 +6,6 @@ last_reviewed: 2026-11-16
 
 # roblox-teleport
 
-> The November 2026 GUID routing migration is experimental pending a second human review and Studio integration tests. The public-routing and VIP purchase notes are experimental pending a second human review and published-experience verification. Existing v2 access-code records are not migrated; drain active sessions before adopting the helper's separate v3 store.
-
 **Official sources:**
 - https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportService
 - https://create.roblox.com/docs/en-us/projects/teleport
@@ -201,7 +199,7 @@ Source: https://create.roblox.com/docs/en-us/projects/teleport#test-teleports-in
 
 ## Scripts
 
-- `scripts/TeleportHelper.lua`: an experimental server-side example with atomic reserved-ID publication, expiry, ambiguous-allocation reconciliation, and separate `teleporting`/`arrived` states.
+- `scripts/TeleportHelper.luau`: a reviewed server-side example with atomic reserved-ID publication, expiry, ambiguous-allocation reconciliation, and separate `teleporting`/`arrived` states (uses a separate v3 store; drain legacy v2 access-code sessions before adopting).
 
 ## How to proceed
 

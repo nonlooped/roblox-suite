@@ -98,7 +98,7 @@ Layer them with different ZOffset values when needed.
 
 ## LOD and distance culling
 
-- Disable emitters beyond 100–300 studs; reduce Rate at half that distance.
+- Disable emitters beyond 100-300 studs; reduce Rate at half that distance.
 - Use a tagged heartbeat or spatial partition instead of per-frame distance checks for many emitters.
 - Only spawn ambient weather/crowd emitters in the near-camera region.
 
@@ -107,7 +107,3 @@ Layer them with different ZOffset values when needed.
 - Destroy one-shot clones after their maximum lifetime. Use `Debris:AddItem` or a `task.delay` tied to the emitter's `Lifetime.Max`.
 - Set `Enabled = false` and `:Clear()` before reparenting or destroying continuous emitters.
 - Reset pooled emitters to default Rate/Lifetime/Size/Transparency/Color before reuse.
-
-## Script example: controlled burst emitter
-
-See `scripts/EffectBurst.lua` for a clone-and-destroy helper that emits from every ParticleEmitter under a template Attachment or BasePart and schedules cleanup automatically.

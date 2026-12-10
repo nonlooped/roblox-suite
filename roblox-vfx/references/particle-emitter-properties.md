@@ -78,7 +78,7 @@ Flipbooks cost more memory. Reuse the same atlas across multiple emitters when p
 
 ## LOD and distance culling
 
-- Disable or reduce emitters when the camera is far away. Typical cutoffs: 100–300 studs for disable, half Rate at half distance.
+- Disable or reduce emitters when the camera is far away. Typical cutoffs: 100-300 studs for disable, half Rate at half distance.
 - Use `workspace.CurrentCamera` distance checks, tag-based heartbeat systems, or spatial partitions. Avoid per-frame `Magnitude` for many emitters.
 - Preload textures with `ContentProvider:PreloadAsync` for flipbook atlases and prominent effect textures before they are needed (loading screens, before combat).
 

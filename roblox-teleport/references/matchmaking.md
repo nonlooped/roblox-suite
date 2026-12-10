@@ -5,8 +5,6 @@ last_reviewed: 2026-11-16
 
 # Matchmaking patterns
 
-> The November 2026 GUID routing migration is experimental pending a second human review and Studio integration tests. Existing v2 access-code records are not migrated; drain active sessions before adopting the helper's separate v3 store.
-
 **Official sources:**
 - https://create.roblox.com/docs/en-us/projects/teleport
 - https://create.roblox.com/docs/reference/engine/classes/MessagingService
@@ -82,7 +80,7 @@ local function getOrCreateServerId(matchId: string): string?
         return winner.reservedServerId -- all concurrent allocators use the atomic winner
     end
     -- A failed write can be ambiguous. Reconcile with GetAsync(UseCache=false)
-    -- before deciding whether allocation failed; see scripts/TeleportHelper.lua.
+    -- before deciding whether allocation failed; see scripts/TeleportHelper.luau.
     return nil
 end
 

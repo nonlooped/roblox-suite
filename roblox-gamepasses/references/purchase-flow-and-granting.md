@@ -5,9 +5,7 @@ last_reviewed: 2026-11-20
 
 # Purchase flow and server granting
 
-> Experimental pending a second human review and Studio integration tests. Roblox documents free trials for enabled passes starting December 2, 2026. New passes have trials off by default.
-
-Sources: [Passes and free trials](https://create.roblox.com/docs/en-us/production/monetization/passes#free-trials), [MarketplaceService](https://create.roblox.com/docs/en-us/reference/engine/classes/MarketplaceService).
+Sources: [Passes and free trials](https://create.roblox.com/docs/en-us/production/monetization/passes#free-trials), [MarketplaceService](https://create.roblox.com/docs/en-us/reference/engine/classes/MarketplaceService). Free trials are available for enabled passes (off by default on new passes).
 
 ## Decide whether you need access or ownership
 

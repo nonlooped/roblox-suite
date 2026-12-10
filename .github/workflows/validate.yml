@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -24,6 +24,11 @@ jobs:
       - name: Install pinned site/content dependencies
         working-directory: site
         run: npm ci
+
+      - name: Check catalog artifacts and hub routing
+        run: |
+          node scripts/generate-catalog-artifacts.mjs --check
+          node scripts/check-hub-refs.mjs
 
       - name: Validate catalog, manifest, frontmatter, routing, and deprecations
         working-directory: site
@@ -55,7 +60,7 @@ jobs:
         run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -print0 | xargs -0 stylua --check
 
       - name: Lint Luau examples
-        run: find roblox* tests -type f -name '*.lua' -print0 | xargs -0 selene
+        run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -not -path 'tests/lune/*' -print0 | xargs -0 selene
 
       - name: Build controlled Studio regression fixture
         run: rojo build default.project.json --output regression-fixture.rbxlx
@@ -64,7 +69,10 @@ jobs:
         run: rojo sourcemap default.project.json --output sourcemap.json
 
       - name: Analyze every Luau example and regression fixture in Roblox mode
-        run: find roblox* tests -type f -name '*.lua' -print0 | xargs -0 luau-lsp analyze --platform roblox --definitions:@roblox=types/globalTypes.None.d.luau --sourcemap sourcemap.json
+        run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -not -path 'tests/lune/*' -print0 | xargs -0 luau-lsp analyze --platform roblox --definitions:@roblox=types/globalTypes.None.d.luau --sourcemap sourcemap.json
+
+      - name: Run headless Lune regression suite
+        run: lune run tests/lune/run
 
   links-and-spelling:
     runs-on: ubuntu-latest
@@ -87,4 +95,4 @@ jobs:
           fail: true
 
       - name: Spell check
-        uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0

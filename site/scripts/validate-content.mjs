@@ -62,7 +62,7 @@ for (const skill of catalog.skills ?? []) {
     fail(`${where}: examples.status must be one of ${[...EXAMPLE_STATUSES].join(", ")}`);
   }
 
-  // Sources are the product's core promise — hold them to a strict shape.
+  // Sources are the product's core promise; hold them to a strict shape.
   if (!Array.isArray(skill.sources) || skill.sources.length === 0) {
     fail(`${where}: needs at least one source`);
   }

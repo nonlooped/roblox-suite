@@ -1,4 +1,4 @@
-# Source drift review — 2026-10-21
+# Source drift review - 2026-10-21
 
 Reviewed the six Creator Docs commits listed in [issue #66](https://github.com/nonlooped/roblox-suite/issues/66): `70a0110f`, `58f787e9`, `710b20a5`, `efe8741d`, `031b2f91`, and `784c5e21`. The changed files the suite cites were read as diffs from the commits. Most other changes are art, avatar, media, curriculum, and policy text that no suite skill cites; those were skipped after checking the suite's source list.
 

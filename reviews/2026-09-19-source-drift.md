@@ -1,4 +1,4 @@
-# Source drift review — 2026-09-19
+# Source drift review - 2026-09-19
 
 Reviewed the 29 Creator Docs commits since 2026-08-18 against the suite's covered topics, including the reports in [issue #45](https://github.com/nonlooped/roblox-suite/issues/45). Current source snapshot: [e622b54ba7f82f38dbbe7182bae6049627dfb9a5](https://github.com/Roblox/creator-docs/tree/e622b54ba7f82f38dbbe7182bae6049627dfb9a5).
 

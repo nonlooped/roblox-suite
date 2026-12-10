@@ -1,4 +1,4 @@
-# Source drift review — 2026-10-17
+# Source drift review - 2026-10-17
 
 Reviewed the 20 Creator Docs commits listed in [issue #54](https://github.com/nonlooped/roblox-suite/issues/54) (from [6991e0e7](https://github.com/Roblox/creator-docs/commit/6991e0e7ed63ed42cad6878515f98af1db85c35f) through [fc8b6033](https://github.com/Roblox/creator-docs/commit/fc8b6033) and the rest of the list). Most changed files are art, avatar, and media content that no suite skill cites; those were skipped after checking the suite's source list. The review covers files the suite cites: DataStores, monetization, teleport, webhooks, and the engine classes listed below.
 
@@ -6,7 +6,7 @@ This is a change-focused review, not a whole-suite re-verification. Verification
 
 | Area | Finding and disposition | Official source |
 | --- | --- | --- |
-| DataStore limits and error codes | Request budgets, per-key throughput (25 MB read, 4 MB write per minute), storage formula, queue size of 30, and error codes 101–107, 301–305, 403, and 511–512 match. The `RemoveVersionAsync` throttle and deprecation match. Dates updated. | [Error codes & limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits) |
+| DataStore limits and error codes | Request budgets, per-key throughput (25 MB read, 4 MB write per minute), storage formula, queue size of 30, and error codes 101-107, 301-305, 403, and 511-512 match. The `RemoveVersionAsync` throttle and deprecation match. Dates updated. | [Error codes & limits](https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits) |
 | DataStore best practices | The rewritten "Shard hot keys" guidance limits sharding to per-key read throttling and notes that writes across copies are not atomic. The suite already says to shard only when throughput requires it and to keep atomic values in one key, so no change was needed. Dates updated. | [Best practices](https://create.roblox.com/docs/cloud-services/data-stores/best-practices) |
 | Monetization policy | Cross-experience pass and developer product sales ended May 30, 2026. `rules-policies-and-security.md` already states this. Dates updated. | [Passes](https://create.roblox.com/docs/en-us/production/monetization/passes), [Developer products](https://create.roblox.com/docs/en-us/production/monetization/developer-products) |
 | Teleport | Value-only teleport data, GUI external-reference clearing, and the deprecated legacy methods match the suite's existing teleport guidance. The experimental notice stays. Dates updated. | [TeleportOptions](https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportOptions), [TeleportService](https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportService) |

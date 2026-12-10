@@ -68,7 +68,7 @@ This gives a very high-production "magical text" or "holographic" feel without h
 
 ## Concrete starter pattern (2D pool)
 
-See `scripts/UIParticlePool.lua` for a basic example module. Typical API:
+Build a recycled pool of `ImageLabel`s with a small API:
 - `pool:emit(config)` where config contains texture, count, lifetime, velocity range, size range, color, etc.
 - Internally grabs from pool, tweens, schedules return.
 

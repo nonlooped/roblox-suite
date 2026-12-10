@@ -37,7 +37,7 @@ last_reviewed: 2026-08-18
 - **Only stores integer values.**
 - No support for userIds, metadata, or versioning (DataStoreKeyInfo is always nil).
 - Primary additional method: `GetSortedAsync(ascending: boolean, pageSize: int, minValue?, maxValue?)` → DataStorePages
-  - pageSize: 1–100 (default 50 in many examples).
+  - pageSize: 1-100 (default 50 in many examples).
   - Returns pages of `{key, value}` entries sorted numerically.
   - Iterate with `pages:GetCurrentPage()` and `pages:AdvanceToNextPageAsync()`.
 - Batch reads: `GlobalDataStore:BatchGetAsync(keys: {string})` → `Dictionary<string, {value: any}>`. Read multiple ordered entries in one call (N keys = N reads against `OrderedRead` limits; missing keys are omitted from the returned dictionary; see `content/en-us/cloud-services/data-stores/index.md` "Read multiple entries" section).
@@ -84,8 +84,6 @@ The Engine API (inside experiences) is different from the Open Cloud REST Data S
 Always test listing, versioning, and quota behavior on dedicated test experiences.
 
 ## MemoryStore quota recovery
-
-> November 2026 operational guidance: experimental pending a second human review.
 
 When memory quota is exhausted, requests that increase memory use fail. Delete unneeded items or wait for expiry. If capacity must grow, evaluate Extended Services and its budget limits. Open Cloud can flush a universe's MemoryStores, but a flush clears every queue, sorted map, and hash map in the selected LIVE or TEST scope, including active matchmaking state; it is not an individual-item cleanup operation. Studio and production scopes are isolated.
 

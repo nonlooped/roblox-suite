@@ -1,28 +1,27 @@
 # Roadmap
 
-The priority is to test and verify the existing skills before adding more.
+Current focus is Roblox Suite v2: raising guidance accuracy, cutting bloat and untested helper scripts, and automating verification before rebuilding the site.
 
-## Now: correctness and checks
+## Track A: foundation and verification
 
 - [x] Correct transfer economics and deprecated DataStore guidance.
-- [x] Redesign the four high-risk helper examples around explicit failure states and safe coordination.
-- [x] Add risk tiers, script maturity, strict content validation, Luau checks, and site build smoke tests.
+- [x] Redesign the critical helper examples around explicit failure states and safe coordination.
+- [x] Add risk tiers, script maturity, strict content validation, Luau static checks, and site build smoke tests.
 - [x] Make `catalog.json` the source for the registry, site, groups, and hub specialist list.
-- [ ] Run the high-risk fixtures in an automated Roblox test environment.
-- [ ] Require a second reviewer for critical changes in branch protection.
+- [x] Wire catalog artifact and hub-routing checks into CI.
+- [x] Replace the deadlocked second-reviewer gate in `REVIEW_POLICY.md` with verifiable solo-maintenance criteria.
+- [x] Add a scheduled official-doc change monitor (`source-monitor.yml`) that opens review issues without rewriting content.
+- [x] Enable public issue creation and direct inaccuracy-report templates.
+- [x] Cut `scripts/` down to a tight, tested `.luau` core and run headless Lune regression tests in CI.
+- [ ] Run critical fixtures in an automated Roblox environment (e.g., Open Cloud Luau Execution).
 
-## Next: evaluations and change monitoring
+## Track B: v2 skill overhaul
 
-- [x] Add a versioned evaluation task/check schema.
-- [x] Publish the first reproducible baseline-versus-suite run (Codex / gpt-5.6-sol, 2026-07-16).
-- [ ] Add a scheduled official-doc/API change monitor that opens review issues without rewriting content.
-- [ ] Publish per-skill evaluation and integration-test evidence on the website.
+- [ ] Triage Issue #78 and fix confirmed factual/API bugs (`roblox-audio`, `roblox/SKILL.md`, `roblox-testing`).
+- [ ] Modernize and tighten the 5 critical skills (`roblox-networking`, `roblox-datastores`, `roblox-gamepasses`, `roblox-teleport`, `roblox-open-cloud`) and re-verify overdue critical files.
+- [ ] Modernize and tighten the remaining 11 skills around current vanilla Roblox Engine APIs and progressive disclosure.
 
-## Later: feedback and usage
+## Track C: v2 website and distribution
 
-- [x] Add a direct inaccuracy-report flow and public trust policies.
-- [ ] Enable public issue creation in repository settings.
-- [ ] Choose and configure privacy-friendly aggregate analytics for install copies and outbound links.
-- [ ] Add troubleshooting, update, uninstall, and supported-agent matrices from measured behavior.
-
-Catalog expansion remains paused until critical skills have executable platform integration coverage and a published evaluation baseline.
+- [ ] Redesign `roblox.nonlooped.xyz` for Roblox developers using AI agents (clear install, accurate substance, freshness visibility).
+- [ ] Decide on and optionally enable lightweight privacy-friendly analytics if needed.
