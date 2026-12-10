@@ -1,22 +1,16 @@
 ---
 name: roblox
-description: "Route Roblox Luau tasks to specialist skills. Use for architecture decisions, broad development requests, or work spanning several Roblox systems."
-last_reviewed: 2026-06-17
+description: "Route Roblox Luau tasks to specialist skills. Use for multi-system architecture or broad Roblox requests spanning more than one domain."
+last_reviewed: 2026-12-10
 ---
 
 # roblox
 
-**Engine API Reference (always the source of truth for classes/properties):** https://create.roblox.com/docs/reference/engine
+**Official sources:** https://create.roblox.com/docs/reference/engine, https://create.roblox.com/docs/llms.txt, https://create.roblox.com/docs/reference/engine/llms.txt
 
-Full documentation indexes for agents:
-- https://create.roblox.com/docs/llms.txt (start here, then route to Engine vs Open Cloud sub-indexes)
-- Engine-specific: https://create.roblox.com/docs/reference/engine/llms.txt
-
-This hub skill gives the big picture and routes to specialist `SKILL.md` entry points. Each specialist owns its deep `references/` index so agents load only the material needed.
+Load the specialist `SKILL.md` matching the task. Each specialist owns its own `references/` index so you only pull in material relevant to the task.
 
 ## Specialist skills
-
-Choose the skill matching the task. Each specialist links to its own detailed references.
 
 <!-- catalog:specialists:start -->
 - [roblox-core](../roblox-core/SKILL.md): Choose services, types, serialization, and script locations
@@ -36,32 +30,20 @@ Choose the skill matching the task. Each specialist links to its own detailed re
 - [roblox-testing](../roblox-testing/SKILL.md): Reproduce bugs, write tests, and profile performance
 <!-- catalog:specialists:end -->
 
-## Shared constraints
+## Shared platform invariants
 
-1. **Server authority first.** Validate or simulate on the server. Client is for input, prediction, and cosmetics.
-2. **Everything that talks to the cloud is fallible.** Wrap DataStore, Marketplace, Http, etc. calls in pcall. Have a plan for transient vs permanent errors.
-3. **Preload assets.** ContentProvider:PreloadAsync for animations, images, sounds, models.
-4. **Use modern APIs.** Animator + LoadAnimation, task.* scheduler, TweenService, IKControl, CollectionService tags, Attributes, etc. Avoid deprecated BodyMovers, wait/spawn/delay, Humanoid:LoadAnimation, etc.
-5. **Respect limits.** DataStore budgets scale with concurrent users but are still finite. Particles and transparent UI are fill-rate expensive. Profile early.
-6. **Structure for maintainability.** ServerScriptService for authority, ReplicatedStorage for shared modules, StarterGui for client UI roots, clear module boundaries, consistent naming.
-7. **Test the hard parts.** Studio with API access only on test places. Multiple device classes. Low graphics quality for effects/UI. Concurrency (multiple servers touching the same keys).
+- **Server authority:** decide shared gameplay, economy, and persistence on the server; clients handle input, prediction, and cosmetics.
+- **Fallible cloud calls:** wrap DataStore, MemoryStore, Marketplace, ConfigService, Teleport, PolicyService, and HttpService calls in `pcall`, and reconcile uncertain writes before retrying.
+- **Dedicated test places:** point Studio API access and test purchases only at a dedicated test experience, never at production data.
 
-## Modern API notes
+## Current vanilla Roblox Engine defaults
 
-- **Deferred events:** Set `Workspace.SignalBehavior = Enum.SignalBehavior.Deferred` (or use the corresponding project setting) so events queue and flush, avoiding re-entrancy issues.
-- **Chat:** Use `TextChatService` for modern chat; the legacy `Chat` service still exists but is the older API.
-- **MemoryStore:** Use `MemoryStoreService` for cross-server, short-lived, or high-throughput data, not regular DataStores.
-- **Parallel Luau:** Use `Actor` instances and `task.synchronize()` / `task.desynchronize()` for compute-heavy work, with careful shared-state rules.
-- **buffer type:** Use the `buffer` Luau type for compact binary data, serialization, and bit/byte manipulation.
-- **UI safe zones:** Use `ScreenGui.ScreenInsets` and related properties to respect device notches and safe areas.
-- **ConfigService:** Use a centralized configuration system (commonly a custom ConfigService module or `Configuration` instances) for live configuration and feature flags.
-
-## Workflow
-
-1. Load the specialist that owns the task. For broad architecture work, also read [architecture-principles.md](references/architecture-principles.md).
-2. Follow that specialist's reference links for the feature or failure you are handling. For systems that interact, read [cross-skill-integration.md](references/cross-skill-integration.md).
-3. Adapt script examples to the project and check their maturity labels. Validate changes in a dedicated test experience.
-4. Before handing off, report which checks passed, which need Roblox integration, and any unresolved API or policy questions. Check uncertain behavior against the official sources above.
+- **Input:** Input Action System (`InputContext`, `InputAction`, `InputBinding`) over `ContextActionService` ([roblox-core](../roblox-core/SKILL.md)).
+- **Live config:** official server-only `ConfigService` (`GetConfigAsync`, `GetConfigForPlayerAsync`, `ConfigSnapshot`) instead of custom DataStore pollers ([roblox-core](../roblox-core/SKILL.md)).
+- **Networking & Server Authority:** `UnreliableRemoteEvent` (≤1,000 bytes) for ephemeral high-frequency updates; `Workspace.AuthorityMode = Enum.AuthorityMode.Server` + `RunService:BindToSimulation` with rollback-safe Attributes for exploit-sensitive simulation ([roblox-networking](../roblox-networking/SKILL.md)).
+- **UI:** `StyleSheet` + `StyleQuery` (`ViewportDisplaySize`, `PreferredTextSize`, `ReducedMotionEnabled`) and `ScreenGui.ScreenInsets` ([roblox-user-interfaces](../roblox-user-interfaces/SKILL.md)).
+- **Physics & characters:** mechanical/mover constraints (not `BodyMover`s), `ControllerManager` for physics characters, and `WorldRoot` shapecasts ([roblox-physics](../roblox-physics/SKILL.md)).
+- **Engine defaults:** `Workspace.SignalBehavior = Enum.SignalBehavior.Deferred` (set in Studio Properties), `TextChatService` (not legacy `Chat`), `Actor` + `task.desynchronize()` for Parallel Luau, and Luau `buffer` for compact binary payloads.
 
 <!-- catalog:references:start -->
 ## Reference index

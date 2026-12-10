@@ -1,6 +1,6 @@
 ---
 read_when: "Choose an audio system or migrate legacy Sound code"
-last_reviewed: 2026-08-18
+last_reviewed: 2026-12-10
 ---
 
 # Audio graph vs legacy Sound
@@ -13,7 +13,7 @@ Roblox recommends audio objects over `Sound`, `SoundGroup`, and `SoundEffect`. N
 | --- | --- | --- |
 | 2D (global) audio | `Sound` not parented to a part | `AudioPlayer` → `Wire` → `AudioDeviceOutput` |
 | 3D positional audio | `Sound` parented to `BasePart`/`Attachment` | `AudioPlayer` → `Wire` → `AudioEmitter` (parented to part) |
-| Distance attenuation | `RollOffMode`, `RollOffMaxDistance`, `RollOffMinDistance`, `EmitterSize` | `AudioEmitter.DistanceAttenuation` (`NumberSequence` when `DistanceAttenuationMode == Custom`) or preset `DistanceAttenuationMode` + `DistanceAttenuationBounds` (`[4,10000]`) |
+| Distance attenuation | `RollOffMode`, `RollOffMaxDistance`, `RollOffMinDistance`, `EmitterSize` | `AudioEmitter:SetDistanceAttenuation({ [studs] = volume })` when `DistanceAttenuationMode == Custom`, or preset `DistanceAttenuationMode` + `DistanceAttenuationBounds` (`[4, 10000]`) |
 | Doppler | Automatic (affected by `SoundService.DopplerScale`, `DistanceFactor`) | Automatic for `AudioEmitter`/`AudioListener` (affected by `SoundService.AcousticSimulationEnabled`) |
 | Group volume / mixing | `SoundGroup` | `AudioFader` (one fader controls many streams) |
 | Per-source effects | `SoundEffect` subclasses on `SoundGroup` | `AudioEqualizer` etc. in the signal path |
@@ -27,7 +27,7 @@ Roblox recommends audio objects over `Sound`, `SoundGroup`, and `SoundEffect`. N
 
 ## Text-to-speech voice IDs
 
-`AudioTextToSpeech` accepts the English voices 1–11 and locale-specific pairs: Spanish 101–102, German 201–202, Italian 301–302, French 401–402, Chinese (Mandarin) 501–502, Hindi 601–602, Japanese 701–702, Arabic 801–802, Korean 901–902, and Portuguese 1001–1002. The odd ID is male and the even ID is female in every locale-specific pair.
+`AudioTextToSpeech` accepts the English voices 1 to 11 and locale-specific pairs: Spanish 101-102, German 201-202, Italian 301-302, French 401-402, Chinese (Mandarin) 501-502, Hindi 601-602, Japanese 701-702, Arabic 801-802, Korean 901-902, and Portuguese 1001-1002. The odd ID is male and the even ID is female in every locale-specific pair.
 
 ## When to keep using `Sound`
 
@@ -47,7 +47,7 @@ Roblox recommends audio objects over `Sound`, `SoundGroup`, and `SoundEffect`. N
 
 ## Migration notes
 
-The graph and legacy systems can coexist in one experience. `SoundService` properties split: `AmbientReverb`, `DopplerScale`, `DistanceFactor`, `RespectFilteringEnabled` affect **only legacy `Sound`**; `AcousticSimulationEnabled` affects **only the graph**. `ListenerLocation` and `DefaultListenerLocation` affect the graph's `AudioListener`.
+The graph and legacy systems can coexist in one experience. `SoundService` properties split: `AmbientReverb`, `DopplerScale`, `DistanceFactor`, `RespectFilteringEnabled` affect **only legacy `Sound`**; `AcousticSimulationEnabled` and `DefaultListenerLocation` affect the audio graph.
 
 There is no automatic migration. To migrate:
 1. Replace each `Sound` parented to a part with `AudioPlayer` + `Wire` + `AudioEmitter` on the same part.
@@ -61,11 +61,11 @@ There is no automatic migration. To migrate:
 | Property | Purpose |
 | --- | --- |
 | `SoundId` | `rbxassetid://...` |
-| `Volume` | 0–4 (amplitude; >1 can clip) |
+| `Volume` | 0 to 4 (amplitude; >1 can clip) |
 | `Looped` | boolean |
 | `PlaybackSpeed` | 1 = normal; pitch and speed together |
 | `EmitterSize` | Larger = louder at distance before rolloff begins |
-| `RollOffMode` | Inverse, InverseTangent, Linear, LinearSquare, Cubic, CubicTangent |
+| `RollOffMode` | `Inverse`, `InverseTapered`, `Linear`, `LinearSquare` |
 | `RollOffMinDistance` / `RollOffMaxDistance` | Rolloff range |
 | `IsPlaying`, `IsPaused`, `TimePosition` | Runtime state |
 | `:Play()`, `:Pause()`, `:Stop()`, `:Resume()` | Control |

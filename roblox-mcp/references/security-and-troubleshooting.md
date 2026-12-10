@@ -1,13 +1,13 @@
 ---
 read_when: "Investigate MCP connection failures or review Studio access"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-10
 ---
 
 # Security and troubleshooting
 
 ## Security checklist
 
-MCP clients have broad access to your open Studio session. Follow these rules:
+MCP clients can read and modify **any place your signed-in Studio account can open** (via `list_place` / `open_place`), not only the currently open place. Follow these rules:
 
 - [ ] Only connect MCP clients you trust.
 - [ ] Use test places or copies of live places for agent experimentation.

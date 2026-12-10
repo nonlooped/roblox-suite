@@ -1,6 +1,6 @@
 ---
 read_when: "Route effects, mix audio buses, duck music, or tune attenuation"
-last_reviewed: 2026-08-18
+last_reviewed: 2026-12-10
 ---
 
 # Audio effects reference
@@ -38,7 +38,7 @@ AudioPlayer → Wire → AudioEqualizer → Wire → AudioDeviceOutput
 local SoundService = game:GetService("SoundService")
 
 local player = Instance.new("AudioPlayer")
-player.AssetId = "rbxassetid://YOUR_ID"
+player.Asset = "rbxassetid://YOUR_ID"
 player.Parent = SoundService
 
 local eq = Instance.new("AudioEqualizer")
@@ -95,15 +95,15 @@ For a simpler approach, use `AudioFader` to tween music volume down when SFX fir
 
 ## Tweening volume and effect parameters
 
-Several `AudioPlayer` and effect properties (e.g. `AudioPlayer.TimeVolume`, effect wet/dry mixes) are plain `number` properties you can tween with `TweenService` for smooth fades and parameter sweeps:
+`AudioPlayer.Volume`, `AudioFader.Volume`, and numeric effect properties are plain `number` properties you can tween directly on the instance with `TweenService`:
 
-```lua
+```luau
 --!strict
 local TweenService = game:GetService("TweenService")
 local audioPlayer = workspace.MusicPlayer.AudioPlayer :: AudioPlayer
 
 -- Fade out over 2 seconds
-local tween = TweenService:Create(audioPlayer.TimeVolume, TweenInfo.new(2), { Value = 0 })
+local tween = TweenService:Create(audioPlayer, TweenInfo.new(2), { Volume = 0 })
 tween:Play()
 tween.Completed:Connect(function()
     audioPlayer:Stop()
@@ -116,12 +116,12 @@ end)
 - **Legacy:** `SoundService.AmbientReverb` (an `Enum.ReverbType` preset) applies globally to all `Sound` instances. **It does not affect the audio graph.**
 - **Acoustic simulation:** Enable `SoundService.AcousticSimulationEnabled` and `AcousticSimulationEnabled` on both `AudioEmitter` and `AudioListener` for geometry-based occlusion, diffraction, and reverberation. The current reference removed the individual effect toggles. Profile the result on low-end devices.
 
-## Distance and angle attenuation (updated)
+## Distance and angle attenuation
 
-- **Custom curve:** `AudioEmitter.DistanceAttenuation` / `AudioListener.DistanceAttenuation` (`NumberSequence`, keys 0..∞ → 0..1) is used only when `DistanceAttenuationMode == Custom`.
-- **Preset modes:** `AudioEmitter.DistanceAttenuationMode` (`Enum.DistanceAttenuationMode`) + `DistanceAttenuationBounds` (`NumberRange`, default `[4, 10000]`) define a preset rolloff (Inverse, Linear, etc.). When a preset is active, `SetDistanceAttenuation`/`GetDistanceAttenuation` still read/write the custom curve but it is ignored for playback.
-- **Angle attenuation:** `SetAngleAttenuation({[0]=1, [90]=0.5, [180]=0})`, `GetAngleAttenuation()`: maps 0–180° to 0–1 volume. Useful for directional sources.
-- **Audibility:** `emitter:GetAudibility(listener)` / `listener:GetAudibility(emitter)` returns 0..1 after combined distance+angle attenuation.
+- **Custom curve:** `emitter:SetDistanceAttenuation({ [0] = 1, [50] = 0.5, [70] = 0 })` (a `{ [number]: number }` distance-studs → 0..1 volume map; `GetDistanceAttenuation()` reads it back). The custom curve is used only when `DistanceAttenuationMode == Enum.DistanceAttenuationMode.Custom`.
+- **Preset modes:** `AudioEmitter.DistanceAttenuationMode` (`Custom`, `Inverse`, `InverseTapered`, `Linear`, `LinearSquared`) + `DistanceAttenuationBounds` (`NumberRange`, default `[4, 10000]`) define a preset rolloff. When a preset is active, `SetDistanceAttenuation`/`GetDistanceAttenuation` still read/write the stored custom curve, but playback uses the preset.
+- **Angle attenuation:** `SetAngleAttenuation({ [0] = 1, [90] = 0.5, [180] = 0 })`, `GetAngleAttenuation()`: maps 0 to 180 degrees to 0..1 volume for directional sources.
+- **Audibility:** `emitter:GetAudibilityFor(listener)` / `listener:GetAudibilityFor(emitter)` returns 0..1 after combined distance + angle attenuation.
 
 ## Performance notes
 
