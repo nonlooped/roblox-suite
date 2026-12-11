@@ -1,6 +1,9 @@
 <p align="center">
   <a href="https://roblox.nonlooped.xyz/">
-    <img src="site/public/og.png" alt="Roblox Suite: Your agent still writes SetAsync, corrected to UpdateAsync. 17 Roblox Engine skills that correct the code AI coding agents get wrong." width="100%">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-dark.png">
+      <img src=".github/assets/readme-light.png" alt="A Luau script written by an AI agent, corrected in red pen: UserOwnsGamePassAsync becomes GetPassOwnershipAsync(...).Owned because a free trial gets the bonus for keeps; the client-sent price is struck for Shop[id].price; SetAsync becomes UpdateAsync because two servers save and the last write wins." width="100%">
+    </picture>
   </a>
 </p>
 
@@ -12,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.skills.sh/nonlooped/roblox-suite"><img src="https://shieldcn.dev/skills/installs/nonlooped/roblox-suite/roblox.svg?variant=branded" alt="skills.sh installs"></a>
+  <a href="https://www.skills.sh/nonlooped/roblox-suite"><img src="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Froblox.nonlooped.xyz%2Fapi%2Fstats%2F&query=%24.installsLabel&label=installs&color=1A1714&logo=vercel&variant=branded" alt="Total skills.sh installs across all 17 skills"></a>
   <a href="https://roblox.nonlooped.xyz/skills/"><img src="https://shieldcn.dev/badge/Sources-77_official_docs-1A1714.svg?logo=ri:GoBook&variant=branded" alt="77 official docs"></a>
   <a href="https://create.roblox.com/docs/luau"><img src="https://shieldcn.dev/badge/Luau-Vanilla_Engine-1A1714.svg?logo=luau&variant=branded" alt="Vanilla Roblox Engine Luau"></a>
   <a href="LICENSE"><img src="https://shieldcn.dev/badge/License-MIT-1A1714.svg?logo=ri:GoLaw&variant=branded" alt="MIT License"></a>
