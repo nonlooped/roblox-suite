@@ -2,12 +2,10 @@
   <a href="https://roblox.nonlooped.xyz/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-dark.png">
-      <img src=".github/assets/readme-light.png" alt="A Luau script written by an AI agent, corrected in red pen: UserOwnsGamePassAsync becomes GetPassOwnershipAsync(...).Owned because a free trial gets the bonus for keeps; the client-sent price is struck for Shop[id].price; SetAsync becomes UpdateAsync because two servers save and the last write wins." width="100%">
+      <img src=".github/assets/readme-light.png" alt="Roblox Suite, checked against 77 official sources. A Luau script written by an AI agent, corrected in red pen: UserOwnsGamePassAsync becomes GetPassOwnershipAsync(...).Owned because a free trial gets the bonus for keeps; the client-sent price is struck for Shop[id].price; SetAsync becomes UpdateAsync because two servers save and the last write wins." width="100%">
     </picture>
   </a>
 </p>
-
-<h1 align="center">Roblox Suite</h1>
 
 <p align="center">
   <strong>17 vanilla Roblox Engine skills that catch what AI coding agents get wrong:</strong><br>
