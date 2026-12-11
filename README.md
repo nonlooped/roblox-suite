@@ -2,7 +2,7 @@
   <a href="https://roblox.nonlooped.xyz/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-dark.png">
-      <img src=".github/assets/readme-light.png" alt="Roblox Suite, checked against 77 official sources. A Luau script written by an AI agent, corrected in red pen: UserOwnsGamePassAsync becomes GetPassOwnershipAsync(...).Owned because a free trial gets the bonus for keeps; the client-sent price is struck for Shop[id].price; SetAsync becomes UpdateAsync because two servers save and the last write wins." width="100%">
+      <img src=".github/assets/readme-light.png" alt="Roblox Suite: 17 skills, MIT. A Luau script written by an AI agent, corrected in red pen: UserOwnsGamePassAsync becomes GetPassOwnershipAsync(...).Owned because a free trial gets the bonus for keeps; the client-sent price is struck for Shop[id].price; SetAsync becomes UpdateAsync because two servers save and the last write wins." width="100%">
     </picture>
   </a>
 </p>

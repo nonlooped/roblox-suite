@@ -2,10 +2,7 @@
 import StarButton from "./StarButton.astro";
 import Wordmark from "./Wordmark.astro";
 import pkg from "../../package.json";
-import { lastVerified, repoUrl } from "../data/catalog";
-
-// The printer's slug: which proof this is, and when its sources were last checked.
-const checked = new Date(`${lastVerified}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+import { repoUrl } from "../data/catalog";
 
 const path = Astro.url.pathname;
 const links = [
@@ -18,10 +15,7 @@ const links = [
 <header class="site-header">
   <div class="wrap header-inner">
     <Wordmark label="Roblox Suite, home" />
-    <a class="slug" href={`${repoUrl}/blob/main/CHANGELOG.md`}>
-      <span class="slug-version">v{pkg.version}</span>
-      <span class="slug-checked"><span class="checked-tick" aria-hidden="true"></span>last checked {checked}</span>
-    </a>
+    <a class="slug" href={`${repoUrl}/blob/main/CHANGELOG.md`}>v{pkg.version}</a>
     <nav class="nav" aria-label="Main">
       {
         links.map((link) => (

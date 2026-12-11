@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.3 - 2026-12-12
+
+### Website (`roblox.nonlooped.xyz`)
+
+- Dropped the "last checked" date from the header; the release number stays and still links to the changelog. The footer keeps the source count and last-updated date.
+
+### Repository
+
+- Gave `README.md` its own banner instead of the reused social preview: the Roblox Suite wordmark over a red-pen proof of agent-written Luau, in light and dark versions that follow the GitHub theme. It replaces the text title.
+- The installs badge now counts every skill in the repo rather than only the `roblox` hub.
+
 ## 2.0.2 - 2026-12-12
 
 ### Website (`roblox.nonlooped.xyz`)

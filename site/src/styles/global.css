@@ -692,11 +692,10 @@ h3,
   border-bottom: 3px double var(--line-2);
 }
 
-/* The slug beside the wordmark: release and verification date, in the setter's mono. */
+/* The slug beside the wordmark: the release, in the setter's mono, linking to the changelog. */
 .slug {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
   padding-left: 20px;
   border-left: 1px solid var(--line-2);
   color: var(--muted);
@@ -712,29 +711,10 @@ h3,
   color: var(--ink);
 }
 
-.slug-checked {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-@media (max-width: 1023px) {
-  .slug-checked {
-    display: none;
-  }
-}
-
 @media (max-width: 760px) {
   .slug {
     display: none;
   }
-}
-
-.slug .checked-tick {
-  width: 12px;
-  height: 12px;
-  margin-top: 0;
-  align-self: center;
 }
 
 .header-inner {
