@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.2 - 2026-12-12
+
+### Website (`roblox.nonlooped.xyz`)
+
+- Redrew the social preview image (`og.png`) in the new design: the corrected headline on a paper proof sheet over the dithered desk, with the editor's margin note and the install command. Counts that go stale (installs and stars) are no longer baked into the image.
+
+### Repository
+
+- Rewrote `README.md` as a landing page in the red-pen style: the proof-sheet banner, install up front with supported agents and a paste-in agent prompt, a strikethrough table and `diff` corrections of common Roblox bugs agents ship with their official sources, the routing transcript, all 17 skills by area, and how the guidance is verified.
+
 ## 2.0.1 - 2026-12-12
 
 ### Website (`roblox.nonlooped.xyz`)
