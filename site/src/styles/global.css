@@ -1,8 +1,10 @@
 /*
- * Roblox Suite: warm stone ground, lit paper sheets, near-black ink, and an
- * editor's two-color pencil: blueprint blue writes fixes and marks what you can
- * act on, red strikes what is wrong. Archivo carries the voice (wider at
- * display sizes), Geist Mono carries code and labels.
+ * Roblox Suite: ink, paper, and an editor's red pen. A warm cream sheet and a
+ * warm near-black ink carry the interface, including the primary button. Red
+ * is the editor's hand and nothing else: it strikes wrong code, writes the
+ * correction and the margin notes (in Caveat), circles the chosen example and
+ * underlines the closing line. Archivo carries the voice at its natural width,
+ * Geist Mono carries code and labels.
  */
 
 /*
@@ -13,61 +15,72 @@
 :root {
   color-scheme: light dark;
 
-  /* Grounds: stone is the desk, paper the sheet lifted off it, the deeper stone the base of the page. */
-  --stone: #e9e6de;
-  --stone-2: #dfdbd1;
-  --paper: #fbfaf6;
-  --paper-2: #f1efe8;
-  --paper-head: #f4f2ec;
-  /* Ink, from headline to hint. Each step clears 4.5:1 on stone except --faint, which only carries decoration. */
-  --ink: #1b1a16;
-  --text: #3c3a33;
-  --muted: #5f5c53;
-  --faint: rgba(27, 26, 22, 0.42);
+  /* Grounds: cream is the desk, paper the sheet lifted off it, the deeper cream the base of the page. */
+  --stone: #f5f0e7;
+  --stone-2: #ebe5da;
+  --paper: #fffdf8;
+  --paper-2: #f7f2ea;
+  --paper-head: #f8f4ec;
+  /* Ink, from headline to hint. Each step clears 4.5:1 on cream except --faint, which only carries decoration. */
+  --ink: #1a1714;
+  --text: #3e3a33;
+  --muted: #67625a;
+  --faint: rgba(26, 23, 20, 0.42);
   /* Rules are warm-tinted so hairlines sit in the paper instead of on it. */
-  --line: rgba(52, 44, 28, 0.12);
-  --line-2: rgba(52, 44, 28, 0.2);
-  --line-3: rgba(52, 44, 28, 0.34);
-  /* The two-color editing pencil: blue writes the fix and marks what you can act on, red strikes what is wrong. */
-  --blue: #2152d0;
-  --blue-dark: #1a43ae;
-  --blue-wash: rgba(33, 82, 208, 0.08);
-  --blue-ring: rgba(33, 82, 208, 0.18);
-  --red: #b5301e;
-  --red-wash: rgba(181, 48, 30, 0.07);
+  --line: rgba(26, 23, 20, 0.1);
+  --line-2: rgba(26, 23, 20, 0.18);
+  --line-3: rgba(26, 23, 20, 0.32);
+  /* The accent is the ink itself: buttons, links, and fixes read in full strength, never in a hue. */
+  --accent: #1a1714;
+  --accent-strong: #3a3530;
+  --accent-wash: rgba(26, 23, 20, 0.07);
+  --accent-ring: rgba(26, 23, 20, 0.2);
+  /* Red is the only hue on the page, and it only strikes. */
+  --red: #c23d2a;
+  --red-wash: rgba(194, 61, 42, 0.07);
   --on-red: #fffaf5;
   --amber: #8f540a;
   --amber-wash: rgba(143, 84, 10, 0.09);
-  --string: #7a5419;
+  --string: #6f5a3a;
 
-  --chip: rgba(27, 26, 22, 0.06);
-  --hover: rgba(251, 250, 246, 0.78);
-  --ink-hover: #3a3832;
-  --selection: rgba(33, 82, 208, 0.2);
+  --chip: rgba(26, 23, 20, 0.06);
+  --hover: rgba(255, 253, 248, 0.78);
+  --ink-hover: #3a3530;
+  --selection: rgba(26, 23, 20, 0.14);
   --plate: var(--paper);
-  --plate-line: rgba(52, 44, 28, 0.1);
-  --mark-pen: #5b87ff;
-  --grid: rgba(33, 82, 208, 0.1);
-  --glow: rgba(255, 254, 250, 0.8);
+  --plate-line: rgba(26, 23, 20, 0.1);
+  --glow: rgba(255, 253, 248, 0.8);
+  /* The desk the proof sheet lies on, shaded with a 1-bit ordered dither (see .desk). */
+  --desk: #e2dbce;
+  --desk-filter: contrast(80) invert(1);
+  --desk-blend: multiply;
+  --desk-dots: 0.13;
   /* Shadows are warm and layered: a contact shadow, then a soft lift, then (for sheets) a long ambient fall. */
-  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(52, 40, 18, 0.06), 0 4px 12px -6px rgba(52, 40, 18, 0.12);
-  --shadow-raise: 0 1px 2px rgba(52, 40, 18, 0.06), 0 8px 20px -10px rgba(52, 40, 18, 0.2);
-  --shadow-sheet: 0 1px 2px rgba(52, 40, 18, 0.05), 0 10px 20px -10px rgba(52, 40, 18, 0.12), 0 36px 64px -32px rgba(52, 40, 18, 0.28);
-  --shadow-back: 0 1px 2px rgba(52, 40, 18, 0.05);
-  --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 1px rgba(27, 26, 22, 0.28), 0 3px 8px -3px rgba(27, 26, 22, 0.32);
+  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(40, 30, 16, 0.06), 0 4px 12px -6px rgba(40, 30, 16, 0.12);
+  --shadow-raise: 0 1px 2px rgba(40, 30, 16, 0.06), 0 8px 20px -10px rgba(40, 30, 16, 0.2);
+  --shadow-sheet: 0 1px 2px rgba(40, 30, 16, 0.05), 0 10px 20px -10px rgba(40, 30, 16, 0.12), 0 36px 64px -32px rgba(40, 30, 16, 0.26);
+  --shadow-back: 0 1px 2px rgba(40, 30, 16, 0.05);
+  --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 1px rgba(26, 23, 20, 0.28), 0 3px 8px -3px rgba(26, 23, 20, 0.32);
+  /* Text on the ink primary button. */
+  --on-btn: #f7f2e9;
 
   /* Hand-drawn pencil strokes, used as masks so they take the theme's colors. */
   --pen-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M1.5 6.4C34 4.6 61 6.9 96 5.2S163 3.9 198.5 5.6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --pen-strike-bold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 7.4C40 4.8 84 8.3 128 6.1S177 4.5 197 5.8' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --pen-circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'%3E%3Cpath d='M58 6.5C110 1.5 186 4 194 21S150 46 96 46 6 40 6 25 46 5 120 4.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --pen-arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 12'%3E%3Cpath d='M21 5.2C15 4.4 9 5.4 2.5 6.6M6.5 2.6 2 6.7l4.8 3.4' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --pen-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1.5 5.2C40 3.2 79 6 120 4.1S170 3.3 198.5 4.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 
   --sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* The editor's hand: only for red-pen corrections and margin notes, never body copy. */
+  --hand: "Caveat Variable", "Caveat", "Bradley Hand", "Segoe Print", cursive;
 
   --wrap: 1280px;
   --gutter: clamp(20px, 4.5vw, 64px);
   --header: 64px;
   --radius: 10px;
-  --section: clamp(96px, 10vw, 152px);
+  --section: clamp(80px, 8vw, 120px);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
@@ -75,49 +88,53 @@
 }
 
 /*
- * Dark: a warm charcoal desk, sheets lifted one step lighter with a lit top
- * edge, ink turned to bone, and both pencils raised so they still read.
+ * Dark: a warm near-black desk (neither brown nor slate), sheets lifted one
+ * clear step lighter with a lit top edge, and cream ink that also carries
+ * every accent. Red only ever strikes.
  */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --stone: #151411;
-    --stone-2: #100f0d;
-    --paper: #22211c;
-    --paper-2: #1b1a16;
-    --paper-head: #1d1c18;
-    --ink: #f2efe7;
-    --text: #d3cfc4;
-    --muted: #a8a498;
-    --faint: rgba(242, 239, 231, 0.42);
-    --line: rgba(242, 239, 231, 0.1);
-    --line-2: rgba(242, 239, 231, 0.17);
-    --line-3: rgba(242, 239, 231, 0.3);
-    --blue: #86a9ff;
-    --blue-dark: #a8c0ff;
-    --blue-wash: rgba(134, 169, 255, 0.12);
-    --blue-ring: rgba(134, 169, 255, 0.28);
-    --red: #ff8d76;
-    --red-wash: rgba(255, 141, 118, 0.1);
-    --on-red: #220e09;
+    --stone: #131211;
+    --stone-2: #0e0d0c;
+    --paper: #1d1b19;
+    --paper-2: #171614;
+    --paper-head: #191816;
+    --ink: #f7f2e9;
+    --text: #d3cdc2;
+    --muted: #9c968b;
+    --faint: rgba(247, 242, 233, 0.4);
+    --line: rgba(255, 240, 222, 0.09);
+    --line-2: rgba(255, 240, 222, 0.17);
+    --line-3: rgba(255, 240, 222, 0.3);
+    --accent: #f7f2e9;
+    --accent-strong: #ffffff;
+    --accent-wash: rgba(247, 242, 233, 0.1);
+    --accent-ring: rgba(247, 242, 233, 0.28);
+    --red: #e8604e;
+    --red-wash: rgba(232, 96, 78, 0.1);
+    --on-red: #210b07;
     --amber: #f0b665;
     --amber-wash: rgba(240, 182, 101, 0.1);
-    --string: #e0b36f;
+    --string: #cdb48a;
 
-    --chip: rgba(242, 239, 231, 0.08);
-    --hover: rgba(242, 239, 231, 0.05);
+    --chip: rgba(255, 240, 222, 0.07);
+    --hover: rgba(255, 240, 222, 0.05);
     --ink-hover: #ffffff;
-    --selection: rgba(134, 169, 255, 0.32);
-    --plate: #ece9e0;
-    --plate-line: rgba(29, 28, 24, 0.12);
-    --mark-pen: #2152d0;
-    --grid: rgba(134, 169, 255, 0.075);
-    --glow: rgba(255, 232, 196, 0.075);
+    --selection: rgba(247, 242, 233, 0.2);
+    --plate: #ece7dd;
+    --plate-line: rgba(19, 18, 17, 0.12);
+    --glow: rgba(255, 240, 222, 0.04);
+    --desk: #0a0908;
+    --desk-filter: contrast(80);
+    --desk-blend: screen;
+    --desk-dots: 0.11;
 
     --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35);
     --shadow-raise: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 22px -10px rgba(0, 0, 0, 0.65);
-    --shadow-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.55), 0 40px 72px -32px rgba(0, 0, 0, 0.85);
+    --shadow-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.55), 0 40px 72px -32px rgba(0, 0, 0, 0.85);
     --shadow-back: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --on-btn: #131211;
   }
 }
 
@@ -127,44 +144,47 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --stone: #151411;
-  --stone-2: #100f0d;
-  --paper: #22211c;
-  --paper-2: #1b1a16;
-  --paper-head: #1d1c18;
-  --ink: #f2efe7;
-  --text: #d3cfc4;
-  --muted: #a8a498;
-  --faint: rgba(242, 239, 231, 0.42);
-  --line: rgba(242, 239, 231, 0.1);
-  --line-2: rgba(242, 239, 231, 0.17);
-  --line-3: rgba(242, 239, 231, 0.3);
-  --blue: #86a9ff;
-  --blue-dark: #a8c0ff;
-  --blue-wash: rgba(134, 169, 255, 0.12);
-  --blue-ring: rgba(134, 169, 255, 0.28);
-  --red: #ff8d76;
-  --red-wash: rgba(255, 141, 118, 0.1);
-  --on-red: #220e09;
+  --stone: #131211;
+  --stone-2: #0e0d0c;
+  --paper: #1d1b19;
+  --paper-2: #171614;
+  --paper-head: #191816;
+  --ink: #f7f2e9;
+  --text: #d3cdc2;
+  --muted: #9c968b;
+  --faint: rgba(247, 242, 233, 0.4);
+  --line: rgba(255, 240, 222, 0.09);
+  --line-2: rgba(255, 240, 222, 0.17);
+  --line-3: rgba(255, 240, 222, 0.3);
+  --accent: #f7f2e9;
+  --accent-strong: #ffffff;
+  --accent-wash: rgba(247, 242, 233, 0.1);
+  --accent-ring: rgba(247, 242, 233, 0.28);
+  --red: #e8604e;
+  --red-wash: rgba(232, 96, 78, 0.1);
+  --on-red: #210b07;
   --amber: #f0b665;
   --amber-wash: rgba(240, 182, 101, 0.1);
-  --string: #e0b36f;
+  --string: #cdb48a;
 
-  --chip: rgba(242, 239, 231, 0.08);
-  --hover: rgba(242, 239, 231, 0.05);
+  --chip: rgba(255, 240, 222, 0.07);
+  --hover: rgba(255, 240, 222, 0.05);
   --ink-hover: #ffffff;
-  --selection: rgba(134, 169, 255, 0.32);
-  --plate: #ece9e0;
-  --plate-line: rgba(29, 28, 24, 0.12);
-  --mark-pen: #2152d0;
-  --grid: rgba(134, 169, 255, 0.075);
-  --glow: rgba(255, 232, 196, 0.075);
+  --selection: rgba(247, 242, 233, 0.2);
+  --plate: #ece7dd;
+  --plate-line: rgba(19, 18, 17, 0.12);
+  --glow: rgba(255, 240, 222, 0.04);
+  --desk: #0a0908;
+  --desk-filter: contrast(80);
+  --desk-blend: screen;
+  --desk-dots: 0.11;
 
   --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-raise: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 22px -10px rgba(0, 0, 0, 0.65);
-  --shadow-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.55), 0 40px 72px -32px rgba(0, 0, 0, 0.85);
+  --shadow-sheet: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.55), 0 40px 72px -32px rgba(0, 0, 0, 0.85);
   --shadow-back: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-press: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --on-btn: #131211;
 }
 
 *,
@@ -183,7 +203,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(1400px 560px at 50% -160px, var(--glow), transparent 72%) no-repeat, var(--stone);
+  background: var(--stone);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 17px;
@@ -193,6 +213,107 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+}
+
+/* The page is a galley proof: one paper sheet, and on wide screens a dithered desk around it. */
+.galley {
+  position: relative;
+  background: radial-gradient(1400px 560px at 50% -160px, var(--glow), transparent 72%) no-repeat, var(--stone);
+}
+
+.desk {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  html {
+    background: var(--desk);
+  }
+
+  /* flow-root keeps the sheet's top margin from collapsing through body onto the page edge. */
+  body {
+    --desk-gap: clamp(0px, (100vw - 1200px) / 8, 40px);
+    display: flow-root;
+    background: var(--desk);
+  }
+
+  .galley {
+    width: min(100% - 2 * var(--desk-gap), 1600px);
+    margin: var(--desk-gap) auto;
+    box-shadow: 0 0 0 1px var(--line), var(--shadow-sheet);
+  }
+
+  /* Ordered dither: a light falloff averaged with an inverted 8x8 Bayer tile, then thresholded by contrast. */
+  .desk {
+    display: block;
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    filter: var(--desk-filter);
+    mix-blend-mode: var(--desk-blend);
+    opacity: var(--desk-dots);
+    pointer-events: none;
+  }
+
+  .desk::before,
+  .desk::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .desk::before {
+    /* Capped near a third density: past about half, Bayer dither turns into a checkerboard. */
+    background: radial-gradient(ellipse 60% 80% at 50% 30%, #565656 0%, #444 42%, #262626 72%, #080808 100%);
+  }
+
+  .desk::after {
+    background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAAAAADhZOFXAAAAU0lEQVR42gFIALf/A/7/n+/H+5vrAD6+Hp42thaWAM5O7m7GRuZmAA6OLq4GhiamAuTkpKT09LS0ADKyEpI6uhqaAMJC4mLKSupqAAKCIqIKiiqqSmwiueJj9tUAAAAASUVORK5CYII=") 0 0 / 16px 16px;
+    image-rendering: pixelated;
+    opacity: 0.5;
+  }
+}
+
+/* Printer's crop marks just outside each corner, once the desk is wide enough to hold them. */
+@media (min-width: 1680px) {
+  body {
+    --desk-gap: 40px;
+  }
+
+  .galley {
+    margin-block: 64px;
+  }
+
+  .galley::before {
+    --mark: var(--line-3);
+    content: "";
+    position: absolute;
+    inset: -36px;
+    background:
+      linear-gradient(var(--mark), var(--mark)) 0 36px / 24px 1px,
+      linear-gradient(var(--mark), var(--mark)) 36px 0 / 1px 24px,
+      linear-gradient(var(--mark), var(--mark)) 100% 36px / 24px 1px,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 36px) 0 / 1px 24px,
+      linear-gradient(var(--mark), var(--mark)) 0 calc(100% - 36px) / 24px 1px,
+      linear-gradient(var(--mark), var(--mark)) 36px 100% / 1px 24px,
+      linear-gradient(var(--mark), var(--mark)) 100% calc(100% - 36px) / 24px 1px,
+      linear-gradient(var(--mark), var(--mark)) calc(100% - 36px) 100% / 1px 24px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+}
+
+/* On very large screens the whole sheet scales up rather than floating small in the middle. */
+@media (min-width: 2400px) {
+  .galley {
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 3200px) {
+  .galley {
+    zoom: 1.5;
+  }
 }
 
 img,
@@ -234,7 +355,7 @@ kbd {
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -281,32 +402,33 @@ h3,
 h4 {
   margin: 0;
   color: inherit;
-  font-weight: 640;
-  font-stretch: 108%;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  font-weight: 620;
+  font-stretch: 100%;
+  letter-spacing: -0.022em;
+  line-height: 1.06;
   text-wrap: balance;
 }
 
+/* Display type stays at natural width with moderate tracking, so it reads as a headline, not a poster. */
 .display {
-  font-size: clamp(2.75rem, 1.2rem + 5.4vw, 6.25rem);
-  font-weight: 660;
-  font-stretch: 112%;
-  letter-spacing: -0.045em;
-  line-height: 0.94;
+  font-size: clamp(2.5rem, 1.1rem + 4.2vw, 4.75rem);
+  font-weight: 640;
+  font-stretch: 100%;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 h2,
 .h2 {
-  font-size: clamp(2.125rem, 1.25rem + 2.9vw, 3.75rem);
-  letter-spacing: -0.038em;
-  line-height: 0.98;
+  font-size: clamp(2rem, 1.3rem + 2.2vw, 3.125rem);
+  letter-spacing: -0.028em;
+  line-height: 1.04;
 }
 
 h3,
 .h3 {
   font-size: 1.25rem;
-  font-stretch: 104%;
+  font-stretch: 100%;
   font-weight: 620;
   letter-spacing: -0.018em;
   line-height: 1.2;
@@ -321,7 +443,7 @@ h3,
 
 .label {
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--muted);
@@ -343,7 +465,7 @@ h3,
   align-items: center;
   gap: 8px;
   font-weight: 560;
-  font-stretch: 104%;
+  font-stretch: 100%;
   color: var(--ink);
   text-decoration: none;
 }
@@ -424,12 +546,12 @@ h3,
   padding: 0 14px;
   border: 0;
   border-radius: 7px;
-  background: var(--ink) linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0));
+  background: var(--accent) linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
   box-shadow: var(--shadow-press);
-  color: var(--paper);
+  color: var(--on-btn);
   font-size: 14px;
   font-weight: 600;
-  font-stretch: 104%;
+  font-stretch: 100%;
   cursor: pointer;
   transition: background-color 150ms var(--ease), transform 90ms var(--ease);
 }
@@ -452,7 +574,8 @@ h3,
 }
 
 .cmd-copy.is-copied {
-  background-color: var(--blue);
+  background-color: var(--ink);
+  color: var(--paper);
 }
 
 .cmd-copy.is-copied .cmd-copy-idle {
@@ -473,7 +596,7 @@ h3,
   padding: 0 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 14px;
   text-decoration: none;
   white-space: nowrap;
   transition: color 150ms var(--ease);
@@ -500,18 +623,18 @@ h3,
 }
 
 .star:hover .star-icon {
-  fill: var(--blue);
-  stroke: var(--blue);
+  fill: var(--accent);
+  stroke: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .cmd-copy:hover {
-    background-color: var(--ink-hover);
+    background-color: var(--accent-strong);
     transform: translateY(-1px);
   }
 
   .cmd-copy.is-copied:hover {
-    background-color: var(--blue);
+    background-color: var(--ink);
   }
 }
 
@@ -521,12 +644,20 @@ h3,
 
 /* Agents */
 
+/* Agents: an open two-column list, logo beside name on hairlines. No frame. */
 .agents {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 3vw, 40px);
   list-style: none;
+}
+
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
 }
 
 /* Logos sit on a light plate in both themes, so monochrome marks never vanish. */
@@ -534,81 +665,76 @@ h3,
   display: grid;
   place-items: center;
   flex: none;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: var(--plate);
   box-shadow: inset 0 0 0 1px var(--plate-line);
 }
 
-.agents--wall {
-  display: grid;
-  align-items: stretch;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius);
-  background: var(--line);
-  box-shadow: var(--shadow-control);
-}
-
-.agents--wall .agent {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 128px;
-  padding: 18px;
-  background: var(--paper);
-}
-
-.agents--wall .agent-plate {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-}
-
-.agents--wall .agent img {
-  width: 26px;
-  height: 26px;
-}
-
-/* List: two columns, logo beside name, rows stretched to the height beside them. */
-.agents--list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-}
-
-.agents--list .agent {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 14px;
-  min-height: 64px;
-  padding: 12px 16px;
-}
-
-.agents--list .agent-plate {
-  width: 40px;
-  height: 40px;
-}
-
-.agents--list .agent img {
-  width: 24px;
-  height: 24px;
+.agent img {
+  width: 20px;
+  height: 20px;
 }
 
 .agent-name {
+  color: var(--ink);
   font-size: 15px;
   font-weight: 560;
-  font-stretch: 102%;
+  font-stretch: 100%;
   line-height: 1.25;
 }
 
 /* Header: a flat bar on the page's own ground, closed by one hairline. */
 
+/* The sheet's head: closed by a printer's double hairline rather than one rule. */
 .site-header {
-  border-bottom: 1px solid var(--line-2);
+  border-bottom: 3px double var(--line-2);
+}
+
+/* The slug beside the wordmark: release and verification date, in the setter's mono. */
+.slug {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-left: 20px;
+  border-left: 1px solid var(--line-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 150ms var(--ease);
+}
+
+.slug:hover {
+  color: var(--ink);
+}
+
+.slug-checked {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+@media (max-width: 1023px) {
+  .slug-checked {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .slug {
+    display: none;
+  }
+}
+
+.slug .checked-tick {
+  width: 12px;
+  height: 12px;
+  margin-top: 0;
+  align-self: center;
 }
 
 .header-inner {
@@ -619,38 +745,32 @@ h3,
 }
 
 .wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  display: inline-block;
   color: var(--ink);
   font-size: 20px;
-  font-weight: 760;
-  font-stretch: 118%;
-  letter-spacing: -0.04em;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+  word-spacing: -0.02em;
+  transition: opacity 150ms var(--ease);
 }
 
-.mark {
-  flex: none;
-  width: 26px;
-  height: 26px;
+.wordmark-brand {
+  font-weight: 720;
+  font-stretch: 100%;
+  letter-spacing: -0.036em;
 }
 
-.mark-tile {
-  fill: var(--ink);
+.wordmark-suite {
+  font-weight: 380;
+  font-stretch: 98%;
+  letter-spacing: -0.02em;
 }
 
-.mark-r {
-  fill: var(--stone);
-}
-
-.mark-pen {
-  fill: none;
-  stroke: var(--mark-pen);
-  stroke-width: 2.1;
-  stroke-linecap: round;
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:hover {
+    opacity: 0.78;
+  }
 }
 
 .nav {
@@ -666,7 +786,7 @@ h3,
   color: var(--muted);
   font-size: 15px;
   font-weight: 520;
-  font-stretch: 102%;
+  font-stretch: 100%;
   text-decoration: none;
   transition: color 150ms var(--ease);
 }
@@ -676,10 +796,7 @@ h3,
   color: var(--ink);
 }
 
-/*
- * The current page gets the editor's mark: a pencil underline, not a pill.
- * Hovering another link sketches a faint one in from the left.
- */
+/* Hovering a link sketches a faint pencil underline in from the left. */
 .nav-link::after {
   content: "";
   position: absolute;
@@ -687,7 +804,7 @@ h3,
   right: 8px;
   bottom: 3px;
   height: 7px;
-  background: var(--blue);
+  background: var(--accent);
   -webkit-mask: var(--pen-underline) 0 0 / 100% 100% no-repeat;
   mask: var(--pen-underline) 0 0 / 100% 100% no-repeat;
   opacity: 0.4;
@@ -695,7 +812,13 @@ h3,
   transition: clip-path 240ms var(--ease-enter);
 }
 
+/* The current page is circled in the editor's red, like the chosen tab on the home page. */
 .nav-link[aria-current="page"]::after {
+  inset: 2px -1px 0;
+  height: auto;
+  background: var(--red);
+  -webkit-mask: var(--pen-circle) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-circle) 0 0 / 100% 100% no-repeat;
   opacity: 1;
   clip-path: inset(0 0 0 0);
 }
@@ -779,50 +902,82 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
-/* Footer: a colophon on the same ground, one hairline above it. */
-
-.site-footer {
-  border-top: 1px solid var(--line-2);
-  background: var(--stone-2);
-}
+/* Footer: the end of the galley, on the same sheet. An end mark, the editor's sign-off, and a printer's colophon. */
 
 .colophon {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 28px 48px;
-  padding-block: 40px 36px;
+  gap: 36px 48px;
+  padding-block: 8px 40px;
+}
+
+/* The end mark: a short mono line set between two hairlines. */
+.colophon-end {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.colophon-end::before,
+.colophon-end::after {
+  content: "";
+  height: 1px;
+  background: var(--line-2);
 }
 
 .colophon .wordmark {
-  gap: 9px;
-  font-size: 17px;
-}
-
-.colophon .mark {
-  width: 22px;
-  height: 22px;
+  font-size: 22px;
 }
 
 .colophon-tag {
   max-width: 40ch;
   margin-top: 12px;
   color: var(--muted);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
-.colophon-links {
+/* The sign-off, written in the same red hand as the corrections. */
+.colophon-signoff {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px 22px;
-  padding-top: 2px;
+  gap: 10px;
+  margin-top: 22px;
+  color: var(--red);
+  font-family: var(--hand);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+  rotate: -1.2deg;
+  transform-origin: left center;
+}
+
+.colophon-signoff .nowrap {
+  white-space: nowrap;
+}
+
+.colophon-signoff .checked-tick {
+  width: 16px;
+  height: 16px;
+  margin-top: calc((1lh - 16px) / 2);
+}
+
+.colophon-links {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 10px 40px;
+  padding-top: 4px;
 }
 
 .colophon-links a {
   color: var(--text);
-  font-size: 14.5px;
+  font-size: 15px;
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 1px;
@@ -845,22 +1000,21 @@ h3,
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.5;
 }
 
-.colophon-checked {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.checked-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--blue);
-  box-shadow: 0 0 0 3px var(--blue-wash);
+/* The editor's tick beside a verification date, in the same red pen as the corrections. */
+.checked-tick {
+  flex: none;
+  align-self: flex-start;
+  width: 13px;
+  height: 13px;
+  /* Sits on the first line when the date wraps. */
+  margin-top: calc((1lh - 13px) / 2);
+  background: var(--red);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.8 8.6c1.6 1.1 2.9 2.6 3.9 4.9C7.6 8.4 10.4 4.4 14.4 1.6' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.8 8.6c1.6 1.1 2.9 2.6 3.9 4.9C7.6 8.4 10.4 4.4 14.4 1.6' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* Sections */
@@ -869,39 +1023,31 @@ h3,
   padding-block: var(--section);
 }
 
+/* A section opens on the page's left edge: the heading, with one short paragraph beside it. No label above. */
 .section-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: end;
-  gap: 24px 64px;
-  margin-bottom: clamp(48px, 5vw, 72px);
+  gap: 20px clamp(40px, 6vw, 96px);
+  margin-bottom: clamp(40px, 4.5vw, 56px);
 }
 
-/* A folio on the section's opening rule, like the running head of a proof. */
-.folio {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: clamp(4px, 1.2vw, 16px);
-  padding-top: 14px;
-  border-top: 1px solid var(--line-2);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  line-height: 1.3;
-}
-
-.folio-no {
-  color: var(--blue);
-  font-variant-numeric: tabular-nums;
+.section-head h2 {
+  max-width: 14ch;
 }
 
 .section-head .lead {
-  max-width: 46ch;
+  max-width: 44ch;
 }
 
-/* Proof sheets: code on paper, struck in red pencil and corrected in blue */
+@media (max-width: 1023px) {
+  .section-head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Proof sheets: code on paper, struck in red pencil and corrected in full ink */
 
 .sheet-stack {
   position: relative;
@@ -921,8 +1067,8 @@ h3,
 }
 
 .sheet {
-  --code: 13.5px;
-  --row: 28px;
+  --code: 14.5px;
+  --row: 30px;
   --pen-base: 0ms;
   container: sheet / inline-size;
   position: relative;
@@ -946,7 +1092,7 @@ h3,
   border-radius: 7px 7px 0 0;
   background: var(--paper-head);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.3;
 }
 
@@ -964,7 +1110,7 @@ h3,
 
 .sheet-skill {
   flex: none;
-  color: var(--blue);
+  color: var(--muted);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
@@ -972,6 +1118,7 @@ h3,
 }
 
 .sheet-skill:hover {
+  color: var(--ink);
   text-decoration-color: currentColor;
 }
 
@@ -1005,7 +1152,7 @@ h3,
   height: 10px;
   margin: calc((var(--row) - 10px) / 2) 0 0 auto;
   fill: none;
-  stroke: var(--blue);
+  stroke: var(--red);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1058,7 +1205,7 @@ h3,
   font-weight: 520;
 }
 
-/* Pencil: a red strike drawn by hand, the blue fix written above it. */
+/* Pencil: a red strike drawn by hand, the fix written above it in ink. */
 
 .pen-mark {
   position: relative;
@@ -1090,7 +1237,7 @@ h3,
   position: absolute;
   left: -1px;
   bottom: calc(100% - 7px);
-  color: var(--blue);
+  color: var(--accent);
   font-size: 0.88em;
   font-weight: 560;
   line-height: 1;
@@ -1107,9 +1254,12 @@ h3,
   font-weight: inherit;
 }
 
+/* Fixed rows sit on one even band across the code column, like a diff, so it reads as marked without a hue. */
 .ln--ins .ln-code {
-  color: var(--blue);
-  font-weight: 520;
+  background: var(--accent-wash);
+  box-shadow: -8px 0 0 var(--accent-wash), 8px 0 0 var(--accent-wash);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .ln--ins .ln-text * {
@@ -1127,15 +1277,14 @@ h3,
 .pen-note {
   position: absolute;
   top: 1px;
-  left: 30px;
+  left: 44px;
   right: 0;
-  color: var(--blue);
-  font-family: var(--sans);
-  font-size: 14px;
-  font-stretch: 96%;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.4;
+  max-width: 25rem;
+  color: var(--red);
+  font-family: var(--hand);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.15;
   white-space: normal;
 }
 
@@ -1143,19 +1292,22 @@ h3,
   top: 14px;
 }
 
+/* A short hand-drawn arrow back at the struck line, the same hand as the hero's. */
 .pen-note::before {
   content: "";
   position: absolute;
-  top: 0.7em;
-  left: -22px;
-  width: 14px;
-  height: 1.5px;
-  border-radius: 1px;
+  top: 0.32em;
+  left: -32px;
+  width: 22px;
+  height: 12px;
   background: currentColor;
+  -webkit-mask: var(--pen-arrow-left) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-arrow-left) 0 0 / 100% 100% no-repeat;
 }
 
 .pen-note code {
-  font-size: 0.86em;
+  font-family: var(--mono);
+  font-size: 0.64em;
   font-style: normal;
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -1166,7 +1318,7 @@ h3,
   margin-top: 10px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-style: normal;
   font-weight: 400;
   line-height: 1.4;
@@ -1179,6 +1331,29 @@ h3,
 .pen-cite:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
+}
+
+/* Below this the longest sample lines leave the margin note too narrow, so it drops under the struck line on a red rule. */
+@container sheet (max-width: 960px) {
+  .ln-note {
+    grid-column: 2 / -1;
+    padding: 6px 0 14px;
+  }
+
+  .pen-note,
+  .ln--marked .pen-note {
+    position: relative;
+    top: 0;
+    left: 0;
+    display: block;
+    max-width: 30rem;
+    padding-left: 14px;
+    border-left: 1.5px solid currentColor;
+  }
+
+  .pen-note::before {
+    display: none;
+  }
 }
 
 @container sheet (max-width: 640px) {
@@ -1199,6 +1374,7 @@ h3,
 
   .pen-note,
   .ln--marked .pen-note {
+    font-size: 19px;
     position: relative;
     top: 0;
     left: 0;
@@ -1214,8 +1390,8 @@ h3,
 
 @container sheet (max-width: 420px) {
   .sheet .code {
-    --code: 11.5px;
-    --row: 24px;
+    --code: 12.5px;
+    --row: 26px;
   }
 
   .sheet-head {
@@ -1286,18 +1462,12 @@ h3,
 /* Small screens */
 
 @media (max-width: 900px) {
-  .section-head {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
   .colophon {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
   .colophon-links {
-    justify-content: flex-start;
     padding-top: 0;
   }
 }
@@ -1317,10 +1487,6 @@ h3,
 
   .wordmark {
     font-size: 18px;
-  }
-
-  .site-header .mark {
-    display: none;
   }
 
   .nav {
@@ -1343,35 +1509,6 @@ h3,
 
   .star {
     padding: 0 6px;
-  }
-
-  .agents--wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .agents--wall:not(.agents--list) .agent {
-    min-height: 104px;
-  }
-
-  .agents--list .agent {
-    gap: 10px;
-    min-height: 56px;
-    padding: 10px 12px;
-  }
-
-  .agents--list .agent-plate {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-  }
-
-  .agents--list .agent img {
-    width: 20px;
-    height: 20px;
-  }
-
-  .agents--list .agent-name {
-    font-size: 14px;
   }
 
   .cmd {

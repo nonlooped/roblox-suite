@@ -23,7 +23,7 @@ const steps = [
   },
   {
     title: "Restart your agent",
-    text: "Start a new session so your agent picks up the newly installed skill files.",
+    text: "Open a new session so your agent picks up the installed skill files.",
   },
   {
     title: "Ask normally",
@@ -54,7 +54,7 @@ const fixes = [
   },
   {
     q: "What if something in a skill looks outdated?",
-    a: `Run <code>npx skills update</code> to pull the latest version. If it's still off, <a href="${reportUrl}">report an inaccuracy</a> to get it checked against the official docs.`,
+    a: `Run <code>npx skills update</code> to pull the latest version. If it's still off, <a href="${reportUrl}">report an inaccuracy</a> so it can be checked against the official docs.`,
   },
 ];
 const questions = [...fixes, ...faq.map((item) => ({ q: item.q, a: withCode(item.a) }))];
@@ -106,13 +106,14 @@ const schema = [
       <div class="install-intro">
         <h1 class="install-title">Install in one&nbsp;command</h1>
         <p class="lead">
-          Run this in your project folder. The CLI asks which agent you use and drops all {skillCount} skills into its config directory. Requires Node.js.
+          Run this in your project folder. The CLI asks which agent you use and installs all {skillCount} skills into its config directory. Requires Node.js.
         </p>
         <div class="install-actions">
           <CopyCommand command={installCommand} size="lg" />
         </div>
       </div>
       <div class="install-agents">
+        <p class="install-agents-label">Works with these agents, and any others the skills CLI supports.</p>
         <Agents />
       </div>
     </div>
@@ -129,7 +130,7 @@ const schema = [
         {
           steps.map((step, index) => (
             <li class="step" id={`step-${index + 1}`}>
-              <span class="step-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <span class="step-no" aria-hidden="true">{index + 1}.</span>
               <h3 class="step-title"><span class="sr-only">Step {index + 1}: </span>{step.title}</h3>
               <p>{step.text}</p>
             </li>
@@ -141,7 +142,7 @@ const schema = [
         <div class="cli-ref">
           <h3>CLI reference</h3>
           <p class="cli-note">
-            Pass <code>--global</code> to install across all projects, or <code>--agent</code> to target a specific client. Full flag reference in the <a href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md">skills CLI docs</a>.
+            Pass <code>--global</code> to install across all projects, or <code>--agent</code> to target a specific client. See the <a href="https://github.com/vercel-labs/skills/blob/main/docs/commands.md">skills CLI docs</a> for the full flag reference.
           </p>
           <table class="commands">
             <thead class="sr-only">

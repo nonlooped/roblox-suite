@@ -1,5 +1,5 @@
 ---
-import Mark from "./Mark.astro";
+import Wordmark from "./Wordmark.astro";
 import { formatDate, lastVerified, repoUrl, reportUrl, skillCount, sourceCount } from "../data/catalog";
 
 const links = [
@@ -14,16 +14,20 @@ const links = [
 
 <footer class="site-footer">
   <div class="wrap colophon">
+    <p class="colophon-end" aria-hidden="true"><span>end of proof</span></p>
     <div class="colophon-brand">
-      <a class="wordmark" href="/"><Mark />Roblox Suite</a>
-      <p class="colophon-tag">{skillCount} Roblox Engine skills for AI coding agents, verified against {sourceCount} official sources.</p>
+      <Wordmark />
+      <p class="colophon-tag">{skillCount} Roblox Engine skills for AI coding agents.</p>
+      <p class="colophon-signoff">
+        <span class="checked-tick" aria-hidden="true"></span><span>Checked against {sourceCount} official sources, last updated <span class="nowrap">{formatDate(lastVerified)}</span>.</span>
+      </p>
     </div>
     <nav class="colophon-links" aria-label="Footer">
       {links.map((link) => <a href={link.href}>{link.label}</a>)}
     </nav>
     <div class="colophon-base">
       <p class="colophon-legal">MIT licensed. Not affiliated with Roblox Corporation. Agent logos belong to their respective owners.</p>
-      <p class="colophon-checked"><span class="checked-dot" aria-hidden="true"></span>Sources last checked {formatDate(lastVerified)}</p>
+      <p class="colophon-type">Set in Archivo, Geist Mono, and Caveat.</p>
     </div>
   </div>
 </footer>

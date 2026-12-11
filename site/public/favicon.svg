@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1d1c18"/><path fill="#f9f8f4" fill-rule="evenodd" d="M8.2 5.6h8.9c4.3 0 6.9 2.2 6.9 5.7 0 2.5-1.3 4.2-3.5 5l4.3 7.3h-5.4l-3.7-6.6h-2.6v6.6H8.2Zm4.9 4v4.6h3.6c1.6 0 2.4-.8 2.4-2.3s-.8-2.3-2.4-2.3Z"/><path d="M6.6 27.4c5.6-.9 12.2-.5 18.9-.9" fill="none" stroke="#5b87ff" stroke-width="2.1" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    rect { fill: #151411; }
+    text { fill: #f2efe7; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #f2efe7; }
+      text { fill: #151411; }
+    }
+  </style>
+  <rect width="32" height="32" rx="6" />
+  <text x="16" y="21.5" text-anchor="middle" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16"><tspan font-weight="700" letter-spacing="-0.6">R</tspan><tspan font-weight="300" letter-spacing="-0.3">S</tspan></text>
+</svg>

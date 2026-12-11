@@ -176,8 +176,8 @@
       "displayTitle": "Roblox networking: remotes, server authority, security",
       "overview": "Define remotes, validate client requests, and keep shared gameplay decisions on the server.",
       "covers": [
-        "RemoteEvent/RemoteFunction vs Bindable equivalents, and RunService execution contexts.",
-        "Server authority as the foundation: validation and rate-limiting on every request.",
+        "`RemoteEvent` and `RemoteFunction` vs bindable equivalents, plus `RunService` execution contexts.",
+        "Server authority as the foundation: validation and rate limiting on every request.",
         "Common exploit vectors and capability-based access control."
       ],
       "cover_sources": [
@@ -229,9 +229,9 @@
       "displayTitle": "Roblox DataStores: safe saves, versioning, quotas",
       "overview": "Save player data with guidance on concurrent writes, uncertain outcomes, version recovery, and request budgets.",
       "covers": [
-        "DataStore vs OrderedDataStore vs MemoryStore Service decision tree.",
-        "`UpdateAsync` with a pure transform for contended values; hourly versioning for recovery.",
-        "Every error code, quota, and throttling strategy, with patterns that avoid data loss."
+        "Decision tree for `DataStore`, `OrderedDataStore`, and `MemoryStoreService`.",
+        "`UpdateAsync` with a pure transform for contended values, plus hourly versioning for recovery.",
+        "Error codes, quotas, and throttling strategies that prevent data loss."
       ],
       "cover_sources": [
         [
@@ -293,9 +293,9 @@
       "displayTitle": "Roblox UI: containers, responsive layouts, interaction",
       "overview": "Choose GUI containers, build responsive layouts, handle input, and create particle effects in 2D UI.",
       "covers": [
-        "Every GUI container (ScreenGui, SurfaceGui, BillboardGui) and building block.",
-        "Scale + offset responsive layouts tested across target screen sizes.",
-        "Native beta and scripted 2D particles; 3D emitters do not render in ViewportFrame."
+        "GUI containers (`ScreenGui`, `SurfaceGui`, `BillboardGui`) and core UI building blocks.",
+        "Scale and offset responsive layouts tested across target screen sizes.",
+        "Native beta and scripted 2D particles, since 3D emitters do not render in `ViewportFrame`."
       ],
       "cover_sources": [
         [
@@ -352,9 +352,9 @@
       "displayTitle": "Roblox animation: Animator, IK, TweenService, markers",
       "overview": "Play and blend animation tracks, configure IK, and synchronize UI or world effects with animation markers.",
       "covers": [
-        "Animator-based loading with proper track lifecycle and marker-driven gameplay.",
-        "`IKControl` for procedural posing; CurveAnimation vs KeyframeSequence.",
-        "`TweenService` for UI and 3D, sequences, chaining, and typewriter effects."
+        "`Animator`-based loading with proper track lifecycles and marker-driven gameplay.",
+        "`IKControl` for procedural posing, plus `CurveAnimation` vs `KeyframeSequence`.",
+        "`TweenService` for UI and 3D motion, sequences, chaining, and typewriter effects."
       ],
       "cover_sources": [
         [
@@ -405,9 +405,9 @@
       "displayTitle": "Roblox VFX: ParticleEmitter, Beam, Trail, performance",
       "overview": "Tune emitters, animated textures, beams, and trails while managing overdraw and device limits.",
       "covers": [
-        "ParticleEmitter properties, sequences, shapes, and flipbooks.",
-        "Beam, Trail, Highlight, plus one-shot vs continuous emission.",
-        "Performance: LOD-aware patterns that degrade gracefully on low-end devices."
+        "`ParticleEmitter` properties, sequences, shapes, and flipbooks.",
+        "`Beam`, `Trail`, and `Highlight`, plus one-shot vs continuous emission.",
+        "LOD-aware patterns that degrade gracefully on low-end devices."
       ],
       "cover_sources": [
         [
@@ -448,8 +448,8 @@
       "displayTitle": "Roblox audio: modern graph, legacy Sound, 3D, effects",
       "overview": "Build audio graphs for music, spatial sound, and voice. Includes effects, asset permissions, and legacy Sound migration.",
       "covers": [
-        "The modern modular audio graph: AudioPlayer, AudioEmitter, Wire, TTS, STT.",
-        "Legacy Sound/SoundGroup: discouraged for new work, and when to still use it.",
+        "The modular audio graph: `AudioPlayer`, `AudioEmitter`, `Wire`, text-to-speech, and speech-to-text.",
+        "Legacy `Sound` and `SoundGroup`: discouraged for new work, and when to keep them.",
         "2D vs 3D audio, effect chains, and mobile performance caps."
       ],
       "cover_sources": [
@@ -503,7 +503,7 @@
       "overview": "Prompt purchases, verify ownership, and grant benefits on the server. Includes receipt handling, subscriptions, and dated policy guidance.",
       "covers": [
         "Game passes, developer products (`ProcessReceipt`), and subscriptions.",
-        "Server-authoritative pass granting: separate trial access from paid ownership.",
+        "Server-authoritative pass granting that separates trial access from paid ownership.",
         "Policy changes, including cross-experience sales restrictions and the move to Creator Rewards."
       ],
       "cover_sources": [
@@ -555,9 +555,9 @@
       "displayTitle": "Roblox Open Cloud: REST APIs, keys, in-experience calls",
       "overview": "Use REST APIs for external automation or supported in-experience calls. Covers authentication, scopes, secrets, and retries.",
       "covers": [
-        "REST APIs for data stores, assets, universes, and more, from outside the engine or in-experience via HttpService.",
-        "API keys, OAuth2, least-privilege scopes, and the 60-day key auto-expiry rule.",
-        "Secrets Store + `HttpService:GetSecret` so keys never sit in scripts."
+        "REST APIs for data stores, assets, universes, and more, from external services or in-experience via `HttpService`.",
+        "API keys, OAuth 2.0, least-privilege scopes, and the 60-day key auto-expiry rule.",
+        "Secrets Store and `HttpService:GetSecret` so keys never sit in scripts."
       ],
       "cover_sources": [
         [
@@ -584,7 +584,7 @@
           "verified_at": "2026-12-10"
         },
         {
-          "label": "OAuth2 overview",
+          "label": "OAuth 2.0 overview",
           "url": "https://create.roblox.com/docs/cloud/auth/oauth2-overview",
           "verified_at": "2026-12-10"
         },
@@ -636,7 +636,7 @@
       "covers": [
         "The unified `TeleportAsync` API that replaces the deprecated teleport methods.",
         "`TeleportOptions`, reserved servers, and `TeleportAsyncResult` error handling.",
-        "Multi-place architecture, DataStore handoff, and matchmaking patterns."
+        "Multi-place architecture, DataStore handoffs, and matchmaking patterns."
       ],
       "cover_sources": [
         [
@@ -694,9 +694,9 @@
       "displayTitle": "Rojo: filesystem projects, live sync, build",
       "overview": "Set up Rojo 7 projects, map files to instances, sync with Studio, and export places with syncback.",
       "covers": [
-        "Install CLI + Studio plugin (Rokit, GitHub, cargo) and connect with `rojo serve`.",
-        "Project format, file→instance mapping (`.server.luau` / `.client.luau` / modules), meta files.",
-        "`rojo build` / `upload` / `sourcemap` / `syncback`; live-sync limits and two-way caveats."
+        "Installing the CLI and Studio plugin (Rokit, GitHub, or Cargo) and connecting with `rojo serve`.",
+        "Project format, file-to-instance mapping (`.server.luau`, `.client.luau`, and modules), and meta files.",
+        "Using `rojo build`, `upload`, `sourcemap`, and `syncback`, plus live-sync limits and two-way sync caveats."
       ],
       "cover_sources": [
         [
@@ -754,9 +754,9 @@
       "displayTitle": "Roblox Studio MCP: connect AI agents to Studio",
       "overview": "Connect an AI client to Studio MCP to inspect instances, edit scripts, run Luau, and playtest. Includes Script Sync integration.",
       "covers": [
-        "Connect AI agents to Roblox Studio via the official MCP server.",
-        "Read and write scripts, explore the data model, run Luau, and capture the viewport.",
-        "Combine with Script Sync for a file-based workflow."
+        "Connecting AI agents to Roblox Studio via the official MCP server.",
+        "Reading and writing scripts, exploring the data model, running Luau, and capturing the viewport.",
+        "Combining Studio MCP with Script Sync for a file-based workflow."
       ],
       "cover_sources": [
         [
@@ -802,7 +802,7 @@
       "displayTitle": "Roblox physics: assemblies, constraints, network ownership",
       "overview": "Build assemblies and mechanisms with mechanical or mover constraints. Configure collisions, ownership, and simulation performance.",
       "covers": [
-        "Assemblies, root parts, anchoring, and WeldConstraint vs RigidConstraint.",
+        "Assemblies, root parts, anchoring, and `WeldConstraint` vs `RigidConstraint`.",
         "Mechanical and mover constraints, the modern replacements for deprecated BodyMovers.",
         "Network ownership for vehicles, the sleep system, and adaptive timestepping."
       ],
@@ -867,9 +867,9 @@
       "displayTitle": "Roblox NPCs: PathfindingService, AI patterns, patrol",
       "overview": "Configure PathfindingService, modifiers, and links. Build patrol or chase behavior and manage the cost of many NPCs.",
       "covers": [
-        "PathfindingService, agent parameters, and blocked-path handling.",
-        "PathfindingModifier and PathfindingLink, with material and region costs.",
-        "State machines, behavior trees, and patrol/chase patterns at scale."
+        "`PathfindingService`, agent parameters, and blocked-path handling.",
+        "`PathfindingModifier` and `PathfindingLink`, with material and region costs.",
+        "State machines, behavior trees, and patrol or chase patterns at scale."
       ],
       "cover_sources": [
         [
@@ -917,7 +917,7 @@
       "covers": [
         "Developer Console, Team Test collaborator logs, and Output discipline.",
         "MicroProfiler, Scene Analysis, and the Script Profiler.",
-        "Studio TestService patterns, memory diagnostics, and optional Jest-Lua/Lune CI."
+        "Studio `TestService` patterns, memory diagnostics, and optional Jest-Lua or Lune CI."
       ],
       "cover_sources": [
         [
@@ -987,8 +987,8 @@
       "overview": "Run structured security, monetization, DataStore, teleport, leak, and Engine API audits across Rojo repositories or live Studio MCP places.",
       "covers": [
         "Remote trust, backdoor detection, secrets hygiene, and monetization exploit audits.",
-        "DataStore lifecycle, session locking, teleport handoff, and cross-server race audits.",
-        "Memory/connection leak detection and deprecated or nonexistent Engine API scans."
+        "DataStore lifecycles, session locking, teleport handoffs, and cross-server race audits.",
+        "Memory and connection leak detection, plus deprecated or nonexistent Engine API scans."
       ],
       "cover_sources": [
         [

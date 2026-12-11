@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.1 - 2026-12-12
+
+### Website (`roblox.nonlooped.xyz`)
+
+- Gave the site an editor's red-pen identity on an ink-and-paper palette (warm cream and warm near-black, no accent hue). The home headline is itself a correction: `SetAsync` struck through, `UpdateAsync` written in by hand, and a margin note citing its source. Every corrected code sheet carries a handwritten note in Caveat. The chosen tab and the current page in the header are circled in red, the routing session rings its skill count, install steps are numbered by hand, and every verification date gets a red tick. Renamed the `--blue*` CSS tokens to `--accent*`.
+- Laid every page out as a galley proof. On screens 1200px and wider the page sits on a paper sheet with printer's crop marks, over a desk shaded with a CSS ordered dither; from 2400px the sheet scales up instead of floating small. The header carries a printer's slug (release and last-checked date), and the footer closes with an end-of-proof mark, the editor's sign-off, and a type colophon.
+- Reworked the home page as a landing page: the corrected headline with the install command and a one-line proof row, one tabbed showcase of five corrected bugs, a routing section with the supported agents written as a sentence beside their logos, and a closing line with the command set beside it.
+- Calmed the type scale: display and heading type now use Archivo at its natural width with moderate tracking and smaller sizes, code and notes are 1px larger, and section spacing is tighter.
+- Dropped the numbered section labels, the heavy ink rules, the skills index counter boxes (now one ticked byline), and the install page's logo wall and drafting grid (now an open agent list).
+- Margin notes now drop under the struck line on sheets narrower than 960px instead of squeezing beside long code lines, and the note copy is shorter.
+- The install count now comes from the skills.sh v1 API through Vercel OIDC, falling back to the search index, and is shown compactly (for example "21.4K+").
+- Replaced the logo mark with a text wordmark.
+- Edited copy across the site and the `catalog.json` coverage bullets: tighter, parallel phrasing; API names in code formatting; "last checked" wherever a date covers sources verified on different days; and fixes such as "Luau loops", OAuth 2.0, and a 404 page that pointed to an index it did not show.
+
 ## 2.0.0 - 2026-12-10
 
 ### Skills overhaul and new `roblox-audit` skill

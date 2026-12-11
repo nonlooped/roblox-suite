@@ -8,7 +8,10 @@
 
 const REPO = "nonlooped/roblox-suite";
 const GITHUB_URL = `https://api.github.com/repos/${REPO}`;
-const SKILLS_URL = `https://skills.sh/api/search?q=${encodeURIComponent(REPO)}&limit=50`;
+// The v1 leaderboard filtered to this repository is what the skills.sh repo page totals.
+const SKILLS_V1_URL = `https://skills.sh/api/v1/skills?view=all-time&source=${encodeURIComponent(REPO)}&per_page=500`;
+// Fallback when no Vercel OIDC token is available: the public search index, which can lag the repo page.
+const SKILLS_SEARCH_URL = `https://skills.sh/api/search?q=${encodeURIComponent(REPO)}&limit=50`;
 const TIMEOUT_MS = 5000;
 
 const CACHE_FULL = "public, s-maxage=3600, stale-while-revalidate=86400";
@@ -35,15 +38,42 @@ async function fetchStars() {
   return stars;
 }
 
-async function fetchInstalls() {
-  const data = await getJson(SKILLS_URL);
-  const entries = Array.isArray(data?.skills) ? data.skills : [];
-  // The search is fuzzy, so keep only skills published from this repository.
-  const total = entries
+const sumInstalls = (entries) =>
+  entries
     .filter((entry) => entry?.source === REPO && Number.isFinite(entry.installs))
     .reduce((sum, entry) => sum + entry.installs, 0);
+
+// skills.sh v1 authenticates Vercel deployments with the project's OIDC token
+// (Project Settings > OIDC Federation). It is read per request, never cached.
+async function fetchInstallsV1(oidcToken) {
+  let total = 0;
+  for (let page = 0; page < 10; page++) {
+    const data = await getJson(`${SKILLS_V1_URL}&page=${page}`, { authorization: `Bearer ${oidcToken}` });
+    total += sumInstalls(Array.isArray(data?.data) ? data.data : []);
+    if (!data?.pagination?.hasMore) break;
+  }
+  if (total <= 0) throw new Error("skills.sh v1 returned no installs for this repository");
+  return total;
+}
+
+async function fetchInstallsSearch() {
+  const data = await getJson(SKILLS_SEARCH_URL);
+  // The search is fuzzy, so keep only skills published from this repository.
+  const total = sumInstalls(Array.isArray(data?.skills) ? data.skills : []);
   if (total <= 0) throw new Error("skills.sh returned no installs for this repository");
   return total;
+}
+
+async function fetchInstalls(request) {
+  const oidcToken = process.env.VERCEL_OIDC_TOKEN ?? request.headers.get("x-vercel-oidc-token");
+  if (oidcToken) {
+    try {
+      return await fetchInstallsV1(oidcToken);
+    } catch (error) {
+      console.error("stats: skills.sh v1 failed, using search:", error?.message ?? error);
+    }
+  }
+  return fetchInstallsSearch();
 }
 
 export default {
@@ -52,7 +82,7 @@ export default {
       return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD" } });
     }
 
-    const [stars, installs] = await Promise.allSettled([fetchStars(), fetchInstalls()]);
+    const [stars, installs] = await Promise.allSettled([fetchStars(), fetchInstalls(request)]);
     const body = {
       stars: stars.status === "fulfilled" ? stars.value : null,
       installs: installs.status === "fulfilled" ? installs.value : null,

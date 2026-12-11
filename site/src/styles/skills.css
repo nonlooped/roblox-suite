@@ -6,19 +6,12 @@
   padding-block: clamp(48px, 7vw, 96px) var(--section);
 }
 
-.index-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-  align-items: end;
-  gap: 40px clamp(40px, 6vw, 96px);
-}
-
 .index-title {
-  font-size: clamp(2.75rem, 1.4rem + 4.4vw, 5.25rem);
-  font-stretch: 112%;
-  font-weight: 660;
-  letter-spacing: -0.045em;
-  line-height: 0.94;
+  font-size: clamp(2.5rem, 1.3rem + 3.6vw, 4.25rem);
+  font-stretch: 100%;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .index-lead {
@@ -33,53 +26,15 @@
   color: var(--ink);
 }
 
-/* The same ruled number cells as the home page counters. */
-.index-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 1px solid var(--line-2);
-}
-
-.index-fact {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 6px;
-  padding: 16px 16px 14px 0;
-}
-
-.index-fact + .index-fact {
-  padding-left: 20px;
-  border-left: 1px solid var(--line-2);
-}
-
-.index-fact dt {
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 580;
-  font-stretch: 104%;
-  line-height: 1.3;
-}
-
-.index-fact dd {
-  margin: 0;
-  font-size: clamp(2.25rem, 1.7rem + 1.6vw, 3rem);
-  font-weight: 660;
-  font-stretch: 112%;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-}
-
+/* The facts as one ticked byline under the lead, not a row of numbers. */
 .index-checked {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 10px;
+  margin-top: 20px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .filter {
@@ -93,8 +48,8 @@
 }
 
 .filter:focus-within {
-  border-bottom-color: var(--blue);
-  box-shadow: 0 1px 0 var(--blue);
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
 }
 
 .filter .ico {
@@ -131,7 +86,7 @@
   background: var(--paper);
   box-shadow: 0 1px 0 var(--line-2);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -149,7 +104,7 @@
   flex: none;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .group {
@@ -165,7 +120,7 @@
   padding-top: 18px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   font-stretch: 100%;
   letter-spacing: 0;
@@ -206,7 +161,7 @@
 
 .row .ico-arrow {
   align-self: center;
-  color: var(--blue);
+  color: var(--accent);
   opacity: 0;
   transform: translateX(-4px);
   transition: opacity 150ms var(--ease), transform 200ms var(--ease);
@@ -226,7 +181,7 @@
 .row-name {
   font-size: 18px;
   font-weight: 600;
-  font-stretch: 104%;
+  font-stretch: 100%;
   letter-spacing: -0.015em;
   line-height: 1.3;
   transition: color 150ms var(--ease);
@@ -240,12 +195,12 @@
 
 .row-slug {
   color: var(--faint);
-  font-size: 12.5px;
+  font-size: 13.5px;
   transition: color 150ms var(--ease);
 }
 
 .row:hover .row-name {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .row:hover .row-slug {
@@ -271,7 +226,7 @@
   padding-block: clamp(40px, 5vw, 64px) var(--section);
 }
 
-/* Sidebar: names only, on a hairline rail; the current skill takes the blue. */
+/* Sidebar: names only, on a hairline rail; the current skill takes the accent. */
 
 .side {
   position: sticky;
@@ -299,7 +254,7 @@
   padding: 0 0 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .side-group ul {
@@ -324,7 +279,7 @@
 }
 
 .side-link[aria-current="page"] {
-  border-left: 2px solid var(--blue);
+  border-left: 2px solid var(--accent);
   padding-left: 13px;
   color: var(--ink);
   font-weight: 600;
@@ -378,7 +333,7 @@
   padding-bottom: 8px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .toc {
@@ -403,7 +358,7 @@
 
 .toc-link[aria-current] {
   padding-left: 13px;
-  border-left: 2px solid var(--blue);
+  border-left: 2px solid var(--accent);
   color: var(--ink);
   font-weight: 600;
 }
@@ -425,7 +380,7 @@
 .rail-facts dt {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .rail-facts dd {
@@ -453,7 +408,7 @@
 }
 
 .rail-link:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .rail-link:hover .ico {
@@ -469,7 +424,7 @@
   list-style: none;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .crumbs li + li::before {
@@ -484,7 +439,7 @@
 }
 
 .crumb:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .doc-head {
@@ -495,15 +450,15 @@
 }
 
 .doc-title {
-  font-size: clamp(2.5rem, 1.8rem + 2.4vw, 3.625rem);
-  font-stretch: 112%;
-  font-weight: 660;
-  letter-spacing: -0.042em;
+  font-size: clamp(2.25rem, 1.7rem + 1.8vw, 3.25rem);
+  font-stretch: 100%;
+  font-weight: 640;
+  letter-spacing: -0.028em;
   line-height: 1;
 }
 
 .doc-slug {
-  color: var(--blue);
+  color: var(--accent);
   font-size: 14px;
   font-weight: 500;
 }
@@ -532,7 +487,7 @@
 .doc-section > h2 {
   margin-bottom: 18px;
   font-size: 1.5rem;
-  font-stretch: 106%;
+  font-stretch: 100%;
   font-weight: 620;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -550,7 +505,7 @@
 
 .doc a:not([class]):hover,
 .doc-note a:hover {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration-color: currentColor;
 }
 
@@ -595,7 +550,7 @@
 
 .ask-text::before {
   content: "> ";
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .ask-copy {
@@ -605,12 +560,12 @@
   padding: 0 14px;
   border: 0;
   border-radius: 7px;
-  background: var(--ink) linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0));
+  background: var(--accent) linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
   box-shadow: var(--shadow-press);
-  color: var(--paper);
+  color: var(--on-btn);
   font-size: 13.5px;
   font-weight: 600;
-  font-stretch: 104%;
+  font-stretch: 100%;
   cursor: pointer;
   transition: background-color 150ms var(--ease), transform 90ms var(--ease);
 }
@@ -627,7 +582,8 @@
 }
 
 .ask-copy.is-copied {
-  background-color: var(--blue);
+  background-color: var(--ink);
+  color: var(--paper);
 }
 
 .ask-copy.is-copied .cmd-copy-idle {
@@ -640,11 +596,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .ask-copy:hover {
-    background-color: var(--ink-hover);
+    background-color: var(--accent-strong);
   }
 
   .ask-copy.is-copied:hover {
-    background-color: var(--blue);
+    background-color: var(--ink);
   }
 }
 
@@ -683,7 +639,7 @@
   gap: 8px;
   color: var(--red);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .contrast dt::before {
@@ -704,11 +660,11 @@
 }
 
 .contrast-row--with dt {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .contrast-row--with dt::before {
-  box-shadow: 0 0 0 3px var(--blue-wash);
+  box-shadow: 0 0 0 3px var(--accent-wash);
 }
 
 .contrast-row--with dd {
@@ -731,7 +687,7 @@
   line-height: 1.6;
 }
 
-/* A short blue pencil stroke as the bullet. */
+/* A short pencil stroke as the bullet. */
 /* Whole-pixel offsets keep every dash the same weight; an em offset lands some on half pixels. */
 .covers li::before {
   content: "";
@@ -741,7 +697,7 @@
   width: 9px;
   height: 2px;
   border-radius: 1px;
-  background: var(--blue);
+  background: var(--accent);
 }
 
 .cites {
@@ -753,9 +709,9 @@
 }
 
 .cite {
-  color: var(--blue);
+  color: var(--accent);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -816,7 +772,7 @@
 .related-name {
   font-size: 16px;
   font-weight: 600;
-  font-stretch: 104%;
+  font-stretch: 100%;
   letter-spacing: -0.01em;
   line-height: 1.3;
   transition: color 150ms var(--ease);
@@ -829,7 +785,7 @@
 }
 
 .related-link:hover .related-name {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 /* Install and sources: the command, then quiet ruled lists. */
@@ -849,7 +805,7 @@
 .facts > h3 {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   font-stretch: 100%;
   letter-spacing: 0;
@@ -889,7 +845,7 @@
   overflow: hidden;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -901,7 +857,7 @@
 }
 
 .fact:hover .fact-main {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .sources .fact {
@@ -911,15 +867,15 @@
 
 .src-no {
   grid-row: span 2;
-  color: var(--blue);
+  color: var(--accent);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.75;
 }
 
 .sources li:target {
-  background: var(--blue-wash);
-  box-shadow: -10px 0 0 var(--blue-wash), 10px 0 0 var(--blue-wash);
+  background: var(--accent-wash);
+  box-shadow: -10px 0 0 var(--accent-wash), 10px 0 0 var(--accent-wash);
 }
 
 .facts .doc-note {
@@ -959,7 +915,7 @@
   gap: 6px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .pager-dir .ico {
@@ -988,13 +944,13 @@
 .pager-name {
   font-size: 17px;
   font-weight: 600;
-  font-stretch: 104%;
+  font-stretch: 100%;
   letter-spacing: -0.01em;
   transition: color 150ms var(--ease);
 }
 
 .pager-link:hover .pager-name {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 /* Sample audit report (roblox-audit) */
@@ -1032,7 +988,7 @@
   margin-top: 1px;
   border-radius: 6px;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
@@ -1058,7 +1014,7 @@
 .finding-title {
   font-size: 16.5px;
   font-weight: 580;
-  font-stretch: 102%;
+  font-stretch: 100%;
   letter-spacing: -0.01em;
   line-height: 1.35;
 }
@@ -1070,7 +1026,7 @@
   margin-top: 6px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .finding-meta code {
@@ -1079,9 +1035,9 @@
 }
 
 .doc .finding-meta a {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: var(--blue-ring);
+  text-decoration-color: var(--accent-ring);
   text-underline-offset: 3px;
 }
 
@@ -1092,7 +1048,7 @@
 .finding-conf {
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 26px;
 }
 
@@ -1140,7 +1096,7 @@
   .side-toggle-label {
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 11.5px;
+    font-size: 12.5px;
   }
 
   .side-toggle-current {
@@ -1180,17 +1136,6 @@
 
 }
 
-@media (max-width: 900px) {
-  .index-head {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .index-facts {
-    max-width: 28rem;
-  }
-}
-
 @media (max-width: 760px) {
   .group {
     grid-template-columns: minmax(0, 1fr);
@@ -1222,7 +1167,7 @@
   .row-slug {
     grid-column: 2;
     grid-row: 1;
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 

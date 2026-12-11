@@ -14,34 +14,21 @@
 
 .install-title {
   max-width: 11ch;
-  font-size: clamp(3rem, 1.2rem + 5.4vw, 6.25rem);
-  font-stretch: 112%;
-  font-weight: 660;
-  letter-spacing: -0.045em;
-  line-height: 0.94;
+  font-size: clamp(2.5rem, 1.1rem + 4.2vw, 4.75rem);
+  font-stretch: 100%;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .install-intro .lead {
   margin-top: 24px;
 }
 
-.install-agents {
-  position: relative;
-  isolation: isolate;
-}
-
-/* The same drafting grid the home page sets under its hero sheet. */
-.install-agents::before {
-  content: "";
-  position: absolute;
-  inset: -72px -64px -72px -64px;
-  z-index: -1;
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-position: -1px -1px;
-  background-size: 24px 24px;
-  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent);
-  mask: radial-gradient(closest-side, #000 72%, transparent);
-  pointer-events: none;
+.install-agents-label {
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .install-actions {
@@ -87,24 +74,25 @@
 }
 
 .step {
-  padding-top: 16px;
-  border-top: 1.5px solid var(--ink);
   scroll-margin-top: 24px;
 }
 
+/* Steps are numbered by hand, in the editor's red. */
 .step-no {
   display: block;
-  color: var(--blue);
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  color: var(--red);
+  font-family: var(--hand);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  rotate: -4deg;
+  transform-origin: left bottom;
 }
 
 .step-title {
-  margin-top: 14px;
+  margin-top: 10px;
   font-size: 19px;
-  font-stretch: 104%;
+  font-stretch: 100%;
   letter-spacing: -0.015em;
   line-height: 1.25;
 }
@@ -129,7 +117,7 @@
 
 .cli h3 {
   font-size: 19px;
-  font-stretch: 104%;
+  font-stretch: 100%;
   letter-spacing: -0.015em;
 }
 
@@ -157,7 +145,7 @@
 
 .cli-note a:hover,
 .qa-item a:hover {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration-color: currentColor;
 }
 
@@ -213,7 +201,7 @@
   background: none;
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13.5px;
   text-decoration: underline;
   text-decoration-color: var(--line-3);
   text-underline-offset: 0.3em;
@@ -237,7 +225,7 @@
 
 .text-copy .cmd-copy-done {
   visibility: hidden;
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .text-copy.is-copied .cmd-copy-idle {
@@ -249,7 +237,7 @@
 }
 
 .text-copy:hover {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration-color: currentColor;
 }
 
@@ -294,7 +282,7 @@
 
 .qa-item h3 {
   font-size: 17.5px;
-  font-stretch: 104%;
+  font-stretch: 100%;
   letter-spacing: -0.01em;
   line-height: 1.35;
 }
@@ -347,18 +335,18 @@
 }
 
 .lost-fix {
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 600;
 }
 
 .lost-title {
   max-width: 12ch;
   margin-top: 20px;
-  font-size: clamp(3rem, 1.2rem + 5.4vw, 6.25rem);
-  font-stretch: 112%;
-  font-weight: 660;
-  letter-spacing: -0.045em;
-  line-height: 0.94;
+  font-size: clamp(2.5rem, 1.1rem + 4.2vw, 4.75rem);
+  font-stretch: 100%;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .lost .lead {

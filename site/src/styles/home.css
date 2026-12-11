@@ -1,15 +1,19 @@
-/* Home */
+/* Home: the corrected headline, one showcase of corrected code, how routing works, and a closing line. */
 
-/* Hero: the claim set wide, then the words beside a sheet of corrected code. */
+/* Hero: the headline is itself a correction. Line one rises; the red pen then
+ * strikes SetAsync and writes UpdateAsync beside it. A margin note says why. */
 
 .hero {
-  padding-block: clamp(32px, 5.5vh, 64px) clamp(56px, 8vh, 96px);
+  padding-block: clamp(64px, 10vh, 120px) clamp(48px, 6vw, 80px);
   overflow-x: clip;
 }
 
 .hero-title {
-  margin-top: clamp(22px, 3.4vh, 36px);
-  font-size: clamp(2.75rem, 0.9rem + 5.6vw, 6rem);
+  font-size: clamp(2.75rem, 1rem + 5.2vw, 5.75rem);
+}
+
+.hero-line {
+  display: block;
 }
 
 .hero-title .w {
@@ -24,167 +28,206 @@
   display: inline-block;
 }
 
-.hero-grid {
+.hero-fix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.32em;
+  margin-top: 0.04em;
+}
+
+.hero-old {
+  position: relative;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8em;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+/* A thick pen stroke, scaled with the type rather than a fixed hairline. */
+.hero-old::after {
+  content: "";
+  position: absolute;
+  left: -0.03em;
+  right: -0.14em;
+  top: 50%;
+  height: 0.26em;
+  margin-top: -0.1em;
+  background: var(--red);
+  -webkit-mask: var(--pen-strike-bold) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-strike-bold) 0 0 / 100% 100% no-repeat;
+  transform: rotate(-1.5deg);
+}
+
+.hero-new {
+  display: inline-block;
+  color: var(--red);
+  font-family: var(--hand);
+  font-size: 1.08em;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-2.5deg) translateY(0.02em);
+  transform-origin: 0 80%;
+}
+
+/* The headline and its margin note share one row; the note's arrow points back at the fix. */
+.hero-head {
   display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
-  gap: 40px clamp(40px, 5vw, 80px);
-  margin-top: clamp(32px, 5vh, 56px);
+  column-gap: clamp(72px, 7vw, 112px);
+}
+
+.hero-copy {
+  margin-top: clamp(36px, 4vw, 52px);
 }
 
 .hero-lead {
-  max-width: 38ch;
+  max-width: 46ch;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-/* Live counts: two ruled cells, numbers set as large as the claim. */
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 32px;
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 1px solid var(--line-2);
-  list-style: none;
-}
-
-.stats li + li {
-  border-left: 1px solid var(--line-2);
-}
-
-.stat {
-  display: grid;
-  gap: 6px;
-  height: 100%;
-  padding: 18px 16px 16px 0;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.stats li + li .stat {
-  padding-left: 20px;
-}
-
-.stat-value {
-  font-size: clamp(2.5rem, 1.7rem + 2.2vw, 3.5rem);
-  font-weight: 660;
-  font-stretch: 112%;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-  font-variant-numeric: tabular-nums;
-  transition: color 150ms var(--ease);
-}
-
-.stat-label {
-  margin-top: 4px;
-  font-size: 16px;
-  font-weight: 580;
-  font-stretch: 104%;
-  line-height: 1.3;
-}
-
-.stat-source {
-  display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 16px 28px;
+  margin-top: 32px;
+}
+
+/* Proof as one muted line under the action, not a table of numbers. */
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.hero-meta a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 4px;
+  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
+}
+
+.hero-meta a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.hero-meta-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--line-3);
+}
+
+/* The editor's margin note: why the line was struck, and where that is written down. */
+/* Offset (not moved in flow) so the note starts level with the fixed line, without pushing the copy down. */
+.hero-margin {
+  position: relative;
+  top: clamp(56px, 6.2vw, 90px);
+  align-self: start;
+  max-width: 19.5rem;
+}
+
+.hero-margin-arrow {
+  position: absolute;
+  top: -2px;
+  left: -116px;
+  width: 92px;
+  height: 52px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.hero-margin-note {
+  color: var(--red);
+  font-family: var(--hand);
+  font-size: clamp(23px, 1rem + 0.75vw, 28px);
+  font-weight: 600;
+  line-height: 1.12;
+}
+
+.hero-margin-cite {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 12.5px;
-  line-height: 1.3;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: color 150ms var(--ease);
 }
 
-.stat-source .ico {
-  width: 13px;
-  height: 13px;
-  margin-left: -2px;
-  transition: transform 150ms var(--ease);
+.hero-margin-cite span:first-child {
+  color: var(--text);
 }
 
-/* The dot turns blue once the count is live rather than baked in. */
-.stat-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--line-3);
-  transition: background-color 300ms var(--ease), box-shadow 300ms var(--ease);
-}
-
-.stat[data-live] .stat-dot {
-  background: var(--blue);
-  box-shadow: 0 0 0 3px var(--blue-wash);
-}
-
-/* The floor marker sits lighter than the count it qualifies. */
-.stat-plus {
-  margin-left: 0.05em;
-  color: var(--muted);
-  font-size: 0.6em;
-  font-weight: 560;
-  vertical-align: 0.5em;
-}
-
-.stat:hover .stat-value {
-  color: var(--blue);
-}
-
-.stat:hover .stat-source .ico {
-  transform: translate(2px, -2px);
-}
-
-.stat:focus-visible {
-  outline-offset: -2px;
-}
-
-.hero-proof {
-  position: relative;
-  isolation: isolate;
-  padding-right: 8px;
-}
-
-/* A drafting grid under the hero sheet, fading out at the edges. */
-.hero-proof::before {
-  content: "";
-  position: absolute;
-  inset: -72px -64px -88px -72px;
-  z-index: -1;
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-position: -1px -1px;
-  background-size: 24px 24px;
-  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent);
-  mask: radial-gradient(closest-side, #000 72%, transparent);
-  pointer-events: none;
+.hero-margin-cite:hover,
+.hero-margin-cite:hover span:first-child {
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-title .w > span {
     animation: hero-rise 760ms var(--ease-enter) both;
-    animation-delay: calc(90ms + var(--w) * 40ms);
+    animation-delay: calc(90ms + var(--w) * 50ms);
+  }
+
+  .hero-old {
+    animation: hero-fade 520ms var(--ease-enter) 320ms both;
+  }
+
+  /* Hidden only when script runs; the observer in site.ts adds .is-drawn. */
+  .js .hero-title[data-pen] .hero-old::after,
+  .js .hero-title[data-pen] .hero-new {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .js .hero-margin {
+    clip-path: inset(-24px 100% -24px -140px);
+  }
+
+  .js .hero-title.is-drawn .hero-old::after {
+    animation: pen-stroke 420ms var(--ease-io) 820ms both;
+  }
+
+  .js .hero-title.is-drawn .hero-new {
+    animation: pen-stroke 820ms cubic-bezier(0.45, 0.05, 0.4, 1) 1260ms both;
+  }
+
+  /* The note is written after the fix, arrow first, so its clip starts left of the box. */
+  .js .hero-title.is-drawn ~ .hero-margin {
+    animation: margin-write 1000ms var(--ease-io) 2050ms both;
   }
 
   .hero-copy > * {
     animation: hero-fade 520ms var(--ease-enter) both;
   }
 
-  .hero-copy > :nth-child(1) {
+  .hero-lead {
     animation-delay: 420ms;
   }
 
-  .hero-copy > :nth-child(2) {
-    animation-delay: 480ms;
+  .hero-actions {
+    animation-delay: 500ms;
   }
 
-  .hero-copy > :nth-child(3) {
-    animation-delay: 540ms;
-  }
-
-  .hero-proof {
-    animation: hero-settle 900ms var(--ease-enter) 240ms both;
+  .hero-meta {
+    animation-delay: 580ms;
   }
 }
 
@@ -194,6 +237,24 @@
   }
   to {
     transform: none;
+  }
+}
+
+@keyframes aside-write {
+  from {
+    clip-path: inset(-24px 100% -24px 0);
+  }
+  to {
+    clip-path: inset(-24px -24px -24px 0);
+  }
+}
+
+@keyframes margin-write {
+  from {
+    clip-path: inset(-24px 100% -24px -140px);
+  }
+  to {
+    clip-path: inset(-24px -24px -24px -140px);
   }
 }
 
@@ -208,106 +269,47 @@
   }
 }
 
-@keyframes hero-settle {
-  from {
-    transform: translateY(14px) scale(0.98);
-  }
-  to {
-    transform: none;
-  }
-}
+/* Showcase: one row of tabs over one wide marked-up sheet. */
 
-/* Corrections: four tabs, one marked-up sheet. */
-
-.corrections,
+.showcase,
 .works {
-  padding-block: clamp(56px, 6vw, 96px);
+  padding-block: clamp(80px, 9vw, 128px);
 }
 
-.works {
-  padding-bottom: clamp(88px, 9vw, 136px);
-}
-
-.corrections .section-head h2 {
-  max-width: 14ch;
-}
-
-.head-side {
-  display: grid;
-  justify-items: start;
-  gap: 20px;
-}
-
-.corrections-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  align-items: start;
-  gap: 40px clamp(40px, 5vw, 80px);
-}
-
+/* Tabs start on the page edge: the first word lines up with the heading, its circle runs into the gutter. */
 .tabs {
-  display: grid;
-  border-top: 1.5px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 36px -20px;
 }
 
 .tab {
   position: relative;
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  align-items: baseline;
-  gap: 8px 0;
-  padding: 20px 16px 20px 0;
+  flex: none;
+  min-height: 44px;
+  padding: 0 20px;
   border: 0;
-  border-bottom: 1px solid var(--line-2);
   background: none;
   color: var(--muted);
-  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 560;
   cursor: pointer;
   transition: color 150ms var(--ease);
 }
 
-.tab-no {
-  grid-row: span 2;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  transition: color 150ms var(--ease);
-}
-
-.tab[aria-selected="true"] .tab-no {
-  color: var(--blue);
-}
-
-.tab-label {
-  justify-self: start;
-  position: relative;
-  font-size: 22px;
-  font-stretch: 106%;
-  font-weight: 620;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.tab-label::after {
+/* The chosen example is circled by hand, drawn in when it is picked. */
+.tab::after {
   content: "";
   position: absolute;
-  left: -2px;
-  right: -4px;
-  bottom: -5px;
-  height: 8px;
-  background: var(--blue);
-  -webkit-mask: var(--pen-underline) 0 0 / 100% 100% no-repeat;
-  mask: var(--pen-underline) 0 0 / 100% 100% no-repeat;
+  inset: -2px -2px -4px;
+  background: var(--red);
+  -webkit-mask: var(--pen-circle) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-circle) 0 0 / 100% 100% no-repeat;
   clip-path: inset(0 100% 0 0);
-  transition: clip-path 380ms var(--ease-io);
-}
-
-.tab-title {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-  transition: color 150ms var(--ease);
+  transition: clip-path 420ms var(--ease-io);
+  pointer-events: none;
 }
 
 .tab:hover {
@@ -318,12 +320,12 @@
   color: var(--ink);
 }
 
-.tab[aria-selected="true"] .tab-label::after {
+.tab[aria-selected="true"]::after {
   clip-path: inset(0 0 0 0);
 }
 
-.tab[aria-selected="true"] .tab-title {
-  color: var(--text);
+.showcase-panels {
+  max-width: none;
 }
 
 .panel {
@@ -334,21 +336,69 @@
   outline-offset: 8px;
 }
 
-/* Works with: agents and a routed session. */
-
-.works .section-head h2 {
-  max-width: 13ch;
+.panel-title {
+  margin-bottom: 18px;
+  color: var(--ink);
+  font-size: clamp(19px, 1rem + 0.4vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.012em;
 }
+
+/* How it works: the claim beside a routed session. */
 
 .works-grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: stretch;
-  gap: 40px clamp(40px, 5vw, 80px);
+  align-items: center;
+  gap: 48px clamp(48px, 6vw, 96px);
+}
+
+.works-copy {
+  display: grid;
+  justify-items: start;
+  gap: 24px;
+}
+
+.works-copy h2 {
+  max-width: 14ch;
 }
 
 .works-session {
   padding-right: 8px;
+}
+
+/* The supported agents, set as a sentence rather than a wall of logos. */
+.works-agents {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.works-agents {
+  line-height: 2;
+  text-wrap: balance;
+}
+
+.works-agent {
+  color: var(--ink);
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.works-agent .agent-plate {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  margin-right: 5px;
+  border-radius: 6px;
+  vertical-align: -6px;
+}
+
+.works-agent img {
+  width: 15px;
+  height: 15px;
 }
 
 .session-body {
@@ -370,7 +420,7 @@
   height: 14px;
   margin-top: 6px;
   fill: none;
-  stroke: var(--blue);
+  stroke: var(--accent);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -424,18 +474,23 @@
   top: -6px;
   width: 12px;
   height: 24px;
-  border-left: 1.5px solid var(--blue);
-  border-bottom: 1.5px solid var(--blue);
+  border-left: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
   border-bottom-left-radius: 4px;
 }
 
 .route-step--route .route-skill {
-  color: var(--blue);
+  color: var(--accent);
 }
 
-.route-step--route + .route-step--route::before {
-  top: -22px;
-  height: 40px;
+/* A routed row with a sibling below carries the trunk down through its own height, however far its text wraps. */
+.route-step--route:has(+ .route-step--route)::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 14px;
+  bottom: -4px;
+  border-left: 1.5px solid var(--accent);
 }
 
 .route-step--read,
@@ -457,32 +512,82 @@
   overflow-wrap: break-word;
 }
 
-/* Closing: one quiet line and the command, on the same ground as the page. */
-
-.closing {
-  padding-block: 0 clamp(72px, 8vw, 120px);
+/* The editor rings the count in the hub's line and writes the total beside it. */
+.pen-ring {
+  position: relative;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
-.closing-inner {
+.pen-ring::after {
+  content: "";
+  position: absolute;
+  inset: -7px -10px -8px -6px;
+  background: var(--red);
+  -webkit-mask: var(--pen-circle) 0 0 / 100% 100% no-repeat;
+  mask: var(--pen-circle) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.pen-aside {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--red);
+  font-family: var(--hand);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 0;
+  rotate: -3deg;
+  translate: 0 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .works-session[data-pen] .pen-ring::after {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .js .works-session[data-pen] .pen-aside {
+    clip-path: inset(-24px 100% -24px 0);
+  }
+
+  .js .works-session.is-drawn .pen-ring::after {
+    animation: pen-stroke 560ms var(--ease-io) 300ms both;
+  }
+
+  .js .works-session.is-drawn .pen-aside {
+    animation: aside-write 520ms var(--ease-io) 820ms both;
+  }
+}
+
+/* Closing: the last line, left on the page like the first, with the command set beside it. */
+
+.closing {
+  padding-block: clamp(8px, 2vw, 32px) clamp(64px, 7vw, 104px);
+}
+
+.closing-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 32px 64px;
-  padding-top: clamp(48px, 5vw, 72px);
-  border-top: 1.5px solid var(--ink);
+  gap: 40px clamp(48px, 6vw, 96px);
 }
 
+/* Phrases are kept whole so the line breaks fall between them: agent / docs / missing. */
 .closing-title {
-  max-width: 15ch;
-  font-size: clamp(2.125rem, 1.25rem + 2.9vw, 3.75rem);
-  letter-spacing: -0.038em;
-  line-height: 0.98;
+  max-width: 19ch;
+  text-wrap: wrap;
+  font-size: clamp(2.25rem, 1.2rem + 3vw, 4rem);
+}
+
+.closing-title .nowrap {
+  white-space: nowrap;
 }
 
 .closing-actions {
   display: grid;
   justify-items: start;
   gap: 18px;
+  padding-bottom: 0.35em;
 }
 
 .closing-star {
@@ -493,7 +598,7 @@
   color: var(--text);
   font-size: 15px;
   font-weight: 540;
-  font-stretch: 102%;
+  font-stretch: 100%;
   text-decoration: none;
   transition: color 150ms var(--ease);
 }
@@ -519,8 +624,8 @@
 }
 
 .closing-star:hover .closing-star-icon {
-  fill: var(--blue);
-  stroke: var(--blue);
+  fill: var(--accent);
+  stroke: var(--accent);
   transform: rotate(-12deg) scale(1.08);
 }
 
@@ -537,7 +642,7 @@
   right: -0.06em;
   bottom: -0.1em;
   height: 0.2em;
-  background: var(--blue);
+  background: var(--red);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8.2C38 5 82 8.6 124 6.1S176 4.4 198 6.4' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8.2C38 5 82 8.6 124 6.1S176 4.4 198 6.4' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
   pointer-events: none;
@@ -555,105 +660,67 @@
 
 /* Tablet and phone */
 
+/* Below 1200px the note no longer fits beside the headline, so it drops under it on a red rule. */
+@media (max-width: 1199px) {
+  .hero-head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+
+  .hero-margin {
+    top: 0;
+    max-width: 34rem;
+    padding-left: 16px;
+    border-left: 2px solid var(--red);
+  }
+
+  .hero-margin-arrow {
+    display: none;
+  }
+}
+
 @media (max-width: 1023px) {
-  .hero-grid,
-  .corrections-grid,
+  .closing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .works-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hero-lead {
-    max-width: 44ch;
+  .works-copy h2 {
+    max-width: 18ch;
   }
 
-  .stats {
-    max-width: 560px;
-  }
-
-  .hero-proof {
-    max-width: 720px;
-  }
-
+  /* The row scrolls edge to edge; the first word stays on the gutter and its circle keeps a margin from the screen edge. */
   .tabs {
-    display: flex;
-    gap: 8px;
+    flex-wrap: nowrap;
     overflow-x: auto;
     margin-inline: calc(-1 * var(--gutter));
-    padding: 0 var(--gutter) 4px;
-    border-top: 0;
+    padding: 6px calc(var(--gutter) - 14px) 8px;
     scrollbar-width: none;
   }
 
-  .tab-title {
-    display: none;
-  }
-
   .tab {
-    flex: none;
-    padding: 10px 16px 12px;
-    border: 1px solid var(--line-2);
-    border-radius: var(--radius);
-  }
-
-  .tab-label {
-    font-size: 17px;
-  }
-
-  .tab[aria-selected="true"] {
-    border-color: var(--line-3);
-    background: var(--paper);
-    box-shadow: var(--shadow-control);
-  }
-
-  .tab-no {
-    display: none;
-  }
-
-  .tab {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .works .section-head h2 {
-    max-width: 16ch;
-  }
-
-  .closing-inner {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
+    padding-inline: 14px;
   }
 }
 
 @media (max-width: 640px) {
   .hero {
-    padding-top: 28px;
-  }
-
-  .stats {
-    margin-top: 28px;
-  }
-
-  .stat {
-    padding-block: 16px 14px;
-  }
-
-  .stats li + li .stat {
-    padding-left: 16px;
-  }
-
-  .stat-value {
-    font-size: clamp(2rem, 1.2rem + 4.4vw, 2.5rem);
-  }
-
-  .stat-label {
-    font-size: 15px;
+    padding-top: 56px;
   }
 
   .hero-actions {
-    margin-top: 24px;
+    margin-top: 32px;
   }
 
-  .hero-proof {
-    margin-top: 8px;
+  .hero-meta {
+    gap: 4px 18px;
+  }
+
+  .hero-meta-sep {
+    display: none;
   }
 
   .route-step {

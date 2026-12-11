@@ -27,7 +27,7 @@ document.addEventListener("click", async (event) => {
   );
 });
 
-/* Blue pencil: a sheet draws its marks once it is on screen. */
+/* Red pen: a marked block draws its marks once it is on screen. */
 const draw = (sheet: HTMLElement) => {
   sheet.classList.remove("is-drawn");
   void sheet.offsetWidth;
@@ -125,7 +125,7 @@ if (input) {
  */
 type Theme = "light" | "dark";
 const THEME_KEY = "roblox-suite:theme";
-const THEME_COLOR: Record<Theme, string> = { light: "#e9e6de", dark: "#151411" };
+const THEME_COLOR: Record<Theme, string> = { light: "#f5f0e7", dark: "#131211" };
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 const systemTheme = (): Theme => (darkQuery.matches ? "dark" : "light");
 const currentTheme = (): Theme => (root.dataset.theme === "light" || root.dataset.theme === "dark" ? root.dataset.theme : systemTheme());
@@ -175,6 +175,8 @@ const STATS_KEY = "roblox-suite:stats";
 const STATS_TTL = 15 * 60 * 1000;
 const GITHUB_REPO_API = "https://api.github.com/repos/nonlooped/roblox-suite";
 const countFormat = new Intl.NumberFormat("en-US");
+// Installs match skills.sh ("21.5K"), rounded down so the "+" after them stays true.
+const installFormat = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1, roundingMode: "floor" } as Intl.NumberFormatOptions);
 const isCount = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
 
 const readStats = (): LiveStats | null => {
@@ -199,7 +201,7 @@ const applyStats = (value: LiveStats) => {
   for (const key of ["installs", "stars"] as const) {
     const count = value[key];
     if (!isCount(count)) continue;
-    const text = countFormat.format(count);
+    const text = (key === "installs" ? installFormat : countFormat).format(count);
     for (const node of document.querySelectorAll<HTMLElement>(`[data-stat="${key}"]`)) {
       if (node.textContent !== text) node.textContent = text;
       node.closest<HTMLElement>("[data-stat-card]")?.setAttribute("data-live", "");

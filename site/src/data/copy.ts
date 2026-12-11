@@ -18,14 +18,14 @@ export const groupCopy: Record<string, { title: string; description: string }> =
   "gameplay": { title: "Gameplay", description: "Physics, NPCs, and cross-place teleports." },
   "presentation": { title: "Presentation", description: "UI, animation, VFX, and audio." },
   "systems": { title: "Systems", description: "DataStores, monetization, and Open Cloud." },
-  "quality": { title: "Quality", description: "Testing, profiling, and full security or leak audits." },
+  "quality": { title: "Quality", description: "Testing, profiling, and security or leak audits." },
   "agent-workflows": { title: "Tooling", description: "Rojo sync and Roblox Studio MCP." },
 };
 
 export const skillCopy: Record<string, SkillCopy> = {
   "roblox": {
     name: "Architecture",
-    does: "Plan server authority and route multi-system tasks",
+    does: "Server authority, architecture, and automatic skill routing",
     asks: [
       "Architect a round-based game with strict server authority",
       "Split this shop system cleanly between server and client",
@@ -115,7 +115,7 @@ export const skillCopy: Record<string, SkillCopy> = {
   },
   "roblox-datastores": {
     name: "DataStores",
-    does: "UpdateAsync saves, uncached retries, MemoryStore partitioning, and recovery",
+    does: "UpdateAsync saves, uncached retries, MemoryStore partitioning, and version recovery",
     asks: [
       "Save player coins with UpdateAsync and uncached error checks",
       "Choose MemoryStore HashMap vs SortedMap for a server browser",
@@ -151,7 +151,7 @@ export const skillCopy: Record<string, SkillCopy> = {
   },
   "roblox-audit": {
     name: "Code audit",
-    does: "End-to-end security, dupe, data-loss, leak, and deprecated API audits",
+    does: "Security, dupe, data-loss, leak, and deprecated API audits",
     asks: [
       "Audit my Rojo repo for remote exploits and free-model backdoors",
       "Check ProcessReceipt and DataStore code for item dupe bugs",
@@ -169,7 +169,7 @@ export const skillCopy: Record<string, SkillCopy> = {
   },
   "roblox-mcp": {
     name: "Studio MCP",
-    does: "Open places, inspect instances, edit scripts, and playtest via MCP",
+    does: "Live place inspection, script editing, Luau execution, and MCP playtests",
     asks: [
       "Connect Claude Code or Cursor to Roblox Studio MCP",
       "Open my test place, run a playtest, and capture console errors",
@@ -199,7 +199,7 @@ export const assistants = [
 export const faq: { q: string; a: string }[] = [
   {
     q: "What is a skill?",
-    a: "A focused Markdown reference (sometimes paired with tested Luau modules) verified against official Roblox Creator Hub docs. Your agent loads a skill only when your prompt calls for it.",
+    a: "A focused Markdown reference (sometimes paired with reviewed Luau modules) checked against official docs. Your agent loads a skill only when your prompt calls for it.",
   },
   {
     q: "Which agents work with this?",
@@ -207,7 +207,7 @@ export const faq: { q: string; a: string }[] = [
   },
   {
     q: "Do I need Rojo or a Roblox framework?",
-    a: "No. Every skill targets vanilla Roblox Engine APIs. Tools like Rojo, Lune, and Jest-Lua show up only in the skills dedicated to them and are never assumed.",
+    a: "No. Every skill targets vanilla Roblox Engine APIs. Rojo has its own skill, and optional runners like Lune or Jest-Lua are never assumed.",
   },
   {
     q: "Do I have to install all 17 skills?",

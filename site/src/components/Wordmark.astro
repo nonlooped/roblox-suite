@@ -1,0 +1,11 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label } = Astro.props;
+---
+
+<a class="wordmark" href="/" aria-label={label}>
+  <span class="wordmark-brand">Roblox</span>{" "}<span class="wordmark-suite">Suite</span>
+</a>

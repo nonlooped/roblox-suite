@@ -1,6 +1,6 @@
 /*
  * Build-time rendering for proof sheets: a small Luau highlighter plus the
- * blue-pencil markup described in src/data/site.ts. Output is static HTML.
+ * pencil markup described in src/data/site.ts. Output is static HTML.
  */
 
 const KEYWORDS = new Set([

@@ -2,6 +2,7 @@
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/archivo/wdth-italic.css";
 import "@fontsource-variable/geist-mono/wght.css";
+import "@fontsource-variable/caveat/wght.css";
 import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import geistMonoLatin from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import "../styles/global.css";
@@ -31,8 +32,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 // Google Search Console HTML-tag verification for roblox.nonlooped.xyz.
 const googleSiteVerification = "d5maEtSw1GYOz8UJ1bQmUxojH-Pk34YWDovb2u_cR_Q";
 const ogImage = new URL("/og.png", Astro.site).href;
-const ogImageAlt = "Roblox Suite: Roblox Engine skills for AI coding agents, showing a red-and-blue marked-up Luau proof sheet.";
-const themeColor = { light: "#e9e6de", dark: "#151411" };
+const ogImageAlt = "Roblox Suite: Roblox Engine skills for AI coding agents, showing a marked-up Luau proof sheet.";
+const themeColor = { light: "#f5f0e7", dark: "#131211" };
 
 // JSON-LD sits inside a script tag, so "<" is escaped to keep "</script>" out of it.
 const jsonLd =
@@ -94,11 +95,14 @@ const jsonLd =
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    <main id="main">
-      <slot />
-    </main>
-    <Footer />
+    <div class="desk" aria-hidden="true"></div>
+    <div class="galley">
+      <Header />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
     <script>
       import "../scripts/site.ts";
     </script>

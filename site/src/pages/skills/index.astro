@@ -43,21 +43,11 @@ const schema = [
       <div class="index-intro">
         <h1 class="index-title">All {skillCount} skills</h1>
         <p class="index-lead">
-          Install the full suite and the <code>roblox</code> hub pulls in only what your current task needs. Every skill page links the official docs it was verified against.
+          Install the full suite and the <code>roblox</code> hub pulls in only what your task needs. Every skill page links to the official docs it was checked against.
         </p>
-      </div>
-      <div class="index-facts">
-        <dl class="index-stats">
-          <div class="index-fact">
-            <dt>Areas</dt>
-            <dd class="tnum">{groupCount}</dd>
-          </div>
-          <div class="index-fact">
-            <dt>Official sources</dt>
-            <dd class="tnum">{sourceCount}</dd>
-          </div>
-        </dl>
-        <p class="index-checked"><span class="checked-dot" aria-hidden="true"></span>All checked {formatDate(lastVerified)}</p>
+        <p class="index-checked">
+          <span class="checked-tick" aria-hidden="true"></span>{groupCount} areas, {sourceCount} official sources, last checked {formatDate(lastVerified)}
+        </p>
       </div>
     </header>
 
@@ -90,7 +80,7 @@ const schema = [
     }
 
     <p class="no-match" role="status" hidden data-empty>
-      No matching skills. Try a service like <code>DataStoreService</code> or a task like <code>teleport</code>.
+      No matching skills. Try a service like <code>TweenService</code> or a task like <code>teleport</code>.
     </p>
   </div>
 </Base>

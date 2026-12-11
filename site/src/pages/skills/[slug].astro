@@ -6,7 +6,7 @@ import Icon from "../../components/Icon.astro";
 import ProofSheet from "../../components/ProofSheet.astro";
 import { exampleStatusCopy } from "../../data/copy";
 import { skillStory } from "../../data/plain";
-import { auditSample, heroSheet, sheets } from "../../data/site";
+import { auditSample, sheets } from "../../data/site";
 import {
   fileSourceUrl,
   formatDate,
@@ -44,11 +44,11 @@ const isAudit = skill.slug === "roblox-audit";
 // The header carries one sentence; the rest of the overview stays in the meta description.
 const lede = skill.overview.match(/^.*?\.(?=\s|$)/)?.[0] ?? skill.overview;
 const intro = skill.hub
-  ? `This is the entry point for multi-system work. It maps out server authority first, then hands each piece to the specialist skill that owns it. Install the full suite so it has all ${skillCount} skills available.`
+  ? "It maps server authority first, then hands each piece of the task to the specialist skill that owns it. Install the full suite so every specialist is ready when needed."
   : story.when;
 
 // One proof per page: a marked-up sheet, else the audit report, else the problem and fix in words.
-const proof = [heroSheet, ...sheets].find((sheet) => sheet.skill === skill.slug);
+const proof = sheets.find((sheet) => sheet.skill === skill.slug);
 
 // Sources share one check date in the common case; only an older one is called out on its row.
 const lastChecked = skill.sources.map((source) => source.verified_at).reduce((a, b) => (a > b ? a : b));
@@ -178,14 +178,14 @@ const schema = [
         {
           proof ? (
             <figure class="proof">
-              <figcaption class="proof-caption">{proof.title}. Red marks what agents commonly write; blue shows the fix.</figcaption>
+              <figcaption class="proof-caption">{proof.title}. Struck lines show what agents commonly write; the corrections replace them.</figcaption>
               <div class="sheet-stack">
                 <ProofSheet sheet={proof} />
               </div>
             </figure>
           ) : isAudit ? (
             <figure class="proof">
-              <figcaption class="proof-caption">Sample audit output. Issues are ranked by severity and linked to the skill that covers the fix.</figcaption>
+              <figcaption class="proof-caption">Sample audit report. Findings are ranked by severity and routed to the skill that covers the fix.</figcaption>
               <div class="sheet-stack">
                 <div class="sheet report">
                   <div class="sheet-head">
@@ -281,7 +281,7 @@ const schema = [
               <>Drop <code>--skill</code> to install the full suite of {skillCount} skills and let the <a href="/skills/roblox/">roblox</a> hub load this one automatically.</>
             )
           }{" "}
-          <a href="/install/">Install guide</a>
+          See the <a href="/install/">install guide</a>.
         </p>
 
         {
@@ -385,7 +385,7 @@ const schema = [
           references.length > 0 && (
             <div>
               <dt>References</dt>
-              <dd>{references.length} files</dd>
+              <dd>{references.length} {references.length === 1 ? "file" : "files"}</dd>
             </div>
           )
         }
