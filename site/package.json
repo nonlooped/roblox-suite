@@ -15,7 +15,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/caveat": "^5.2.8",
+    "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "astro": "^7.5.0"
   },
