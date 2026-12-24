@@ -1,6 +1,6 @@
 {
   "name": "roblox-suite-site",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,11 +13,11 @@
     "test": "npm run check:content && npm run check && npm run build && npm run check:dist"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/caveat": "^5.2.8",
+    "@fontsource-variable/caveat": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
-    "astro": "^7.5.0"
+    "astro": "^7.5.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.4 - 2026-12-25
+
+### Website (`roblox.nonlooped.xyz`)
+
+- Updated `astro` to 7.5.3, `@astrojs/sitemap` to 3.7.8, and `@fontsource-variable/caveat` to 5.3.1. TypeScript stays on 6 because `astro check` does not support TypeScript 7.
+
 ## 2.0.3 - 2026-12-12
 
 ### Website (`roblox.nonlooped.xyz`)
