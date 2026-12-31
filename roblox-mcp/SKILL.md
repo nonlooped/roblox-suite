@@ -6,7 +6,7 @@ last_reviewed: 2026-12-10
 
 # roblox-mcp
 
-**Official sources:** https://create.roblox.com/docs/en-us/studio/mcp, https://create.roblox.com/docs/en-us/ai/build, https://create.roblox.com/docs/en-us/scripting/sync
+**Official sources:** https://create.roblox.com/docs/en-us/studio/mcp, https://create.roblox.com/docs/en-us/ai/coding-harness, https://create.roblox.com/docs/en-us/scripting/sync
 
 Roblox Studio's built-in MCP server (`stdio` transport) lets AI clients open/close places from the start page, inspect DataModels, edit scripts, execute Luau, generate/insert assets, and drive playtests.
 

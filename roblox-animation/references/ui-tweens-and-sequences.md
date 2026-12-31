@@ -1,6 +1,6 @@
 ---
 read_when: "Tween UI properties, chain transitions, or reveal text"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # UI tweens and animation sequences
@@ -125,7 +125,7 @@ ViewportFrame lets you embed a miniature 3D scene (with its own ambient lighting
 
 Common pattern:
 - Tween the ViewportFrame's size/position/transparency for entrance.
-- Inside the viewport, tween the CurrentCamera CFrame, or properties on 3D parts/attachments (or even play AnimationTracks on a rig inside the viewport).
+- Inside the viewport, tween the CurrentCamera CFrame or properties on 3D parts/attachments. To play AnimationTracks on a rig, parent the rig to a `WorldModel` inside the ViewportFrame.
 - This is how many inventory inspectors, character previews, and "3D button" effects are achieved.
 
 **Important:** Real `ParticleEmitter`, `Beam`, `Trail`, and `Light` objects do **not** render inside `ViewportFrame`. Use the viewport's built-in `Ambient`, `LightColor`, and `LightDirection` for lighting.
@@ -134,14 +134,14 @@ Performance warning: ViewportFrames have a cost. Limit how many are active and v
 
 ## Gotchas specific to UI tweens
 
-- ClipsDescendants does not clip rotated descendants reliably.
+- `ClipsDescendants` is ignored when the object or an ancestor is rotated, unless `StarterGui.ClipsDescendantsSupportsRotation` is enabled in Studio. Even then, a rotated or `UICorner`-rounded parent does not clip to its rotated or rounded shape.
 - Tweening very large numbers of transparent UI elements at once is a major source of fill-rate / overdraw problems on mobile.
 - Always work in scale (0-1) + AnchorPoint for resolution independence. Hard pixel offsets are a maintenance nightmare.
 - UDim2.fromScale vs UDim2.new: prefer the former for clarity when doing relative work.
 - RichText tags will break simple character-by-character reveals unless you strip them first (as shown in the official typewriter example).
 - Tween objects are GC'd when no longer referenced and finished. Keep a reference only while you need to Cancel/Pause/Resume or listen to Completed.
 - Disconnect `Completed` connections and call `:Destroy()` on tweens when the GUI object is removed to avoid leaking memory.
-- Style transitions (beta) via the Style Editor are an alternative declarative approach. Good for consistent design-system motion.
+- Style transitions on a `StyleRule` animate hover, press, and other state changes without scripts. Good for consistent design-system motion.
 
 ## Multi-property tweens
 

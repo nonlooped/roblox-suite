@@ -1,6 +1,6 @@
 ---
 read_when: "Implement patrol, chase, combat, or state transitions"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # NPC behavior patterns
@@ -57,7 +57,7 @@ local function findTarget(rootPart, detectionRange)
 
     local params = OverlapParams.new()
     params.FilterDescendantsInstances = characters
-    params.FilterType = Enum.RaycastFilterType.Whitelist
+    params.FilterType = Enum.RaycastFilterType.Include
 
     local parts = workspace:GetPartBoundsInRadius(rootPart.Position, detectionRange, params)
     for _, part in ipairs(parts) do

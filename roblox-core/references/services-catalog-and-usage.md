@@ -1,6 +1,6 @@
 ---
 read_when: "Choose a service or load services and modules"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Services catalog and usage patterns
@@ -43,7 +43,7 @@ For service discovery, use:
 
 ## Core scripting services
 
-- **RunService**: PreSimulation fires before physics on both client and server; Heartbeat fires every frame after physics on both sides; PreRender is client-only and fires before rendering; IsServer(), IsClient(), IsStudio(), BindToRenderStep.
+- **RunService**: PreSimulation fires before physics on both client and server; PostSimulation fires after each physics step with the simulated time; Heartbeat fires once at the end of every frame with the real elapsed time; PreRender is client-only and fires before rendering; IsServer(), IsClient(), IsStudio(), BindToRenderStep.
 - **TweenService**: Property interpolation (see animation skill).
 - **CollectionService**: Tag instances for easy grouping without folders. Tags replicate.
 - **ContextActionService**: Bind actions to input in a context-aware way (great for tools and menus).
@@ -58,7 +58,7 @@ For service discovery, use:
 ## Monetization and social
 
 - **MarketplaceService**
-- **BadgeService**
+- **BadgeService**: use `AwardBadgeAsync`, `UserHasBadgeAsync`, and `GetUserBadgesAsync` (up to 100 badge IDs per call). `CheckUserBadgesAsync` is deprecated.
 - **GroupService**
 - **AvatarEditorService**, **AvatarCreationService**
 
@@ -66,7 +66,8 @@ For service discovery, use:
 
 - **TeleportService**
 - **AnalyticsService**
-- **HttpService** (outbound HTTP + JSONEncode/Decode only)
+- **HttpService** (outbound HTTP, JSONEncode/Decode, GUIDs, and `GetSecret`)
+- **SerializationService** (pack Roblox datatypes into a `buffer` with `SerializeValue`)
 - **PathfindingService**
 - **Debris** (schedule automatic cleanup of objects)
 - **GuiService**, **UserInputService**, **VRService**

@@ -12,7 +12,7 @@ Run authoritative NPC decisions and movement on the server (keep client work vis
 
 ## `PathfindingService` essentials and gotchas
 
-- Pass agent dimensions matching the actual rig to `PathfindingService:CreatePath({ AgentRadius, AgentHeight, AgentCanJump, AgentCanClimb, WaypointSpacing, Costs })`, and set `path.CalculationSecondsTimeout` so pathological geometry does not stall the solver.
+- Pass agent dimensions matching the actual rig to `PathfindingService:CreatePath({ AgentRadius, AgentHeight, AgentCanJump, AgentCanClimb, WaypointSpacing, Costs })`. There is no solver-timeout property on `Path`; keep requests under 3,000 studs and split long routes instead.
 - Wrap `path:ComputeAsync(startPos, goalPos)` in `pcall`, then check `path.Status == Enum.PathStatus.Success` before calling `path:GetWaypoints()`.
 - **Waypoint actions:** handle `Enum.PathWaypointAction.Jump` (`humanoid.Jump = true`) and `Enum.PathWaypointAction.Custom` (dispatched by `waypoint.Label`, e.g., `"Climb"` for `TrussPart`s or custom `PathfindingLink` actions).
 - **Blocked paths & stuck NPCs:** connect `path.Blocked:Connect(function(blockedIdx) ... end)` and recompute only when `blockedIdx >= currentWaypointIndex`. Pair every `Humanoid:MoveTo` with an explicit timeout (the built-in 8-second `MoveToFinished` timeout is too slow for responsive combat) and cancel it on arrival, stop, or death.

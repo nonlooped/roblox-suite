@@ -1,6 +1,6 @@
 ---
 read_when: "Choose authority boundaries, data flow, or project structure across systems"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Roblox architecture principles
@@ -15,6 +15,7 @@ last_reviewed: 2026-06-17
 ## Progressive data loading and saving
 
 - On join: load from DataStore (with pcall + fresh read option after previous errors), merge defaults, re-verify ownership on PlayerAdded (gamepasses, etc.), sync safe derived state to client.
+- `PlayerAdded` fires before the device has loaded. Load data there, but start rounds and timers only once `player.Presence == Enum.PlayerPresence.Connected`.
 - During play: mutate in-memory profile, periodic auto-saves + immediate saves on important events using UpdateAsync for contended values.
 - On leave / BindToClose: final save.
 - Always have a plan for "the write appeared to fail but might have succeeded on the backend". Verify with UseCache=false Get.
@@ -47,7 +48,7 @@ last_reviewed: 2026-06-17
 - Rate limit sensitive Remotes with per-player buckets; track timestamps/counters per `Player.UserId`, not shared globals.
 - Sanitize and validate all input: type checks, range checks, whitelist allowed values, reject malformed payloads before processing.
 - Filter user-generated text with `TextService:FilterStringAsync` / `TextFilterResult` before displaying it anywhere.
-- Keep `HttpService` secrets and API keys server-side; use `SecretsService` to store and retrieve them instead of embedding in scripts.
+- Keep `HttpService` secrets and API keys server-side; create secrets in Creator Hub and read them with `HttpService:GetSecret` instead of embedding them in scripts.
 - Keep confidential data and anti-cheat parameters server-side; minimize client anti-cheat and assume the client is compromised.
 - Audit third-party assets.
 - Use capabilities where available.

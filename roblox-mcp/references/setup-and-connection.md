@@ -1,6 +1,6 @@
 ---
 read_when: "Enable Studio MCP and connect a client on Windows or macOS"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Setup and connection
@@ -23,7 +23,7 @@ Supported clients (as of the latest docs):
 Steps:
 1. In Studio: **Assistant → ⋯ → Manage MCP Servers**.
 2. Make sure **Enable Studio as MCP server** is on.
-3. Expand **Quick connect**.
+3. Expand **Quick connect**. It lists only supported clients installed on this computer.
 4. Turn on the client you want to use.
 5. Restart the AI client if its tool list does not update immediately.
 
@@ -104,7 +104,7 @@ If launching Studio itself from a macOS terminal, `RobloxStudio --background` ke
 
 1. In Studio, open **Assistant → ⋯ → Manage MCP Servers**.
 2. Look for the green indicator under **Enable Studio as MCP server** showing connected clients.
-3. In your AI client, run:
+3. In your AI client, run the following. Every tool call takes a `studio_id`, so the agent should call `list_roblox_studios` first:
    > Use the Roblox MCP to list what's in `game.Workspace`.
 
 You may need to approve the first request or add the tool to an allowlist, depending on the client.

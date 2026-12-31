@@ -1,6 +1,6 @@
 ---
 read_when: "Write project trees, properties, paths, or nested projects"
-last_reviewed: 2026-07-09
+last_reviewed: 2026-12-31
 ---
 
 # Project format
@@ -21,7 +21,7 @@ Rojo projects are JSON (or JSONC) files ending in `.project.json` or `.project.j
 | `servePort` | No | Default live-sync port **34872**. Overridden by `rojo serve --port`. |
 | `serveAddress` | No | Default bind when CLI `--address` omitted. |
 | `servePlaceIds` | No | If set, live-sync only to these place IDs. |
-| `blockedPlaceIds` | No | Place IDs that must not be live-synced (added in 7.5). |
+| `blockedPlaceIds` | No | Place IDs that must not be live-synced (added in 7.5). From 7.8.1 the plugin also disconnects if the open place or game ID changes to one the project does not allow. |
 | `placeId` | No | Applied in Studio on connect (`SetPlaceId`-equivalent). |
 | `gameId` | No | Applied in Studio on connect (`SetUniverseId`-equivalent). |
 | `serveAllowedHosts` | No | Extra Host/Origin values for `rojo serve` (7.7+). CLI `--allowed-hosts` overrides when provided. |

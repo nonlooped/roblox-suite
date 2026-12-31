@@ -1,6 +1,6 @@
 ---
 read_when: "Choose standard, ordered, or temporary storage and organize keys"
-last_reviewed: 2026-08-18
+last_reviewed: 2026-12-31
 ---
 
 # Types of data stores
@@ -16,7 +16,7 @@ last_reviewed: 2026-08-18
 - Keys up to 50 characters.
 - Supports `GetAsync`, `SetAsync`, `UpdateAsync`, `IncrementAsync`, `RemoveAsync`, and the deprecated `OnUpdate`.
 - Also supports the richer API when created through the modern path:
-  - `ListKeysAsync(prefix?, pageSize?, cursor?, excludeDeleted?)` → DataStoreListingPages
+  - `ListKeysAsync(prefix?, pageSize?, cursor?, excludeDeleted?)` → DataStoreKeyPages (50 per page by default; with `excludeDeleted`, a page can be empty while more keys remain)
   - `ListVersionsAsync(key, sortDirection?, minDate?, maxDate?, pageSize?)` → DataStoreVersionPages
   - `GetVersionAsync(key, version)`
   - `GetVersionAtTimeAsync(key, timestampMillis)`
@@ -37,10 +37,10 @@ last_reviewed: 2026-08-18
 - **Only stores integer values.**
 - No support for userIds, metadata, or versioning (DataStoreKeyInfo is always nil).
 - Primary additional method: `GetSortedAsync(ascending: boolean, pageSize: int, minValue?, maxValue?)` → DataStorePages
-  - pageSize: 1-100 (default 50 in many examples).
+  - pageSize: up to 100 (default 50).
   - Returns pages of `{key, value}` entries sorted numerically.
   - Iterate with `pages:GetCurrentPage()` and `pages:AdvanceToNextPageAsync()`.
-- Batch reads: `GlobalDataStore:BatchGetAsync(keys: {string})` → `Dictionary<string, {value: any}>`. Read multiple ordered entries in one call (N keys = N reads against `OrderedRead` limits; missing keys are omitted from the returned dictionary; see `content/en-us/cloud-services/data-stores/index.md` "Read multiple entries" section).
+- Batch reads: `GlobalDataStore:BatchGetAsync(keys: {string})` → `Dictionary<string, {value: any}>`. Read multiple ordered entries in one call (N keys = N reads against `OrderedRead` limits; missing keys are omitted from the returned dictionary; see [Read multiple entries](https://create.roblox.com/docs/cloud-services/data-stores#read-multiple-entries)).
 - Ideal exclusively for persistent leaderboards / high-score lists.
 - Limits for list operations are different (and often tighter on the list side).
 

@@ -54,7 +54,7 @@ The definitions do not mark every docs-deprecated member. Several `TeleportServi
 | `Player:IsInGroup` | `Player:IsInGroupAsync` | Yields; wrap in `pcall`. |
 | `Player:GetRankInGroup`, `GetRoleInGroup`, `GetRankInGroupAsync`, `GetRoleInGroupAsync` | `GroupService:GetRolesInGroupAsync(userId, groupId)` | Admin gates built on these deserve a security read as well as a migration note. |
 | `Player:GetFriendsOnline` | `Player:GetFriendsOnlineAsync` | |
-| `BadgeService:AwardBadge`, `UserHasBadge` | `AwardBadgeAsync`, `UserHasBadgeAsync` | |
+| `BadgeService:AwardBadge`, `UserHasBadge`, `CheckUserBadgesAsync` | `AwardBadgeAsync`, `UserHasBadgeAsync`, `GetUserBadgesAsync` | `GetUserBadgesAsync` returns dictionaries with `BadgeId` and `AwardedDate`, not a list of IDs. |
 | `MarketplaceService:GetProductInfo` | `GetProductInfoAsync` | |
 | `MarketplaceService:PlayerOwnsAsset` | `PlayerOwnsAssetAsync` | |
 | `GlobalDataStore:OnUpdate` | `MessagingService` for cross-server notifications | |
@@ -98,6 +98,9 @@ Each name below was checked against the vendored definitions on 2026-12-10 and i
 | `AudioPlayer.AssetId`, `AudioPlayer.TimeVolume`, `AudioPlayer:GetWaveform`, `AudioEmitter:GetAudibility`, `AudioTextToSpeech:WaitForSpeechReady`, `AudioAnalyzer.AudioWindowSize` | `AudioPlayer.Asset` (or `AudioContent`), `AudioPlayer.Volume`, `AudioPlayer:GetWaveformAsync(range, samples)`, `AudioEmitter:GetAudibilityFor(listener)`, `AudioTextToSpeech:LoadAsync()`, `AudioAnalyzer.WindowSize` |
 | `Workspace.SetNetworkOwnerAuto` | `BasePart:SetNetworkOwner(nil)` to lock server ownership, `BasePart:SetNetworkOwnershipAuto()` to restore automatic ownership |
 | `Player:GetGameSessionID` | Not a public member; do not invent session IDs from it |
+| `Path.CalculationSecondsTimeout`, `Enum.PathWaypointAction.Climb` | No solver timeout exists; detect climbing with `waypoint.Label == "Climb"` (checked 2026-12-31) |
+| `AnimationClipProvider:LoadAnimationClipAsync`, `IKControl.P` | `GetAnimationClipAsync(assetId)`; `IKControl.SmoothTime` and `Weight` (checked 2026-12-31) |
+| `SecretsService`, `GuiService.SelectedObjectChanged` | `HttpService:GetSecret(name)`; `GuiService:GetPropertyChangedSignal("SelectedObject")` (checked 2026-12-31) |
 | `task.sleep`, `task.yield` | `task.wait`; `coroutine.yield` |
 
 Also check Luau standard library calls that do not exist, such as `table.contains`, `table.keys`, `string.startswith`, `string.trim` (real equivalents: `table.find`, a `pairs` loop, `string.sub`/`string.find` comparisons, `string.match(s, "^%s*(.-)%s*$")`). The type checker reports these; confirm against https://luau.org/library when it cannot run.

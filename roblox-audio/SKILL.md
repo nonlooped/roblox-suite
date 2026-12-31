@@ -29,6 +29,7 @@ Use the modular audio graph (`AudioPlayer`, `AudioEmitter`, `AudioListener`, `Au
 - **Acoustic simulation:** enable `SoundService.AcousticSimulationEnabled` plus `AcousticSimulationEnabled` on emitters/listeners (reverb and acoustics are heavy on mobile, so profile and degrade gracefully).
 - **STT (`AudioSpeechToText`):** requires `VoiceChatService.UseAudioApi = Enabled`; wire `AudioDeviceInput` (`Player = Players.LocalPlayer`, client-only) → `Wire` → `AudioSpeechToText`.
 - **Client emission & permissions:** trigger one-shot cosmetic SFX locally on each client from server events rather than replicating every burst; preload key music/SFX with `ContentProvider:PreloadAsync`. If third-party audio stays silent, check Roblox asset permissions (post-2022 audio privacy rules).
+- **Debug in Studio:** turn on **Show sources** in the viewport's **Visualization Modes** menu for ranges and levels, or open **Window → Audio → Audio Activity Monitor** for live amplitude per instance.
 
 <!-- catalog:references:start -->
 ## Reference index

@@ -32,7 +32,7 @@ Rojo 7 maps a filesystem tree (`*.project.json` / `*.project.jsonc`) to Roblox i
 
 - **Live-sync gaps:** Studio plugin APIs cannot live-sync binary Terrain/CSG, `MeshPart.MeshId`, or `HttpService.HttpEnabled`. Run `rojo build -o build.rbxlx` and open the file when modifying those.
 - **Bind safety:** `rojo serve` binds loopback (`127.0.0.1:34872`) and validates Host/Origin. Do not expose it on LAN without explicit `serveAllowedHosts` / `--allowed-hosts` and `servePlaceIds` / `blockedPlaceIds`.
-- **Uploads & sourcemaps:** `rojo upload` supports Open Cloud (`--api_key` + `--universe_id`, preferred over `.ROBLOSECURITY` cookies; never commit credentials). Generate `rojo sourcemap default.project.json --output sourcemap.json` for `luau-lsp` and gitignore `sourcemap.json`.
+- **Uploads & sourcemaps:** `rojo upload --asset-id <id> --api-key <key>` uses Open Cloud (preferred over `.ROBLOSECURITY` cookies; never commit credentials). From Rojo 7.8 the key must belong to a user and needs `universe:publish` for places, `universe-places:write` with `--skip-publish`, or `asset:write` for models; earlier versions needed `universe-places:write` and `--universe_id`. Generate `rojo sourcemap default.project.json --output sourcemap.json` for `luau-lsp` and gitignore `sourcemap.json`.
 - **Optional external package managers:** only if a project already adopts Wally (`wally.toml`) or Pesde (`pesde.toml`), map `Packages/` under `ReplicatedStorage`, `ServerPackages/` under `ServerScriptService`, and keep `DevPackages/` out of production project files. Note that Wally's generated thunk modules hide exported Luau types from `luau-lsp` unless you run `wally-package-types --sourcemap sourcemap.json Packages/` after install.
 
 <!-- catalog:references:start -->

@@ -23,7 +23,7 @@ Treat the client as untrusted input and cosmetic prediction; decide shared gamep
 
 For competitive movement, combat, or physics where client network ownership is too exploitable, enable Roblox's Server Authority in Studio Properties (`Workspace.AuthorityMode = Enum.AuthorityMode.Server`):
 
-- Bind shared simulation logic via `RunService:BindToSimulation(callback, frequency?, priority?)` in a `ModuleScript` run on both server (authoritative) and client (predicted).
+- Bind shared simulation logic via `RunService:BindToSimulation(callback, frequency?, priority?)` in a `ModuleScript` run on both server (authoritative) and client (predicted). It requires `Workspace.UseFixedSimulation` (Studio Properties) and defaults to `Enum.StepFrequency.Hz60`; use the callback's `deltaTime` rather than assuming a rate.
 - Keep callbacks deterministic and free of non-idempotent side effects because client rollback re-executes them during resimulation; read results for VFX/audio in a separate render/frame listener (`RenderStepped`).
 - Store rollback-safe gameplay state (health, ammo, cooldowns) in Instance Attributes rather than plain Luau tables; inside `BindToSimulation`, only properties with Simulation Access can be touched.
 - Look up live animation tracks per frame with `Animator:GetTrackByAnimationId()` rather than caching `AnimationTrack` references across frames, since rollback can replace tracks.

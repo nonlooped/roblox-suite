@@ -92,6 +92,6 @@ Use an online JSON validator or your editor's JSON diagnostics if the config doe
 ## Getting more help
 
 - Official MCP connection guide: https://create.roblox.com/docs/en-us/studio/mcp
-- Coding harness tutorial: https://create.roblox.com/docs/en-us/ai/build
+- Coding harness tutorial: https://create.roblox.com/docs/en-us/ai/coding-harness
 - Script Sync docs: https://create.roblox.com/docs/en-us/scripting/sync
 - MCP protocol overview: https://modelcontextprotocol.io/docs/getting-started/intro

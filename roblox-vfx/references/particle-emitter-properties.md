@@ -1,6 +1,6 @@
 ---
 read_when: "Tune particle appearance, motion, emission, or rendering cost"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Particle emitter properties reference
@@ -43,11 +43,11 @@ last_reviewed: 2026-06-17
 
 ## Motion over lifetime
 
-- **Acceleration**: Constant velocity change per second (Vector3). Primary way to simulate gravity (0, -9.81 or lower, 0).
-- **Drag**: How quickly particles lose speed (half-life style). Higher = quicker slowdown.
+- **Acceleration**: Constant velocity change per second (Vector3). Use a negative Y value to simulate gravity. The unit is studs/s², so real-world gravity is about -35, not -9.81.
+- **Drag**: Rate at which particles lose half their speed through exponential decay. Higher = quicker slowdown; negative values accelerate particles exponentially.
 - **WindAffectsDrag**: When true and global wind is enabled in the experience, particles are pushed by the wind vector (requires Drag > 0).
 - **VelocityInheritance**: 0-1 factor of how much of the parent's current velocity is given to new particles.
-- **LockedToPart**: Particles stay attached to the emitter's current world position as it moves (like a trail of smoke from a moving object).
+- **LockedToPart**: Active particles move rigidly with the parent part or attachment (auras, held effects). Leave it off for smoke that trails behind a moving object.
 - **TimeScale**: 0-1 speed multiplier for this emitter's particle effect (useful for per-effect slow-motion or speed-up without changing all other numbers).
 - **Rotation** and **RotSpeed**: Initial angle and angular velocity (degrees or ranges). Negative = counter-clockwise.
 
@@ -85,7 +85,8 @@ Flipbooks cost more memory. Reuse the same atlas across multiple emitters when p
 ## Overdraw and fill-rate measurement
 
 - The main GPU cost of particles is fill rate: how many transparent pixels overlap on screen.
-- In Studio, use **View → Stats → GPU → Fill Rate** and **Render → Overdraw** to visualize cost. Optimize Size and Transparency before Rate.
+- Profile on a phone with the MicroProfiler: frequent red bars mean the render thread is waiting on the GPU. Compare with emitters disabled, and check the lowest and highest **Editor Quality Level** in Studio Settings.
+- Reduce on-screen particle size and overlap first, then Rate.
 
 ## Cleanup for transient emitters
 

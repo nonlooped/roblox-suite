@@ -1,6 +1,6 @@
 ---
 read_when: "Build 2D particle effects or combine UI with 3D previews"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Particles and effects inside UI
@@ -34,7 +34,7 @@ Many community assets exist (Emitter2D style), but a simple hand-rolled pool ins
 
 1. Place a ViewportFrame inside your ScreenGui (or a panel).
 2. Give it a CurrentCamera.
-3. Parent a small "effect world" model directly to the ViewportFrame (there is no separate `.World` property) containing parts, meshes, and optionally a small rigged model playing an AnimationTrack or driven by IKControl.
+3. Parent a small "effect world" model directly to the ViewportFrame (there is no separate `.World` property) containing parts and meshes. To play an AnimationTrack on a rig, put the rig in a `WorldModel` inside the ViewportFrame.
 4. Tween the ViewportFrame's own Size/Position/GroupTransparency (via a parent CanvasGroup) for entrance/exit.
 5. Or tween things *inside* the viewport (camera CFrame for a sweeping reveal, part positions, rig poses).
 

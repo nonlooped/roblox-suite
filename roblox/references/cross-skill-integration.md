@@ -1,6 +1,6 @@
 ---
 read_when: "Combine purchases with persistence, or animation with effects and UI"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Cross-skill integration patterns

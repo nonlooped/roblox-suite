@@ -1,6 +1,6 @@
 ---
 read_when: "Find CPU, GPU, memory, or load-time bottlenecks"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Performance profiling
@@ -20,19 +20,21 @@ Consistent frame times matter more than average FPS.
 
 ## Server heartbeat
 
-Capped at 60 FPS. Check in Developer Console → Server Stats → Heartbeat → Steps Per Sec.
+Capped at 60 FPS. Check in Developer Console → Server Jobs → Heartbeat → Steps Per Sec.
 If below 60, use MicroProfiler on the server to find the bottleneck.
 
 ## Client frame rate
 
 Use `Shift+F5` in-game for debug stats, or test on a real mobile device.
-High-end PCs can hide performance problems due to thermal/power headroom.
+The default cap is 60 FPS; Windows players can raise it to 240. High-end PCs can hide performance problems, and Studio skews the numbers, so measure in the client.
 
 ## MicroProfiler colors
 
 - **Orange**: worker thread bottleneck (scripts, physics, pathfinding, animations).
 - **Blue**: render thread bottleneck (geometry, effects, UI).
-- **Red**: GPU wait (complex geometry, large textures, overdrawing).
+- **Red**: render thread bottleneck with more than 2.5 ms of GPU wait (complex geometry, large textures, overdrawing).
+
+Colors only point to where to look. Mixed colors are fine while frame time meets the goal.
 
 ## Server profiling
 

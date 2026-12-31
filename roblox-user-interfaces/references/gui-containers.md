@@ -1,6 +1,6 @@
 ---
 read_when: "Choose screen or world-space containers and configure layout behavior"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # GUI containers (ScreenGui, CanvasGroup, SurfaceGui, BillboardGui, ScrollingFrame, ViewportFrame)
@@ -18,7 +18,7 @@ Full details from the Roblox docs for [on-screen containers](https://create.robl
   - TopbarSafeInsets: positions between top bar and right edge of device safe area; auto-flexes horizontally.
   - None: full screen, can be completely obscured by notches or top bar. Only for non-interactive background art.
 - .ResetOnSpawn: true by default. False only works reliably when the ScreenGui is a *direct* child of StarterGui (not inside a Folder or other container).
-- .ZIndexBehavior: `Global` (default, ZIndex is compared across the whole ScreenGui) vs `Sibling` (ZIndex only compared among siblings with the same parent). Use `Sibling` when you want nested containers to manage their own layering independently; use `Global` for a flat HUD where absolute ZIndex values matter.
+- .ZIndexBehavior: `Sibling` (default) always renders children above their parent and compares ZIndex only among siblings. `Global` sorts every descendant by ZIndex, so a child needs a ZIndex at least as high as its parent or it renders underneath. Prefer `Sibling`.
 - All logic that manipulates ScreenGui contents at runtime belongs on the client (LocalScript or required client module).
 
 **Access pattern (LocalScript):**
@@ -40,9 +40,9 @@ local shop = playerGui:WaitForChild("ShopMenu")
 - Alternative (more flexible for runtime): place in StarterGui, set .Adornee to any BasePart and .Face.
 - The "canvas" fills the chosen face. Child GuiObjects are positioned/sized with the usual UDim2 rules relative to the canvas size (PixelsPerStud and CanvasSize control density).
 - .AlwaysOnTop: renders above 3D geometry regardless of occlusion.
-- .Brightness (0-1000): scales emitted light when **LightInfluence is 0**. Has no effect when `LightInfluence` is `1`.
+- .Brightness (0-1000): scales emitted light when **LightInfluence is 0**. Has no effect when `LightInfluence` is `1` or `AlwaysOnTop` is `true`.
 - .LightInfluence (0-1): how much world lighting affects the UI appearance.
-- .MaxDistance: culling distance (0 = infinite).
+- .MaxDistance: culling distance (default 1000; 0 = infinite).
 - .ZOffset: sort order when multiple SurfaceGuis share the same face (does not physically lift the UI off the surface).
 - **Critical input rule:** Buttons and other interactive elements only receive player input if the SurfaceGui (or an ancestor) is ultimately under that player's PlayerGui. The target part must also have CanQuery = true.
 
@@ -69,9 +69,10 @@ Use for in-world computers, vehicle HUDs, keypads, interactive signs, etc.
 ## ViewportFrame (2D rectangle that renders a 3D world)
 
 - Lives inside any Gui container (usually ScreenGui or a Frame inside one).
-- Has its own `.CurrentCamera` (required for rendering). Parent models, parts, meshes, cameras, and rigs directly to the ViewportFrame. There is no separate `.World` property.
-- You can play AnimationTracks on rigs inside the viewport and run IKControl. Real `ParticleEmitter`, `Beam`, `Trail`, and `Light` objects do **not** render inside `ViewportFrame`; use the built-in `Ambient`, `LightColor`, and `LightDirection` properties for lighting.
-- Common for 3D item/character previews in shops or inventories, ability visualizers, "portal" effects, or embedding world particles as "UI particles".
+- Has its own `.CurrentCamera` (required for rendering). Parent static models, parts, and meshes directly to the ViewportFrame. There is no separate `.World` property.
+- To animate a rig or raycast inside the viewport, parent it to a `WorldModel` child of the ViewportFrame. Parts in a `WorldModel` can be animated and queried but are not physically simulated. Destroy `WorldModel`s you are not showing.
+- Real `ParticleEmitter`, `Beam`, `Trail`, and `Light` objects do **not** render inside `ViewportFrame`; use the built-in `Ambient`, `LightColor`, and `LightDirection` properties for lighting.
+- Common for 3D item/character previews in shops or inventories, ability visualizers, minimaps, or "portal" effects.
 - Performance cost is real: treat active ViewportFrames like expensive transparent elements. Limit concurrent visible ones and lower internal complexity on low-end devices.
 
 ## Common patterns and gotchas
@@ -79,12 +80,12 @@ Use for in-world computers, vehicle HUDs, keypads, interactive signs, etc.
 - **Scale vs Offset:** Prefer scale for almost everything responsive. Offset is still the right tool for thin 1px separators/hairlines, crisp borders that must stay 1 pixel wide, fixed-size hit targets (e.g. 44×44 pt minimums), and fixed-width popovers that should not stretch.
 - **UICorner clipping:** `UICorner` only rounds the object's own background; it does **not** clip descendant content to the rounded shape. Use a `CanvasGroup` with `UICorner` when you need rounded clipping.
 - **TextScaled constraints:** `TextScaled` alone can make text shrink or grow without bounds. Add a `UITextSizeConstraint` with sensible `MinTextSize` and `MaxTextSize` values.
-- **Gamepad/keyboard focus:** Set `GuiService.SelectedObject` to the first interactive button when opening a menu, and use `GuiService.SelectedObjectChanged` to keep visual focus indicators in sync. Without this, controller/keyboard players cannot navigate your UI.
+- **Gamepad/keyboard focus:** Set `GuiService.SelectedObject` to the first interactive button when opening a menu, and use `GuiService:GetPropertyChangedSignal("SelectedObject")` to keep visual focus indicators in sync. Without this, controller/keyboard players cannot navigate your UI.
 
 ## General container properties and patterns
 
 - ZIndex (per GuiObject) for layering within one container.
-- For world containers, combine AlwaysOnTop + high Brightness + appropriate MaxDistance to keep important markers visible.
+- For world containers, use AlwaysOnTop with an appropriate MaxDistance to keep important markers visible. `Brightness` applies only without AlwaysOnTop.
 - Organize complex UIs with multiple ScreenGuis (one for HUD, one for modals, one for toasts) and toggle .Enabled or use DisplayOrder rather than constantly re-parenting.
 
 See the parent SKILL.md and the other references/ files for how to combine these containers with layouts, strokes, and the "particles in UI" techniques.

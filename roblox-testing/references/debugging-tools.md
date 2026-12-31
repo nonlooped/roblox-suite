@@ -1,6 +1,6 @@
 ---
 read_when: "Inspect logs, breakpoints, stack traces, or runtime state"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Debugging tools
@@ -31,10 +31,10 @@ Toggle Client/Server to see which side produced output.
 - Summary of HTTP and service requests.
 - Per-request status, time, URL, response.
 
-### Server Stats tab
+### Server Jobs and Server Stats tabs
 
-- Heartbeat steps per second.
-- Average ping/data ping.
+- **Server Jobs → Heartbeat → Steps Per Sec**: server frame rate, capped at 60.
+- **Server Stats**: average data ping across connected players.
 
 ## Output window
 
@@ -74,7 +74,7 @@ Useful views:
 - **Audio/Animation memory**: asset retention.
 - **Triangle composition**: rendering cost breakdown.
 
-Scene Analysis is a Studio UI tool only; there is no public runtime API for it.
+[`SceneAnalysisService`](https://create.roblox.com/docs/reference/engine/classes/SceneAnalysisService) returns the same data to Studio code and the MCP server, for example `GetScriptMemoryAsync` and `GetUnparentedInstancesAsync`. It is not a live-server API.
 
 ## Script Profiler
 
@@ -82,21 +82,21 @@ Records per-script CPU cost. Good for finding expensive scripts without manual l
 
 ## Network simulation
 
-Studio: `Alt+S` or **Test → Network Simulation**.
-
-Simulate latency, jitter, and packet loss to reproduce multiplayer issues locally.
+Simulate latency, jitter, and packet loss to reproduce multiplayer issues locally. See [network-simulation.md](network-simulation.md) for the Network Simulator beta and its presets.
 
 ## Testing modes
 
-- **Play**: local client+server.
-- **Play Here**: spawn at camera.
-- **Multi-client simulation**: test ownership and replication with multiple local players.
+- **Test**: local client and server, with your character at a spawn point.
+- **Test Here**: the same, spawning at the camera.
+- **Run**: simulate without inserting your character.
+- **Server & Clients**: one server and up to eight local clients, for ownership and replication.
+- **Team Test**: collaborators test together. **New Team Test** starts a session, and running sessions appear under **Team Tests**; several can run at once in one place. A session runs the place as saved when it started.
 
 ## Studio Debugger
 
 Use Studio's built-in debugger for step-through debugging:
 - Set breakpoints by clicking the gutter next to a line number.
-- Run in **Play** mode and use the debugger controls to step over, into, or out.
+- Run in **Test** mode and use the debugger controls to step over, into, or out.
 - Inspect the call stack, local variables, and upvalues in the debugger panel.
 - The debugger works in both client and server contexts when Studio runs both.
 
@@ -106,7 +106,11 @@ Use the Luau language server (`luau-lsp`) or Studio's Luau type checker to catch
 
 - Add type annotations to module exports and pure functions.
 - Enable `--!strict` for new modules.
-- Run `luau-lsp analyze` in CI when available.
+- Run `luau-lsp analyze` in CI when available. From 1.71.0 it uses the new Luau type solver by default and can report errors that earlier versions did not; pass `--flag:LuauSolverV2=false` to keep the old solver while you migrate.
+
+## Audio debugging
+
+In the viewport's **Visualization Modes** menu, turn on **Show sources** to see each `Sound` and `AudioEmitter`, its range, and its level. **Window → Audio → Audio Activity Monitor** lists every playing instance with live amplitude. Both are Studio-only. Source: https://create.roblox.com/docs/audio/objects#debug-audio
 
 ## xpcall and debug.traceback
 

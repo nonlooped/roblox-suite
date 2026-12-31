@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.1.0 - 2026-12-31
+
+### Guidance
+
+- Re-verified 31 references against `Roblox/creator-docs@589c6d42` and Rojo 7.8.1, including every file past its freshness limit, and triaged Issue #101. Details are in `reviews/2026-12-31-source-drift.md`.
+- Removed APIs that do not exist: `Path.CalculationSecondsTimeout`, `Enum.PathWaypointAction.Climb`, `Enum.RaycastFilterType.Whitelist`, `AnimationClipProvider:LoadAnimationClipAsync`, `IKControl.P`, `SecretsService`, and `GuiService.SelectedObjectChanged`. `roblox-audit` now flags most of them.
+- Corrected engine behavior:
+  - `Animator:LoadAnimation` creates a new track on every call, so cache the track or use `GetTrackByAnimationId`.
+  - `Workspace.PersistentLoaded` passes a `Player`, not a model.
+  - `ZIndexBehavior` defaults to `Sibling`, and `RunContext` can be assigned at runtime.
+  - `require()` errors in a desynchronized phase.
+  - Rigs inside a `ViewportFrame` need a `WorldModel` to animate.
+  - `AlignOrientation.LookAtPosition` works only with `AlignType.PrimaryAxisLookAt`.
+  - Network-owner outline colors now match Studio.
+- Fixed examples: the pathfinding `MoveTo` retry no longer cancels its own thread, the animation sample cleans up on `Ended`, and the hover platform sets one-attachment mode.
+- Added new platform features: `Player.Presence` for waiting until a player has loaded, `SerializationService:SerializeValue` for packing datatypes into a buffer, scheduled experience notifications, concurrent Team Tests, and Studio's audio debugging tools.
+- `roblox-networking` and `roblox-animation`: `BindToSimulation` and `BindToAnimation` now default to 60 Hz (previously 30 Hz).
+- `roblox-gamepasses` and `roblox-audit`: added the paid random item rules on odds display, pity systems, paid shop refreshes, zero-value outcomes, and rewarded ads.
+- `roblox-rojo`: documented the Rojo 7.8 `rojo upload` changes. Open Cloud keys now need `universe:publish` to publish places, or `asset:write` for models, and `--universe-id` is no longer used.
+- `roblox-mcp`: rewrote the Script Sync limits and conflict guidance, and repointed the coding-harness links after Roblox moved the page.
+
+### Tooling
+
+- Updated Rojo to 7.8.1, luau-lsp to 1.71.0, StyLua to 2.7.0, Selene to 0.33.0, and Lune to 0.11.2, and refreshed the vendored Roblox definitions.
+- CI keeps luau-lsp on the old type solver with `--flag:LuauSolverV2=false`, because 1.71.0 changed the default and the example scripts are not migrated yet.
+
+### Website (`roblox.nonlooped.xyz`)
+
+- Updated the Archivo, Caveat, and Geist Mono font packages to 6.0.1. This release also ships the 2.0.4 site dependency updates, which had no GitHub release of their own.
+
 ## 2.0.4 - 2026-12-25
 
 ### Website (`roblox.nonlooped.xyz`)

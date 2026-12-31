@@ -1,13 +1,13 @@
 ---
 read_when: "Synchronize animation markers with gameplay, effects, audio, or UI"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Integration, events, priorities, and cross-system patterns
 
 ## Marker-driven events
 
-Use `GetMarkerReachedSignal("MarkerName")` to trigger events at authored times. Prefer it over polling `track.TimePosition` or using the older `KeyframeReached` event.
+Use `GetMarkerReachedSignal("MarkerName")` to trigger events at authored times. Prefer it over polling `track.TimePosition` or using the deprecated `KeyframeReached` event.
 
 Examples of what you can drive purely from authored markers:
 - Footstep sounds + dust ParticleEmitter at the correct foot Attachment.
@@ -86,7 +86,7 @@ For predictive playback, the client starts the animation immediately. The server
 
 ## Fixed simulation and animation callbacks
 
-`RunService:BindToAnimation()` runs at a fixed frequency. With `Workspace.UseFixedSimulation` enabled, it runs before Animator updates; otherwise it runs immediately before `BindToSimulation` callbacks, so do not assume pre-animation ordering. The returned connection can be disconnected for cleanup.
+`RunService:BindToAnimation()` runs at a fixed frequency, `Enum.StepFrequency.Hz60` unless you pass another. With `Workspace.UseFixedSimulation` enabled, it runs before Animator updates; otherwise it runs immediately before `BindToSimulation` callbacks, so do not assume pre-animation ordering. The returned connection can be disconnected for cleanup.
 
 Server-authority rollback can replay simulation callbacks and property-change signals. Keep synchronized simulation state separate from one-shot presentation or network side effects; `RunService:IsResimulating()` identifies replay steps where duplicate effects should be suppressed. Unsynchronized property access is restricted inside simulation callbacks.
 

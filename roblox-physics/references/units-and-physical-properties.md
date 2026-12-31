@@ -1,6 +1,6 @@
 ---
 read_when: "Tune mass, density, friction, force, or simulation stepping"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Units and physical properties
@@ -33,7 +33,6 @@ Official guide: https://create.roblox.com/docs/physics/units
 | --- | --- | --- |
 | Classic (default) | 196.2 studs/s² | 54.936 m/s² |
 | Realistic | 35 studs/s² | 9.8 m/s² |
-| Action | 75 studs/s² | 21 m/s² |
 
 ## Physical property limits
 
@@ -47,7 +46,7 @@ Official guide: https://create.roblox.com/docs/physics/units
 
 ## Consistency
 
-Use standard Roblox units throughout an experience. Custom interpretations (e.g., 1 stud = 1 foot) require recalibrating all physics constants and can break compatibility with default character controllers.
+Use standard Roblox units throughout an experience. Custom interpretations (e.g., 1 stud = 1 foot) require recalibrating all physics constants and can break features that assume standard units, such as VR controls.
 
 ## Custom physical properties
 

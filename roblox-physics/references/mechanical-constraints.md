@@ -1,6 +1,6 @@
 ---
 read_when: "Connect parts with hinges, springs, ropes, or other mechanical constraints"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Mechanical constraints
@@ -23,7 +23,6 @@ You can create constraints via:
 
 - Connects `Part0` and `Part1` rigidly.
 - Maintains relative position and orientation.
-- Deactivates if parts are anchored into different assemblies.
 - No attachments needed.
 
 ### `RigidConstraint`
@@ -65,6 +64,7 @@ You can create constraints via:
 
 - Applies torque based on angular displacement and velocity.
 - Useful for torsion bars, rotational return springs.
+- Aligns the attachments' `SecondaryAxis`, so point those perpendicular to the intended rotation axis.
 
 ### `BallSocketConstraint`
 
@@ -103,9 +103,9 @@ Most powered constraints support:
 - **Servo**: moves to and holds a target position/angle.
 
 Tuning parameters:
-- `MaxForce` / `MaxTorque`: caps applied force.
-- `MotorMaxAcceleration` / `MotorMaxForce`: motor responsiveness.
-- `Responsiveness`: servo stiffness.
+- Motor: `MotorMaxAcceleration`, plus `MotorMaxTorque` on hinges or `MotorMaxForce` on sliders.
+- Servo: `ServoMaxTorque` on hinges or `ServoMaxForce` on sliders.
+- Servo sharpness: `AngularResponsiveness` or `LinearResponsiveness`.
 - `Restitution`: bounciness at limits.
 
 ## Constraint visualization
@@ -113,7 +113,7 @@ Tuning parameters:
 Enable in Studio:
 - **Show Welds** (`Alt`+`W` / `⌥`+`W`)
 - **Show Constraint Details** (`Alt`+`D` / `⌥`+`D`)
-- **Assemblies** / **Mechanisms** in Visualization Options
+- **Mechanisms** in Visualization Options
 
 Use these to debug orientation, root parts, and ownership.
 

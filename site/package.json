@@ -1,6 +1,6 @@
 {
   "name": "roblox-suite-site",
-  "version": "2.0.4",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/caveat": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/caveat": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
     "astro": "^7.5.3"
   },
   "devDependencies": {

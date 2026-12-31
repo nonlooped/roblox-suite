@@ -33,7 +33,14 @@ Before offering any paid randomized virtual item (loot box, gacha, random crate,
 - `ArePaidRandomItemsRestricted`: if true for this user, do not offer paid random items.
 - `IsPaidItemTradingAllowed`: if false, do not allow paid item trading.
 
-Respecting these flags per-player is required by Roblox policy.
+Respecting these flags per-player is required by Roblox policy. Also follow the [paid random items policy](https://create.roblox.com/docs/production/monetization/paid-random-items):
+
+- **Disclose before purchase.** Show every possible outcome and its actual odds, including when Robux buys an in-experience currency, key, or spin that is then spent on the roll.
+- **Percentages total 100%.** If rounding leaves a gap, round to at least four places past the first non-zero digit and say that the odds are rounded.
+- **Changing odds:** disclose every rate and its conditions. If a purchase changes the next roll (pity systems, one-time outcomes), show the updated odds before each purchase. If the odds stay fixed until a threshold, disclose how many purchases trigger the change.
+- **Paid shop refreshes** count as paid random items. So does a chain of paid purchases that ends in a "free" random item.
+- **No zero-value outcomes.** Do not award something the player cannot use, such as a skin for a weapon they do not own.
+- **Rewarded video ads:** the Advertising Standards prohibit randomized rewards for completing one.
 
 ## Capability requirements
 

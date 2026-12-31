@@ -1,6 +1,6 @@
 ---
 read_when: "Configure emitter shapes, animated textures, bursts, or distance culling"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Shapes, flipbooks, and advanced particle techniques
@@ -38,7 +38,7 @@ Flipbooks turn a single texture into an animated sprite per particle.
 Creation tips:
 - Use power-of-two dimensions when possible.
 - Leave clear transparent margins between frames (at least several pixels) because of mipmapping.
-- Common layouts: 4x4 (16 frames), 8x8 (64 frames).
+- Layouts: 2x2 (4 frames), 4x4 (16), 8x8 (64), or `Custom` with `FlipbookSizeX`/`FlipbookSizeY`.
 - For OneShot explosions, make the animation self-contained and time the framerate to the particle Lifetime.
 
 Runtime tips:
@@ -54,7 +54,7 @@ Preload flipbook atlases and large effect textures with `ContentProvider:Preload
 ## Advanced motion techniques
 
 - **Acceleration + Drag + Wind**: The classic way to make convincing smoke, leaves, or snow that reacts to global wind.
-- **VelocityInheritance + LockedToPart**: Perfect for exhaust, auras, or "particles stuck to a moving character".
+- **LockedToPart**: Keeps particles rigidly on a moving character (auras). **VelocityInheritance** gives new particles some of the parent's speed, which combined with Drag makes exhaust that sheds from a moving part. They are alternatives, not a pair.
 - **TimeScale**: Great for per-emitter slow-motion effects or speeding up a rain storm without touching every property.
 - **Orientation = VelocityParallel**: Turns particles into streaks (good for fast motion, rain, lasers).
 

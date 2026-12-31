@@ -1,6 +1,6 @@
 ---
 read_when: "Trace a symptom to likely causes and a focused fix"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Common bugs and fixes
@@ -80,7 +80,7 @@ Causes:
 - `Heartbeat`/`Stepped` connections not disconnected.
 - Tables caching instances after removal.
 - Animation/Sound objects not cleaned up.
-- Circular references with metatables.
+- Module-level tables or closures that keep references to players or characters who left. (Luau collects reference cycles on its own.)
 
 Fixes:
 - Disconnect connections in cleanup functions.
@@ -105,9 +105,9 @@ Fixes:
 
 Causes:
 - Agent parameters incompatible with destination.
-- Destination beyond 3,000 studs or vertical limits.
+- Destination more than 3,000 studs away in a straight line, or waypoints beyond ±65,536 studs on Y.
 - Dynamic obstacle blocking path.
-- Node budget exhausted in complex world.
+- Node budget (20,000) exhausted in a complex world.
 
 Fixes:
 - Validate parameters.

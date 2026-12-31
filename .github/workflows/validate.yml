@@ -90,7 +90,8 @@ jobs:
         run: rojo sourcemap default.project.json --output sourcemap.json
 
       - name: Analyze every Luau example and regression fixture in Roblox mode
-        run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -not -path 'tests/lune/*' -print0 | xargs -0 luau-lsp analyze --platform roblox --definitions:@roblox=types/globalTypes.None.d.luau --sourcemap sourcemap.json
+        # luau-lsp 1.71 made the new type solver the default. The examples are not migrated to it yet.
+        run: find roblox* tests -type f \( -name '*.lua' -o -name '*.luau' \) -not -path 'tests/lune/*' -print0 | xargs -0 luau-lsp analyze --platform roblox --flag:LuauSolverV2=false --definitions:@roblox=types/globalTypes.None.d.luau --sourcemap sourcemap.json
 
       - name: Run headless Lune regression suite
         run: lune run tests/lune/run

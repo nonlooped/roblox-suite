@@ -1,6 +1,6 @@
 ---
 read_when: "Apply forces or velocity targets, or migrate BodyMover code"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Mover constraints
@@ -14,7 +14,7 @@ Mover constraints apply force, velocity, torque, or alignment to assemblies. The
 | Deprecated | Modern | Notes |
 | --- | --- | --- |
 | `BodyPosition` | `AlignPosition` | Two modes: `Magnitude` and `PerAxis` |
-| `BodyGyro` | `AlignOrientation` | `LookAtPosition` replaces some look-at logic |
+| `BodyGyro` | `AlignOrientation` | `AlignType.PrimaryAxisLookAt` + `LookAtPosition` replaces look-at logic |
 | `BodyVelocity` | `LinearVelocity` | Vector/line/plane modes |
 | `BodyAngularVelocity` | `AngularVelocity` | `RelativeTo` for reference frames |
 | `BodyForce` / `BodyThrust` | `VectorForce` | Apply constant force relative to world/attachment |
@@ -36,9 +36,9 @@ Key properties:
 Aligns `Attachment0` orientation with `Attachment1` or a goal orientation.
 
 Key properties:
-- `AlignType`: `PrimaryAxisParallel`, `PrimaryAxisPerpendicular`, or `AllAxes`.
+- `AlignType`: `PrimaryAxisParallel`, `PrimaryAxisPerpendicular`, `PrimaryAxisLookAt`, or `AllAxes`.
 - `RigidityEnabled`, `MaxTorque`, `MaxAngularVelocity`, `Responsiveness`.
-- `LookAtPosition`: separate `Vector3` that points Attachment0's primary axis at a world position (use with `OneAttachment` mode and a target orientation).
+- `LookAtPosition`: world-space `Vector3` that Attachment0's primary axis points at. Active only when `AlignType` is `PrimaryAxisLookAt` and `Mode` is `OneAttachment`.
 
 ## `LinearVelocity`
 
@@ -80,7 +80,7 @@ Applies constant torque about the assembly's center of mass.
 
 Applies force along the line connecting two attachments.
 
-- `InverseSquareLaw`: falloff with distance (like gravity/magnetism).
+- `InverseSquareLaw`: falloff with distance (like gravity/magnetism). Set `MaxForce` with it, since force spikes as the attachments meet.
 - `Magnitude`.
 - `ApplyAtCenterOfMass`.
 
@@ -110,12 +110,15 @@ Drives attachments by a target CFrame offset. Useful for animation-driven physic
 local alignPos = script.Parent:WaitForChild("AlignPosition")
 local alignOrn = script.Parent:WaitForChild("AlignOrientation")
 
+alignPos.Mode = Enum.PositionAlignmentMode.OneAttachment -- required for Position
 alignPos.RigidityEnabled = false
 alignPos.MaxForce = 100000
 alignPos.MaxVelocity = 50
 alignPos.Responsiveness = 50
 alignPos.Position = Vector3.new(0, 10, 0)
 
+alignOrn.Mode = Enum.OrientationAlignmentMode.OneAttachment
+alignOrn.CFrame = CFrame.identity -- stay level
 alignOrn.RigidityEnabled = false
 alignOrn.MaxTorque = 100000
 alignOrn.MaxAngularVelocity = 5

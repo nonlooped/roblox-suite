@@ -1,6 +1,6 @@
 ---
 read_when: "Author or load rig animations, blend tracks, or configure IK"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # 3D animations (rigs, animator, tracks, IK, editor)
@@ -92,10 +92,11 @@ if not animator then
     animator.Parent = humanoid
 end
 
--- Cache the Animation instance; Animator:LoadAnimation caches the returned track
--- when called with the same Animation object on the same Animator.
-local anim = ReplicatedStorage:FindFirstChild("MyAnimation") or Instance.new("Animation")
-if not anim.AnimationId then
+-- Reuse the Animation instance, and keep the returned track: every
+-- Animator:LoadAnimation call creates a new AnimationTrack.
+local anim = ReplicatedStorage:FindFirstChild("MyAnimation")
+if not anim then
+    anim = Instance.new("Animation")
     anim.AnimationId = "rbxassetid://1234567890"
     anim.Name = "MyAnimation"
     anim.Parent = ReplicatedStorage
@@ -112,33 +113,37 @@ track:Play(0.1, 1.0, 1.0)  -- fadeTime, weight, speed
 
 -- React to markers; store and disconnect connections on cleanup.
 local markerConn = track:GetMarkerReachedSignal("Impact"):Connect(function(param)
-    -- e.g. spawn effect at a specific attachment, apply damage if server-validated, etc.
-    task.defer(function() ... end)
+    task.defer(function()
+        -- e.g. spawn an effect at an attachment, or ask the server to validate a hit
+    end)
 end)
 
-local endedConn = track.Ended:Connect(function()
-    -- animation finished moving the rig
-end)
-
+-- Stopped fires when playback finishes; the fade-out can still move the rig.
 local stoppedConn = track.Stopped:Connect(function()
-    -- cleanup / state tracking
+    -- state tracking
+end)
+
+-- Ended fires after the fade-out, once the track no longer affects the rig.
+-- Disconnect here only for a one-shot track you will not play again.
+local endedConn
+endedConn = track.Ended:Connect(function()
     markerConn:Disconnect()
-    endedConn:Disconnect()
     stoppedConn:Disconnect()
+    endedConn:Disconnect()
 end)
 ```
 
-**`KeyframeReached` is an older event; prefer `GetMarkerReachedSignal` for all new work.**
+**`KeyframeReached` is deprecated; use `GetMarkerReachedSignal` for all new work.**
 
 **Useful track methods/properties:**
 - Play / Stop / AdjustSpeed / AdjustWeight
 - Speed (current), TimePosition, Length, IsPlaying, WeightCurrent/Target
 - Priority (can be changed at runtime)
-- Stopped, Ended, DidLoop, `GetMarkerReachedSignal` (preferred), `KeyframeReached` (legacy; avoid for new work)
+- Stopped, Ended, DidLoop, `GetMarkerReachedSignal` (preferred), `KeyframeReached` (deprecated)
 
-**Track caching:** Calling `Animator:LoadAnimation` with the same `Animation` instance on the same `Animator` returns the same `AnimationTrack` object. This is useful for stopping or reusing a track, but be careful about conflicting Play calls with different fade/weight settings.
+**Track caching:** `Animator:LoadAnimation` always creates a **new** `AnimationTrack`, even for the same `Animation`. Load once and store the track, or look up one that is already loaded with `Animator:GetTrackByAnimationId()`. The `Animator` must be in `Workspace` before you call `LoadAnimation`.
 
-**Async loading with AnimationClipProvider:** For previews, streaming, or loading large animations without blocking, use `AnimationClipProvider:LoadAnimationClipAsync(animationAssetId)` to obtain a temporary `AnimationClip`, then assign it to an `Animation` instance's `AnimationId` or pass it to `Animator:LoadAnimation` when supported.
+**Inspecting clips:** `AnimationClipProvider:GetAnimationClipAsync(assetId)` yields and returns the `AnimationClip` (keyframe or curve data) for an asset. Wrap it in `pcall`. To play an animation, set `Animation.AnimationId` and use `Animator:LoadAnimation`.
 
 **Ownership and replication permissions:** For a client-played animation on the player's own character to replicate to the server, the animation asset must be owned by the player or by the experience/creator. If the asset is owned by another player or group, the server will not replicate it. NPCs and other characters should have animations played from the server for authority.
 
@@ -167,9 +172,10 @@ Add an `IKControl` under the Humanoid (or AnimationController).
 - ChainRoot (the highest joint in the chain that should be affected, e.g. LeftUpperArm for a full arm reach)
 
 **Tuning:**
-- `P`: higher values make the IK more responsive (can overshoot); lower values are smoother.
-- `SmoothTime`: how quickly the effector interpolates toward the target; useful for dampening noise.
-- Use these together to balance snappiness and stability, especially for head tracking or foot planting.
+- `SmoothTime`: how quickly the effector moves toward the target; raise it to damp noise in head tracking or foot planting.
+- `Weight`: how strongly the IK pose overrides the animated pose. Tween it to blend IK in and out.
+- `Priority`: which `IKControl` wins when several affect the same joints.
+- `Pole`: the direction an elbow or knee bends toward.
 
 **Adding natural limits with Constraints:**
 - Create a HingeConstraint (or BallSocketConstraint) with the same parent Model as the IKControl.
@@ -193,7 +199,7 @@ You can promote a keyframe animation to a curve animation in the editor for per-
 ## Performance and best practices
 
 - Preload Animation asset instances, not AnimationTracks.
-- Cache and reuse Animation instances; `Animator:LoadAnimation` caches tracks when called with the same Animation on the same Animator.
+- Cache and reuse the `AnimationTrack` that `Animator:LoadAnimation` returns; each call creates another track.
 - Stop and clean up tracks and connections when the character is removed or dies.
 - For replicated characters, understand authority: the client's own character can play animations that replicate via the Animator (subject to asset ownership), while NPCs/other characters are usually server-authoritative.
 - Validate gameplay side-effects from markers on the server; use `task.defer` inside marker handlers to avoid stalling the animation evaluator.

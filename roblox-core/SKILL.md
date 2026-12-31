@@ -10,7 +10,7 @@ last_reviewed: 2026-12-10
 
 ## Execution contexts and placement
 
-- Prefer explicit `BaseScript.RunContext` (`Server` or `Client`) over `Legacy`. `RunContext` is read-only at runtime (set in Studio Properties or Rojo `emitLegacyScripts: false`).
+- Prefer explicit `BaseScript.RunContext` (`Server` or `Client`) over `Legacy`. Set it in Studio Properties or with Rojo `emitLegacyScripts: false`; assigning it while the script runs drops the current thread and starts a fresh run in the new context.
 - `ServerScriptService` holds authoritative server code (DataStores, economy, `ConfigService`, combat). `ReplicatedStorage` holds shared `ModuleScript`s and assets; a `Script` inside `ReplicatedStorage` runs only when its `RunContext` is `Server` or `Client`.
 - `ReplicatedFirst` runs client bootstrap before `game.Loaded`; `StarterGui` clones per-player UI into `PlayerGui`.
 - Branch shared modules with `RunService:IsServer()` / `IsClient()`. `IsStudio()` reports environment, not authority.
@@ -34,8 +34,9 @@ Use Roblox's official `ConfigService` for remote tuning, feature flags, and expe
 
 ## Parallel Luau, streaming, and runtime constraints
 
-- **Parallel Luau:** placing a `Script` inside an `Actor` does not parallelize it on its own. The `Actor` must be parented to the DataModel, the script needs explicit `RunContext`, and execution enters parallel phase via `task.desynchronize()` or `:ConnectParallel()`. Call `task.synchronize()` before mutating unsafe engine properties; each `Actor` has its own `require()` cache.
+- **Parallel Luau:** placing a `Script` inside an `Actor` does not parallelize it on its own. The `Actor` must be in the DataModel, somewhere its script is allowed to run, and execution enters parallel phase via `task.desynchronize()` or `:ConnectParallel()`. `require()` errors in a desynchronized phase, so require modules first in serial. Call `task.synchronize()` before mutating unsafe engine properties; each `Actor` has its own `require()` cache.
 - **Serialization boundaries differ:** DataStores, `HttpService:JSONEncode`, and Remotes do not accept identical types (`buffer`, sparse/mixed tables, `NaN`/`inf`, Instances). Passing `JSONEncode` does not guarantee DataStore compatibility ([luau-data-types-and-serialization.md](references/luau-data-types-and-serialization.md)).
+- **Joining vs playing:** `Players.PlayerAdded` fires before a player's device has loaded, and a pre-roll ad can delay it further. On the server, start rounds, timers, and tutorials once `player.Presence == Enum.PlayerPresence.Connected`: check the value first, then wait on `GetPropertyChangedSignal("Presence")`. It does not wait for assets, streaming, or the character ([Player.Presence](https://create.roblox.com/docs/reference/engine/classes/Player#Presence)).
 - **`StreamingEnabled`:** clients cannot assume distant Workspace instances exist or remain loaded. Use `WaitForChild`, `Model.ModelStreamingMode` (`Persistent` / `Atomic` where needed), and avoid holding strong references to streamed-out parts.
 - **Runtime defaults:** acquire services with `game:GetService("Name")` (`game:FindService` if optional), use `--!strict`, `task.*` (not `wait`/`spawn`/`delay`), `Attributes` + `CollectionService` tags over `ValueBase` objects, `Random.new(seed)` over global `math.randomseed`, Luau `buffer` for binary payloads, and assign `Instance.Parent` last. Experience scripts have no local filesystem access.
 

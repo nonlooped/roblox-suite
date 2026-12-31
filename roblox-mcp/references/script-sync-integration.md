@@ -1,28 +1,27 @@
 ---
 read_when: "Combine files on disk with Studio MCP edits and playtests"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Script Sync integration
 
 Official guides:
 - https://create.roblox.com/docs/en-us/scripting/sync
-- https://create.roblox.com/docs/en-us/ai/build
+- https://create.roblox.com/docs/en-us/ai/coding-harness
 
 ## What Script Sync does
 
-Script Sync lets you edit Luau scripts on your local disk with any text editor or AI agent, then syncs those files into Roblox Studio automatically. It covers disk-to-Studio mapping for services such as:
+Script Sync lets you edit Luau scripts on your local disk with any text editor or AI agent, and syncs in both directions: changes on disk update Studio, and changes in Studio update the files. You can sync a service, a folder, or a single script. The coding-harness guide syncs:
 
 - `ServerScriptService/`
 - `ReplicatedStorage/`
 - `StarterPlayerScripts/`
-- Other eligible service folders
 
 Files you create or edit in those mapped folders appear as scripts in the Explorer almost immediately.
 
 ## Enable Script Sync
 
-Script Sync is a beta feature.
+The coding-harness guide describes Script Sync as a beta feature. If your Studio already shows **Script Sync** in the Explorer context menu, skip these steps.
 
 1. In Studio: **File → Beta Features**.
 2. Find **Script Sync**, enable it, and save.
@@ -31,7 +30,7 @@ Script Sync is a beta feature.
 ## Connect each service to a disk folder
 
 1. In the Explorer, right-click a service (for example, **ServerScriptService**).
-2. Choose **Script Sync → Sync with Directory**. (Older Studio builds labeled this **Sync to**.)
+2. Choose **Script Sync → Sync with Directory…**. (Some guides call this **Sync to**.)
 3. Browse to your project folder.
 
 Important:
@@ -100,11 +99,13 @@ This confirms:
 
 ## Script Sync warnings and limitations
 
-- **Attributes and tags are ignored.** Script Sync does not preserve `Instance:SetAttribute()` values or `CollectionService` tags. Back up your place before syncing, or store that data outside synced scripts.
-- **Back up your place first.** Syncing can overwrite or delete instances if file names change or files are removed.
-- **Both Script Sync and the Studio MCP server are beta features.** Behavior and menu names may change.
+- **Do not sync scripts that have attributes or tags.** Script Sync ignores both, so creating, deleting, or re-syncing those scripts can lose them.
+- **Only scripts and folders sync.** `Script`, `LocalScript`, `ModuleScript`, and `Folder` are written; other instances in a synced folder are ignored and are not deleted when you remove synced items.
+- **Read the conflict dialog.** When Studio and disk differ as a sync starts or resumes, the dialog lists what each choice adds, changes, or deletes. **Keep Studio** overwrites disk, and **Keep Disk** overwrites Studio. Back up or commit first.
+- **Stop syncing before deleting a top-level synced item.** Deleting it on disk can cause an error in Studio.
+- **Limits:** 10,000 scripts per top-level synced instance and 128 top-level synced instances. Names must be unique among siblings and valid file names.
 - **Editing a synced script through MCP can cause conflicts.** If Script Sync is active for a service, prefer editing the source file on disk. MCP edits may be overwritten on the next sync.
-- **Use caution with Team Create.** Multiple authors, or an agent plus Script Sync, can overwrite each other's changes.
+- **Give each script one owner in Team Create.** The Explorer marks what a collaborator is syncing, but two people editing the same synced script can overwrite each other.
 - **Use the Luau LSP** (for example, the `JohnnyMorganz.luau-lsp` VS Code extension) for diagnostics, autocomplete, and type-checking in the synced files.
 
 ## Best practices

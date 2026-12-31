@@ -1,6 +1,6 @@
 ---
 read_when: "Reduce pathfinding and simulation cost as NPC counts grow"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Performance and scaling
@@ -53,7 +53,7 @@ If many agents share the same destination, compute once and share waypoints.
 
 ## Spatial queries for target detection
 
-Use `workspace:GetPartBoundsInRadius` with an `OverlapParams` whitelist of player characters instead of iterating every player each frame. Validate hits with `FindFirstChild("HumanoidRootPart")` and `Humanoid.Health` checks.
+Use `workspace:GetPartBoundsInRadius` with `OverlapParams` whose `FilterType` is `Enum.RaycastFilterType.Include` and whose filter list holds the player characters, instead of iterating every player each frame. Validate hits with `FindFirstChild("HumanoidRootPart")` and `Humanoid.Health` checks.
 
 ## MicroProfiler
 

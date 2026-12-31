@@ -1,6 +1,6 @@
 ---
 read_when: "Port an existing place, export Studio changes, or build in CI"
-last_reviewed: 2026-07-09
+last_reviewed: 2026-12-31
 ---
 
 # Workflows and syncback
@@ -85,7 +85,7 @@ Rules:
 | `syncUnscriptable` | Include properties the Studio plugin cannot set; default **true**. |
 | `ignoreReferents` | If true, skip referent properties (e.g. `Model.PrimaryPart`); default **false** (include them). |
 
-Actors and bindable/remote event/function variants may sync back as JSON files (7.7+). Rojo 7.7.0 fixed a bug involving referent properties that pointed outside the syncback set. Include those targets in the tree when you need their references.
+Actors and bindable/remote event/function variants may sync back as JSON files (7.7+). Rojo 7.7.0 fixed a bug involving referent properties that pointed outside the syncback set. Include those targets in the tree when you need their references. Syncback of `AssetContentMap` properties needs 7.8.1.
 
 ### Other porting tools (official docs)
 
@@ -112,7 +112,7 @@ Typical pipeline:
 
 1. Install pinned Rojo (Rokit or binary).
 2. `rojo build -o place.rbxlx` (or `.rbxl`).
-3. Upload via Open Cloud (`rojo upload --api_key ... --universe_id ... --asset_id ...`) or your own uploader.
+3. Upload via Open Cloud (`rojo upload --api-key ... --asset-id ...`; see [the 7.8 scope changes](installation-and-cli.md#upload-changes-in-78)) or your own uploader.
 4. Keep secrets in the CI secret store, never in the repo.
 
 ## Combining with other Studio tools

@@ -27,7 +27,7 @@ Use Open Cloud (`https://apis.roblox.com/cloud/v2/...`, plus v1 paths such as As
 
 ## Endpoint gotchas and webhooks
 
-- **Experience notifications (`CreateUserNotification`):** nest `join_experience` and `analytics_data` inside `payload`, with `source` at the top level.
+- **Experience notifications (`CreateUserNotification`):** nest `join_experience` and `analytics_data` inside `payload`, with `source` at the top level. Set `payload.scheduleTime` (future UTC, ISO 8601; a past time returns 400) to schedule one: at most 3 pending per user per experience, with opt-in and daily limits rechecked at delivery. Cancel with `POST /cloud/v2/notifications/{id}:cancel` and check consent with `GET /cloud/v2/notification-opt-in`. Reads need `user.user-notification:read`; creating and canceling need `user.user-notification:write`. Source: https://create.roblox.com/docs/production/promotion/experience-notifications
 - **Targeted experiments (Configs):** experiments started after November 17, 2026 keep enrolled players' assignment across sessions; earlier experiments re-evaluate per session.
 - **Luau execution (`CreateLuauExecutionSessionTask`):** runs code against a place/universe; treat as privileged.
 - **Webhooks:** subscription webhooks cover `cancelled`, `purchased`, `refunded`, `renewed`. The separate **Transaction Refunded** trigger covers developer products, passes, private servers, and paid access (not subscriptions). Roblox revokes refunded passes automatically, but you must revoke refunded developer-product benefits in your own player data.

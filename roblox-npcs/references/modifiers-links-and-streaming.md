@@ -1,6 +1,6 @@
 ---
 read_when: "Route NPCs through special regions or handle streamed geometry"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Modifiers, links, and streaming
@@ -90,13 +90,16 @@ Server-side pathfinding is unaffected by streaming.
 
 Client-side pathfinding:
 - Compute paths to persistent models when possible.
-- Listen for `workspace.PersistentLoaded`.
+- Listen for `workspace.PersistentLoaded`, which passes the `Player` who received all current persistent models, not a model.
 - Recompute paths if streamed obstacles block the way.
 
 ```lua
-workspace.PersistentLoaded:Connect(function(persistentModel)
-    if persistentModel.Name == "ImportantDestination" then
-        -- safe to reference now
+local Players = game:GetService("Players")
+
+workspace.PersistentLoaded:Connect(function(player)
+    if player == Players.LocalPlayer then
+        local destination = workspace:FindFirstChild("ImportantDestination")
+        -- persistent models are safe to reference now
     end
 end)
 ```

@@ -1,6 +1,6 @@
 ---
 read_when: "Configure agents, compute paths, or handle blocked waypoints"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Pathfinding service details
@@ -24,16 +24,15 @@ local path = PathfindingService:CreatePath({
         DangerZone = math.huge,
     }
 })
-path.CalculationSecondsTimeout = 1
 ```
+
+`AgentRadius` and `AgentHeight` are integers. `Path` has no timeout property, so bound the work through request distance and recompute frequency.
 
 ## Computing the path
 
-Set a solver timeout after creating the path, then wrap `ComputeAsync` in `pcall`:
+Wrap `ComputeAsync` in `pcall`, then check the status:
 
 ```lua
-path.CalculationSecondsTimeout = 1
-
 local rootPart = character:WaitForChild("HumanoidRootPart")
 local ok, err = pcall(function()
     path:ComputeAsync(rootPart.Position, endPos)
@@ -86,7 +85,7 @@ end
 
 ## MoveTo timeout and cancellation
 
-`Humanoid:MoveTo` has an implicit timeout. Set your own explicit timeout, cancel it when `MoveToFinished` fires, and retry or fail after repeated misses:
+`Humanoid:MoveTo` times out after 8 seconds and fires `MoveToFinished` with `reached = false`. Set your own explicit timeout, cancel it when `MoveToFinished` fires, and retry or fail after repeated misses:
 
 ```lua
 local moveToTimeoutThread
@@ -98,6 +97,7 @@ local function moveToWaypoint(waypoint)
         task.cancel(moveToTimeoutThread)
     end
     moveToTimeoutThread = task.delay(6, function()
+        moveToTimeoutThread = nil -- a thread cannot cancel itself on retry
         -- retry or report failure
         moveToWaypoint(waypoint)
     end)
@@ -116,7 +116,7 @@ end)
 
 ## Climbing
 
-Set `AgentCanClimb = true` in `CreatePath` to allow routes over `TrussPart` surfaces. Climb waypoints have `Action == Enum.PathWaypointAction.Climb` and `Label == "Climb"`. The Humanoid performs the climb automatically when it reaches the truss.
+Set `AgentCanClimb = true` in `CreatePath` to allow routes over `TrussPart` surfaces. Identify climb waypoints by `Label == "Climb"`; `Enum.PathWaypointAction` has only `Walk`, `Jump`, and `Custom`. The Humanoid performs the climb automatically when it reaches the truss.
 
 ## Material costs
 
@@ -130,7 +130,7 @@ Costs = {
 }
 ```
 
-Use `math.huge` to forbid traversal entirely.
+Use `math.huge` to forbid traversal entirely, or a high finite cost such as `100` to make a material a last resort.
 
 ## Common statuses
 

@@ -1,6 +1,6 @@
 ---
 read_when: "Implement reads, writes, transforms, or error recovery"
-last_reviewed: 2026-08-18
+last_reviewed: 2026-12-31
 ---
 
 # Core operations and patterns
@@ -44,7 +44,8 @@ All methods are on DataStore (and OrderedDataStore where supported). `DataStore`
 **Strongly prefer UpdateAsync** for currency, inventory counts, levels, achievement flags, etc.
 
 ### IncrementAsync(key, delta?, userIds?, options?)
-- Convenience for integer counters. Internally safe.
+- Convenience for integer counters. The value and the delta must both be integers.
+- Pass `userIds` and `DataStoreIncrementOptions` metadata on every call, even if unchanged; omitting metadata clears it.
 - Delta defaults to 1.
 - Returns the new total.
 - Does **not** support userIds on OrderedDataStore.
@@ -66,7 +67,7 @@ Supported:
 - boolean
 - number (but **never** inf, -inf, or nan; they are not JSON numbers; Open Cloud represents existing values with tagged objects)
 - string (must be valid UTF-8; a lone byte >127 will fail)
-- buffer
+- buffer (use `SerializationService:SerializeValue` to pack datatypes such as `CFrame` into one; see [roblox-core](../../roblox-core/references/luau-data-types-and-serialization.md#pack-datatypes-into-a-buffer))
 - table (arrays or dictionaries) containing only the above. No functions, no Instances, no other Roblox datatypes, no cycles.
 
 **Debugging tip:** During development, take any data you plan to save and run it through `HttpService:JSONEncode(data)`. Successful encoding is only a sanity check: also validate finite numbers, UTF-8, and DataStore size and request limits. If it produces an error or "null" for parts of your data, fix the structure before saving.

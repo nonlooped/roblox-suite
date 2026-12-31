@@ -1,6 +1,6 @@
 ---
 read_when: "Choose data types or diagnose serialization failures"
-last_reviewed: 2026-06-17
+last_reviewed: 2026-12-31
 ---
 
 # Luau data types and serialization rules
@@ -12,7 +12,7 @@ last_reviewed: 2026-06-17
 - **nil**: The only value that represents "nothing". Different from `false` or `0`. Assigning `nil` to an array index creates a hole; dictionary tables can conceptually hold a nil value for a key, but in practice the key/value pair is removed and `pairs` will not visit it.
 - **boolean**: `true` or `false`.
 - **number**: 64-bit double-precision floating point. Be careful with very large integers and money (consider fixed-point or libraries).
-- **string**: UTF-8 encoded. Must be valid UTF-8 to be stored in DataStores. The `utf8` library iterates Unicode codepoints, not grapheme clusters; for UI text that must respect user-perceived characters, additional handling is required.
+- **string**: An immutable byte sequence that can hold any bytes. It must be valid UTF-8 to be stored in DataStores. The `utf8` library iterates Unicode codepoints, not grapheme clusters; for UI text that must respect user-perceived characters, additional handling is required.
 - **Enum** values: `Enum.Foo.Bar` values (Roblox-specific datatypes, not built-in Luau types).
 
 ## Tables
@@ -60,12 +60,21 @@ Supported after JSON round-trip (DataStores / HttpService):
 - Invalid UTF-8 byte sequences in strings
 - Cyclic tables
 
+### Pack datatypes into a buffer
+
+[`SerializationService:SerializeValue(value)`](https://create.roblox.com/docs/reference/engine/classes/SerializationService#SerializeValue) returns a `buffer` holding a primitive, a supported datatype (`Vector3`, `CFrame`, `Color3`, `UDim2`, `NumberSequence`, `EnumItem`, `TweenInfo`, and others), or a table of them. `DeserializeValue(buffer)` restores it. Any script can call both, neither yields, and the buffers stay readable in later engine versions, so you can store them in a DataStore.
+
+- It errors on `nil`, Instances, functions, cyclic tables, and unsupported types such as `DateTime` and `Content`.
+- Use pure arrays or string-keyed dictionaries. Mixed tables keep only their array entries, gaps can lose entries, other key types become strings, and metatables are dropped.
+- Limits per value: 100 levels of nesting, 250,000 table entries, and 4 MiB of variable-length data. DataStore size limits still apply.
+- Wrap `DeserializeValue` in `pcall`; empty, truncated, or corrupted buffers throw. Never deserialize a client-supplied buffer without validating the result.
+
 **Debugging tip**:
 ```lua
 local HttpService = game:GetService("HttpService")
 print(HttpService:JSONEncode(yourData))
 ```
-A clean JSONEncode is a good sanity check, but it does not guarantee DataStore success. In particular, DataStores have their own key/value size limits, quotas, and constraints such as invalid UTF-8 and non-finite numbers. `nil` values become `null` in JSON but are allowed in DataStores.
+A clean JSONEncode is a good sanity check, but it does not guarantee DataStore success. `JSONEncode` accepts `inf` and `nan`, which are not valid JSON, and DataStores have their own size limits, quotas, and UTF-8 rules. `nil` values become `null` in JSON but are allowed in DataStores.
 
 ## Randomness
 

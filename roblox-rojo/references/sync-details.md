@@ -1,6 +1,6 @@
 ---
 read_when: "Map files to instances or diagnose changes that live sync cannot apply"
-last_reviewed: 2026-07-09
+last_reviewed: 2026-12-31
 ---
 
 # Sync details
