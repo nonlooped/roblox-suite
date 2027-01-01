@@ -6,8 +6,14 @@
   "outputDirectory": "site/dist",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/evidence", "destination": "/skills/", "permanent": true },
-    { "source": "/evidence/", "destination": "/skills/", "permanent": true }
+    {
+      "source": "/skills/:slug(roblox(?:-[a-z-]+)?)/",
+      "destination": "https://github.com/nonlooped/roblox-suite/tree/main/:slug",
+      "permanent": false
+    },
+    { "source": "/skills/", "destination": "/", "permanent": false },
+    { "source": "/install/", "destination": "/", "permanent": false },
+    { "source": "/evidence/", "destination": "/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/api/:path*/", "destination": "/api/:path*" },

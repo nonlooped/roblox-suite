@@ -1,30 +1,36 @@
 {
   "name": "roblox-suite-site",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/flatten-sitemap.mjs",
+    "build": "astro build",
     "preview": "astro preview",
+    "content": "node scripts/content.mjs",
     "check": "astro check",
-    "check:content": "node scripts/validate-content.mjs",
+    "check:content": "node scripts/validate-content.mjs && node scripts/content.mjs --check",
     "check:dist": "node scripts/check-built-site.mjs",
     "test": "npm run check:content && npm run check && npm run build && npm run check:dist"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/archivo": "^6.0.1",
-    "@fontsource-variable/caveat": "^6.0.1",
-    "@fontsource-variable/geist-mono": "^6.0.1",
-    "astro": "^7.5.3"
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/commit-mono": "^6.0.2",
+    "@fontsource-variable/host-grotesk": "^6.0.1",
+    "as-one": "file:vendor/as-one-0.0.0.tgz",
+    "astro": "^7.5.3",
+    "lucide-react": "^1.98.0",
+    "motion": "~15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.0",
+    "shiki": "^4.8.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
-  },
-  "overrides": {
-    "css-select": "^7.0.0",
-    "css-what": ">=8.1.0"
   }
 }

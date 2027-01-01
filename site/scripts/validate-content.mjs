@@ -93,8 +93,7 @@ for (const skill of catalog.skills ?? []) {
     }
   }
 
-  // The site links to SKILL.md and derives routes from the slug, so the
-  // directory has to exist in the repo.
+  // The site links to SKILL.md, so the directory has to exist in the repo.
   const skillFile = path.join(repoRoot, skill.slug ?? "", "SKILL.md");
   try {
     await access(skillFile);
@@ -112,7 +111,7 @@ for (const skill of catalog.skills ?? []) {
   }
 }
 
-// Groups must cover every skill exactly once, or the catalog pages drop one.
+// Groups must cover every skill exactly once, or the site miscounts them.
 const grouped = new Set();
 for (const group of catalog.groups ?? []) {
   if (!group.id || !group.title || !group.description) {
@@ -127,47 +126,6 @@ for (const group of catalog.groups ?? []) {
 
 for (const slug of slugs) {
   if (!grouped.has(slug)) fail(`skill "${slug}" is not in any group`);
-}
-
-// The plain-language layer must name every skill and group.
-const copySource = await readFile(path.join(siteRoot, "src", "data", "copy.ts"), "utf8");
-const blockOf = (name) => {
-  const start = copySource.indexOf(`export const ${name}`);
-  if (start === -1) return "";
-  const rest = copySource.slice(start + 1);
-  const next = rest.search(/\nexport /);
-  return next === -1 ? rest : rest.slice(0, next);
-};
-const skillBlock = blockOf("skillCopy");
-const groupBlock = blockOf("groupCopy");
-for (const slug of slugs) {
-  if (!new RegExp(`^\\s*"${slug}":\\s*\\{`, "m").test(skillBlock)) {
-    fail(`src/data/copy.ts has no skillCopy entry for "${slug}"`);
-  }
-}
-for (const group of catalog.groups ?? []) {
-  if (!new RegExp(`^\\s*"${group.id}":\\s*\\{`, "m").test(groupBlock)) {
-    fail(`src/data/copy.ts has no groupCopy entry for group "${group.id}"`);
-  }
-}
-
-// Every skill needs a plain-language story.
-const plainSource = await readFile(path.join(siteRoot, "src", "data", "plain.ts"), "utf8");
-const storyStart = plainSource.indexOf("export const skillStory");
-const storyRest = storyStart === -1 ? "" : plainSource.slice(storyStart + 1);
-const storyEnd = storyRest.search(/\nexport /);
-const storyBlock = storyEnd === -1 ? storyRest : storyRest.slice(0, storyEnd);
-for (const slug of slugs) {
-  const entry = storyBlock.match(new RegExp(`^\\s*"${slug}":\\s*\\{([^}]*)\\}`, "m"));
-  if (!entry) {
-    fail(`src/data/plain.ts has no skillStory entry for "${slug}"`);
-    continue;
-  }
-  for (const field of ["without", "with"]) {
-    if (!new RegExp(`\\b${field}:\\s*"[^"]+"`).test(entry[1])) {
-      fail(`src/data/plain.ts skillStory "${slug}" needs a non-empty "${field}"`);
-    }
-  }
 }
 
 // House typography: no em or en dashes, curly quotes, or ellipsis characters in

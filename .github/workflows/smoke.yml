@@ -19,7 +19,7 @@ jobs:
         with:
           ref: ${{ github.event.deployment.sha || github.sha }}
 
-      - name: Verify live catalog routes
+      - name: Verify the live site
         shell: bash
         env:
           BASE_URL: https://roblox.nonlooped.xyz
@@ -28,22 +28,21 @@ jobs:
           base="$BASE_URL"
           count=$(node -p "require('./catalog.json').skills.length")
           for attempt in 1 2 3 4 5; do
-            home_code=$(curl -sS -o /tmp/smoke-home.html -w "%{http_code}" "$base/" || echo "000")
-            skills_code=$(curl -sS -o /tmp/smoke-skills.html -w "%{http_code}" "$base/skills/" || echo "000")
-            if [ "$home_code" = "200" ] && [ "$skills_code" = "200" ] &&
-              grep -q "$count skills" /tmp/smoke-home.html &&
-              grep -q "$count skills" /tmp/smoke-skills.html; then
+            code=$(curl -sS -o /tmp/smoke-home.html -w "%{http_code}" "$base/" || echo "000")
+            if [ "$code" = "200" ] && grep -q "$count free skills" /tmp/smoke-home.html; then
               break
             fi
             if [ "$attempt" = 5 ]; then
-              echo "deployed catalog routes failed (want $count skills; home=$home_code skills=$skills_code)" >&2
+              echo "the home page failed (want $count free skills; got $code)" >&2
               exit 1
             fi
             sleep 10
           done
-          node -e "for (const skill of require('./catalog.json').skills) console.log(skill.slug)" |
-          while read -r slug; do
-            curl -fsSL --retry 3 "$base/skills/$slug/" >/dev/null
+          # The README badge and the site's scoreboard both read this.
+          curl -fsSL --retry 3 "$base/api/stats/" | grep -q '"installsLabel":'
+          # Addresses from before 2.2.0 still lead somewhere.
+          for old in skills install skills/roblox-datastores; do
+            curl -fsSL --retry 3 "$base/$old/" >/dev/null
           done
           curl -fsSL --retry 3 "$base/sitemap.xml" | grep -q '<urlset'
           curl -fsSL --retry 3 "$base/robots.txt" | grep -q 'Sitemap: https://roblox.nonlooped.xyz/sitemap.xml'

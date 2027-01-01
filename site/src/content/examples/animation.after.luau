@@ -1,0 +1,5 @@
+local humanoid = character:WaitForChild("Humanoid")
+local animator = humanoid:WaitForChild("Animator")
+local track = animator:LoadAnimation(SWING)
+track:GetMarkerReachedSignal("Hit"):Once(showHit)
+track:Play()

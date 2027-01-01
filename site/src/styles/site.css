@@ -1,0 +1,299 @@
+:root {
+  color-scheme: light dark;
+  /* Taken from the picture: paint, water, and the sky before the sun goes and after. */
+  --ground: light-dark(#eaf4fa, #050d22);
+  --page: light-dark(#ffffff, #101b36);
+  --ink: light-dark(#0f1b2d, #eef3fb);
+  --quiet: light-dark(#50607a, #a3b0c9);
+  --link: light-dark(#1560c8, #8cc0ff);
+  --line: light-dark(#0f1b2d17, #eef3fb1c);
+  --code: light-dark(#eef4f9, #1b2848);
+  --sans: "Host Grotesk Variable", system-ui, sans-serif;
+  --mono: "Commit Mono Variable", ui-monospace, monospace;
+
+  --as-ink: var(--ink);
+  --as-quiet: var(--quiet);
+  --as-paper: light-dark(#ffffff, #18233f);
+  --as-accent: light-dark(#1766d6, #ffc53d);
+  --as-radius: 10px;
+  --as-shade: light-dark(#0b2340, #000);
+
+  /* Where the sea meets the sky, from the top of the page. */
+  --horizon: 414px;
+  --wide: max(100vw, 1100px);
+}
+:root[data-scheme="light"] { color-scheme: light; }
+:root[data-scheme="dark"] { color-scheme: dark; }
+
+/* Below as-one's own, so that none of this changes its parts. */
+@layer theme, base, components;
+@layer base {
+  * { box-sizing: border-box; }
+  html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 400 16px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, h5, p, ul, ol { margin: 0; padding: 0; }
+  a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+  @media (hover: hover) { a:hover { text-decoration-color: currentColor; } }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+}
+code { font-family: var(--mono); font-feature-settings: "liga" 0; }
+
+.site { position: relative; isolation: isolate; overflow-x: clip; }
+
+/* ---- the place ---- */
+.place {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(calc(var(--horizon) + var(--wide) * 0.42), 1240px);
+  overflow: clip;
+  background: light-dark(#5a86bb, #0a1f4d);
+  /* The sea goes over into the page. */
+  mask-image: linear-gradient(#000 calc(100% - 340px), transparent);
+}
+.place img {
+  position: absolute;
+  left: 50%;
+  /* The horizon is 55.55% down the picture. */
+  top: calc(var(--horizon) - var(--wide) * 0.5555);
+  width: var(--wide);
+  height: auto;
+  transform: translateX(-50%);
+  max-width: none;
+}
+.place img[data-for="dark"] { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme]) .place img[data-for="light"] { display: none; }
+  :root:not([data-scheme]) .place img[data-for="dark"] { display: block; }
+}
+:root[data-scheme="dark"] .place img[data-for="light"] { display: none; }
+:root[data-scheme="dark"] .place img[data-for="dark"] { display: block; }
+
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 0.9s;
+  animation-timing-function: ease-in-out;
+}
+
+/* ---- the bar ---- */
+.bar.as-top-nav {
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 72px;
+  padding: 0 32px;
+  background: none;
+  border: 0;
+}
+.bar .as-top-nav-brand { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; gap: 10px; }
+.bar .as-top-nav-actions { gap: 6px; }
+.mark-step { fill: light-dark(#0f4fae, #3b82e6); }
+.mark-top { fill: light-dark(#ffffff, #8cc0ff); }
+.mark-coin { fill: #ffc02b; }
+
+/* ---- coins ---- */
+.coin {
+  display: block;
+  aspect-ratio: 1;
+  background: url("../assets/coin-day.webp") 0 0 / 2400% 100%;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-scheme]) .coin { background-image: url("../assets/coin-night.webp"); } }
+:root[data-scheme="dark"] .coin { background-image: url("../assets/coin-night.webp"); }
+@keyframes spin { to { background-position-x: 100%; } }
+@keyframes bob { 50% { translate: 0 -14%; } }
+
+/* It lies exactly where the picture lies, and lets everything through but the coins. */
+.coins {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--horizon) - var(--wide) * 0.5555);
+  width: var(--wide);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.coins button {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% -50%;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.coins button::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(140%, 44px); aspect-ratio: 1; translate: -50% -50%; }
+.coins button:focus-visible { outline-offset: 6px; border-radius: 50%; }
+.coins .coin { animation: spin 1.5s steps(24, jump-none) infinite, bob 2.6s ease-in-out infinite; animation-delay: calc(var(--turn) * -0.31s); transition: opacity 0.3s, scale 0.3s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.coins [data-gone] { pointer-events: none; }
+.coins [data-gone] .coin { opacity: 0; scale: 0.4; transition: none; }
+@media (hover: hover) { .coins button:hover .coin { scale: 1.14; } }
+.coin.flying { position: absolute; z-index: 30; margin: 0; pointer-events: none; animation: spin 0.45s steps(24, jump-none) infinite; }
+
+.purse { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; font-size: 16px; transition: opacity 0.2s; }
+.purse i { width: 22px; animation: land 0.25s ease-out; }
+.purse b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.purse[data-empty] { opacity: 0; }
+@keyframes land { 40% { scale: 1.25; } }
+
+.bar .as-button[data-weight="soft"] { background: light-dark(#ffffffa6, #ffffff1f); }
+
+/* ---- the words ---- */
+.opening { display: flex; flex-direction: column; align-items: center; padding: 34px 24px 0; text-align: center; }
+h1 { font-size: clamp(40px, 5.15vw, 76px); font-weight: 640; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+.lead { max-width: 33em; font-weight: 450; margin-top: 20px; font-size: 19px; line-height: 1.5; text-wrap: balance; }
+.get { display: flex; align-items: center; gap: 6px; margin-top: 24px; }
+.command { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.command code { overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: 14px; }
+.get > .command {
+  padding: 6px 6px 6px 18px;
+  border-radius: 15px;
+  background: var(--page);
+  box-shadow: 0 0 0 1px light-dark(#0b234014, #ffffff14), 0 10px 26px -12px light-dark(#0b234073, #000);
+}
+.get > .command code span { color: var(--quiet); }
+
+/* ---- the sign behind the stones ---- */
+/* The front of it is flat to the camera, so this lies exactly on it. */
+.board {
+  position: absolute;
+  left: calc(50% + var(--wide) * 0.0278);
+  top: calc(var(--horizon) - var(--wide) * 0.0034);
+  width: calc(var(--wide) * 0.0595);
+  height: calc(var(--wide) * 0.0379);
+  display: grid;
+  place-content: center;
+  color: #fff;
+  font-size: max(11px, var(--wide) * 0.0083);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+}
+.board:focus-visible { outline-color: #ffc53d; }
+.board b { display: block; margin-bottom: 0.1em; color: #ffc53d; font-size: 1.9em; font-weight: 720; letter-spacing: -0.03em; }
+
+/* ---- what a skill changes ---- */
+.sheet {
+  position: relative;
+  width: min(1120px, 100% - 48px);
+  margin: 134px auto 0;
+  border-radius: 18px;
+  background: var(--page);
+  box-shadow: 0 0 0 1px light-dark(#0b234014, #ffffff14), 0 30px 60px -28px light-dark(#0b234080, #000c);
+}
+.try.as-tabs { --gap: 5px; --tray-radius: 18px; }
+.try .as-tabs-list { justify-content: safe center; }
+.try .as-tabs-tab { font-size: 15px; padding: 0 18px; }
+.example.as-tabs-panel { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); min-height: 478px; padding: 0; }
+.example.as-tabs-panel:is([hidden], [inert]) { display: none; }
+.game { display: flex; flex-direction: column; gap: 14px; padding: 20px 28px 26px; }
+.ask span { display: block; color: var(--quiet); font-size: 14px; }
+.ask q { display: block; margin-top: 2px; font-size: 24px; font-weight: 620; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; quotes: none; }
+.happens { display: grid; gap: 7px; padding: 0; list-style: none; counter-reset: step; font-size: 15.5px; line-height: 1.45; }
+.happens li { position: relative; padding-left: 28px; counter-increment: step; animation: said 0.3s ease-out; }
+.happens li::before { content: counter(step); position: absolute; left: 0; color: var(--quiet); font-weight: 600; }
+@keyframes said { from { opacity: 0; } }
+.end.as-alert { font-size: 15.5px; }
+.use { padding: 4px 14px; border-radius: 12px; background: var(--code); }
+.use .as-choice { font-size: 16px; font-weight: 620; }
+.code { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 14px 14px 0; }
+.code .as-code { background: var(--code); }
+.code .as-code pre, .code .as-code code { font-family: var(--mono); }
+.code p { padding: 2px 8px 6px 4px; color: var(--quiet); font-size: 14.5px; line-height: 1.5; text-wrap: pretty; }
+.code p b { display: block; color: var(--ink); font-weight: 620; }
+.code p span { white-space: nowrap; }
+.code a { color: var(--link); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; width: min(1120px, 100% - 48px); margin: 0 auto; padding: 72px 0 40px; color: var(--quiet); font-size: 14px; }
+
+.install.as-dialog { width: min(480px, 100vw - 32px); max-width: none; }
+.steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 10px 0 4px; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; padding-left: 40px; counter-increment: step; color: var(--quiet); line-height: 1.5; }
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--code);
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 26px;
+  text-align: center;
+}
+.steps b { display: block; color: var(--ink); font-weight: 550; }
+.steps .command { justify-content: space-between; margin-top: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--code); color: var(--ink); }
+.steps .command code { font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .coin, .happens li { animation: none !important; }
+}
+
+/* ---- more room: the words grow with the picture ---- */
+@media (width >= 1800px) {
+  :root {
+    --base: clamp(470px, 46vh, 560px);
+    /* As low as it takes to keep the sign and the coins off the command. */
+    --top: clamp(34px, 5vh, 72px);
+    --horizon: max(var(--base), var(--top) + 464px);
+  }
+  .bar.as-top-nav { max-width: 1440px; padding: 0 40px; }
+  .opening { padding-top: var(--top); }
+  h1 { font-size: 96px; }
+  .lead { margin-top: 24px; font-size: 22px; }
+  .get { margin-top: 30px; }
+  .sheet { width: 1240px; margin-top: calc(clamp(140px, 12.2vw - 78px, 256px) + var(--horizon) - var(--base)); }
+  footer { width: 1240px; }
+}
+
+/* ---- less room ---- */
+@media (width < 1100px) {
+  :root { --horizon: 412px; }
+  h1 { font-size: clamp(40px, 6.9vw, 68px); }
+  .sheet { margin-top: 140px; }
+}
+@media (width < 900px) {
+  .example.as-tabs-panel { grid-template-columns: minmax(0, 1fr); }
+  .try .as-tabs-list { justify-content: start; }
+  .game { padding: 24px 24px 20px; }
+  .code { padding: 0 10px 14px; }
+  .example.as-tabs-panel { min-height: 0; }
+}
+@media (width < 600px) {
+  :root { --horizon: 462px; --wide: 1100px; }
+  .bar.as-top-nav { min-height: 64px; padding: 0 12px 0 16px; }
+  .bar .as-top-nav-brand { font-size: 17px; gap: 8px; }
+  .purse { padding: 0 4px; gap: 5px; }
+  br.wide { display: none; }
+  .opening { padding: 30px 16px 0; }
+  h1 { font-size: clamp(34px, 10.6vw, 46px); }
+  .lead { margin-top: 14px; font-size: 17px; line-height: 1.45; }
+  .get { flex-direction: column; width: 100%; gap: 4px; margin-top: 18px; }
+  .get > .command { width: 100%; max-width: 420px; justify-content: space-between; padding-left: 14px; }
+  .get > .command code { font-size: clamp(11px, 3.2vw, 12.5px); letter-spacing: -0.045em; }
+  .get > .command code span { display: none; }
+  .sheet { width: calc(100% - 16px); margin-top: 136px; }
+  .game { padding: 20px 16px 18px; }
+  .ask q { font-size: 22px; }
+  footer { padding: 48px 4px 32px; }
+}
+@media (width < 400px) {
+  /* Where the coins will be counted, without taking room before there are any. */
+  .bar .as-top-nav-actions { position: relative; }
+  .purse[data-empty] { position: absolute; right: 100%; }
+}
+@media (width < 375px) {
+  .bar:has(.purse:not([data-empty])) .as-top-nav-brand > span { display: none; }
+}
+@media (530px <= width < 600px) { :root { --horizon: 412px; } }
+@media (600px <= width < 900px) { :root { --horizon: 400px; } }
+/* The sign, and the coins at the top of their bob, clear of the command. */
+@media (1300px <= width < 1800px) { :root { --horizon: 430px; } .sheet { margin-top: 150px; } }

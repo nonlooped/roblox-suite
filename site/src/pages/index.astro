@@ -1,208 +1,111 @@
 ---
-import Base from "../layouts/Base.astro";
-import "../styles/home.css";
-import CopyCommand from "../components/CopyCommand.astro";
-import Icon from "../components/Icon.astro";
-import ProofSheet from "../components/ProofSheet.astro";
-import { getSkill, installCommand, repoUrl, skillCount, sourceCount } from "../data/catalog";
-import { assistants } from "../data/copy";
-import { bakedInstalls, bakedStars, formatInstalls, routing, sheets, stats } from "../data/site";
-import { ids, publisherNode, softwareNode, webPageNode, websiteNode } from "../lib/seo";
+import "@fontsource-variable/host-grotesk/wght.css";
+import "@fontsource-variable/commit-mono/wght.css";
+import "../styles/site.css";
+import { getImage } from "astro:assets";
+import { codeToTokens } from "shiki";
+import day from "../assets/day.webp";
+import night from "../assets/night.webp";
+import { Bar } from "../components/Bar";
+import { Coins } from "../components/Coins";
+import { Get } from "../components/Get";
+import { Installs } from "../components/Installs";
+import { Try } from "../components/Try";
+import { disclaimer, install, links, suite } from "../content/suite";
+import { examples } from "../examples";
+import { installsNow } from "../installs";
 
-const title = "Your agent still writes";
-const words = title.split(" ");
-// The margin note beside the headline cites the same DataStore source as the "Player saves" sheet.
-const marginSource = getSkill("roblox-datastores").sources[3];
-if (!marginSource) throw new Error("roblox-datastores is missing the source the hero margin note cites");
-// A margin note is narrow, so its date uses a short month ("10 Dec 2026").
-const shortDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-// The agents read as a sentence, each name led by its own mark.
-const agentParts = new Intl.ListFormat("en", { type: "conjunction" }).formatToParts(assistants.map((a) => a.name));
-const pageTitle = "Roblox Suite: Roblox Engine skills for AI coding agents";
-const description = `${skillCount} open-source Roblox Engine skills that keep Claude Code, Cursor, Codex, and other agents on current, server-safe Luau. ${bakedInstalls} installs.`;
-
-const schema = [
-  publisherNode(),
-  websiteNode(),
-  softwareNode(),
-  { ...webPageNode("/", pageTitle, description), about: { "@id": ids.software }, primaryImageOfPage: "https://roblox.nonlooped.xyz/og.png" },
+const widths = [1100, 1600, 2200, 2880];
+const at = (src: ImageMetadata) => getImage({ src, widths, format: "webp", quality: 88 });
+const pictures = [
+  { scheme: "light", ...(await at(day)) },
+  { scheme: "dark", ...(await at(night)) },
 ];
+
+const inColour = async (code: string) => {
+  const { tokens } = await codeToTokens(code, {
+    lang: "luau",
+    themes: { light: "github-light-default", dark: "github-dark-default" },
+    defaultColor: "light-dark()",
+  });
+  // Only what is shown goes to the page.
+  return tokens.map((line) => line.map(({ content, htmlStyle }) => ({ content, offset: 0, htmlStyle })));
+};
+const shown = await Promise.all(
+  examples.map(async ({ id, file, skill, mistake, fix, before, after }) => ({
+    id,
+    file,
+    skill,
+    mistake,
+    fix,
+    url: links.file(`${skill}/SKILL.md`),
+    before: await inColour(before),
+    after: await inColour(after),
+  })),
+);
+const says = `${suite.counts.skills} free skills for Claude Code, Cursor, Codex, and other coding agents building Roblox games.`;
 ---
 
-<Base page="home" title={pageTitle} description={description} schema={schema}>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <div class="hero-head">
-        <h1 id="hero-title" class="display hero-title" data-pen="hero">
-          <span class="sr-only">Your agent still writes SetAsync. Roblox Suite corrects it to UpdateAsync.</span>
-          <span class="hero-line" aria-hidden="true">
-            {
-              words.map((word, index) => (
-                <>
-                  <span class="w"><span style={`--w:${index}`}>{word}</span></span>{index < words.length - 1 && " "}
-                </>
-              ))
-            }
-          </span>
-          <span class="hero-line hero-fix" aria-hidden="true"><span class="hero-old">SetAsync</span> <span class="hero-new">UpdateAsync</span></span>
-        </h1>
-
-        <aside class="hero-margin" aria-label="Why the correction">
-          <svg class="hero-margin-arrow" viewBox="0 0 92 52" aria-hidden="true">
-            <path d="M88 10C66 3 38 6 22 20 15 26 10 33 7 42" />
-            <path d="M2 33.5 7 43l8.5-5.5" />
-          </svg>
-          <p class="hero-margin-note">Two servers save at once. Last write wins, and a player loses coins.</p>
-          <a class="hero-margin-cite" href={marginSource.url}>
-            <span>roblox-datastores</span>
-            <span>{marginSource.label}, checked {shortDate(marginSource.verified_at)}</span>
-          </a>
-        </aside>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roblox Suite: teach your coding agent how Roblox works</title>
+    <meta name="description" content={says} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#5a86bb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1f4d" media="(prefers-color-scheme: dark)" />
+    <meta name="google-site-verification" content="Ri5YRxBLp5tUFERvt908GtJ83VTj97RY3vbpHJQwVxs" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Roblox Suite" />
+    <meta property="og:title" content="Teach your coding agent how Roblox works" />
+    <meta property="og:description" content={says} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Roblox Suite, and the command that installs it, over an obby on the water" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      try {
+        const scheme = localStorage.getItem("scheme");
+        if (scheme) document.documentElement.dataset.scheme = scheme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="site">
+      <div class="place" aria-hidden="true">
+        {pictures.map(({ scheme, src, srcSet }) => (
+          <img data-for={scheme} src={src} srcset={srcSet.attribute} sizes="max(100vw, 1100px)" width="2880" height="2880" alt="" loading="lazy" fetchpriority="high" decoding="async" />
+        ))}
       </div>
 
-      <div class="hero-copy">
-        <p class="lead hero-lead">
-          {skillCount} Roblox Engine skills that catch what coding agents get wrong: deprecated APIs, remotes that trust the client, and saves that overwrite each other.
-        </p>
+      <header><Bar client:load repo={links.repo} /></header>
 
-        <div class="hero-actions">
-          <CopyCommand command={installCommand} size="lg" />
-          <a class="arrow-link" href="/skills/"><span>Browse all {skillCount} skills</span><Icon name="arrow-right" /></a>
-        </div>
+      <main>
+        <section class="opening">
+          <h1>Teach your coding agent <br class="wide" />how Roblox works</h1>
+          <p class="lead">
+            {suite.counts.skills} free skills for Claude Code, Cursor, Codex, and more. Add them to your project so your agent reads up on Roblox before writing code.
+          </p>
+          <Get client:load command={install.all} node={install.nodeAtLeast} />
+          <Installs client:load built={await installsNow()} href={links.skillsPage} />
+        </section>
 
-        <p class="hero-meta">
-          <a href={stats.installsUrl} data-stat-card><span class="tnum" data-stat="installs">{formatInstalls(stats.installs)}</span>+ installs</a>
-          <span class="hero-meta-sep" aria-hidden="true"></span>
-          <span>Checked against {sourceCount} official sources</span>
-          <span class="hero-meta-sep" aria-hidden="true"></span>
-          <span>MIT licensed</span>
-        </p>
-      </div>
+        <Coins client:load />
+
+        <section class="sheet" aria-label="What the skills change">
+          <Try client:load examples={shown} />
+        </section>
+      </main>
+
+      <footer>
+        <p>{disclaimer}</p>
+        <p>Free to use under the {suite.license}.</p>
+      </footer>
     </div>
-  </section>
-
-  <section class="section showcase" aria-labelledby="showcase-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="showcase-title">The Roblox bugs agents still&nbsp;ship</h2>
-        <p class="lead">
-          Model training data lags behind the Roblox Engine. Each skill replaces outdated patterns with current APIs, cited directly to the official docs.
-        </p>
-      </div>
-
-      <div class="tabs" role="tablist" aria-label="Examples of corrected code" data-tabs>
-        {
-          sheets.map((sheet, index) => (
-            <button
-              class="tab"
-              type="button"
-              role="tab"
-              id={`tab-${sheet.id}`}
-              aria-controls={`panel-${sheet.id}`}
-              aria-selected={index === 0 ? "true" : "false"}
-              tabindex={index === 0 ? 0 : -1}
-            >
-              {sheet.tab}
-            </button>
-          ))
-        }
-      </div>
-
-      <div class="showcase-panels">
-        {
-          sheets.map((sheet, index) => (
-            <div class="panel" role="tabpanel" id={`panel-${sheet.id}`} aria-labelledby={`tab-${sheet.id}`} hidden={index > 0}>
-              <p class="panel-title">{sheet.title}</p>
-              <div class="sheet-stack">
-                <ProofSheet sheet={sheet} />
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section works" aria-labelledby="works-title">
-    <div class="wrap works-grid">
-      <div class="works-copy">
-        <h2 id="works-title">Ask normally. Only the right skills&nbsp;load.</h2>
-        <p class="lead">
-          Install once per project or globally. Describe what you are building as usual, and the <code>roblox</code> hub loads only the skills that apply, keeping your context window lean.
-        </p>
-        <p class="works-agents">
-          Works with{" "}
-          {agentParts.map((part) => {
-            if (part.type !== "element") return part.value;
-            const agent = assistants.find((a) => a.name === part.value)!;
-            return (
-              <span class="works-agent">
-                <span class="agent-plate">
-                  <img src={`/agents/${agent.icon}`} alt="" width="15" height="15" loading="lazy" decoding="async" />
-                </span>{agent.name}
-              </span>
-            );
-          })}
-          .
-        </p>
-        <a class="arrow-link" href="/install/"><span>Read the install guide</span><Icon name="arrow-right" /></a>
-      </div>
-
-      <div class="works-session" data-pen="route">
-        <div class="sheet-stack">
-          <div class="sheet session">
-            <div class="sheet-head">
-              <span class="sheet-file">agent session</span>
-              <span class="sheet-dir">routed by roblox</span>
-            </div>
-            <div class="session-body">
-              <p class="session-prompt">
-                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2.5 3.5 3.5L4 9.5" /></svg>
-                <span>{routing.prompt}</span>
-              </p>
-              <ol class="route">
-                {
-                  routing.steps.map((step) => (
-                    <li class={`route-step route-step--${step.kind}`}>
-                      {step.skill ? (
-                        <a class="route-skill" href={`/skills/${step.skill}/`}>{step.skill}</a>
-                      ) : (
-                        <span class="route-verb">{step.kind}</span>
-                      )}
-                      <span
-                        class="route-text"
-                        set:html={
-                          step.mark
-                            ? step.text.replace(step.mark, `<span class="pen-ring">${step.mark}</span> <span class="pen-aside">of ${skillCount}</span>`)
-                            : step.text.replaceAll("/", "/<wbr>")
-                        }
-                      />
-                    </li>
-                  ))
-                }
-              </ol>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="closing" aria-labelledby="closing-title">
-    <div class="wrap">
-      <div class="closing-grid">
-        <h2 id="closing-title" class="closing-title">
-          Give your agent <span class="nowrap">the Roblox docs</span> it's&nbsp;<span class="pen-under" data-pen="under">missing</span>.
-        </h2>
-        <div class="closing-actions">
-          <CopyCommand command={installCommand} size="lg" />
-          <a class="closing-star" href={repoUrl} data-star-link aria-label={`Star Roblox Suite on GitHub, ${bakedStars} stars`}>
-            <svg class="closing-star-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 9.93 5.66l4.32.63-3.13 3.05.74 4.3L8 11.61l-3.86 2.03.74-4.3-3.13-3.05 4.32-.63Z" /></svg>
-            <span>Star on GitHub</span>
-            <span class="closing-star-count tnum" data-stat="stars">{bakedStars}</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-</Base>
+  </body>
+</html>

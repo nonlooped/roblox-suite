@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 - 2027-01-02
+
+### Website
+
+- Replaced the website with a new one-page site. It shows what five of the skills change in a game, with the code before and after, and how to install the suite.
+- The old skill and install pages redirect: a skill's page goes to its folder on GitHub, and the others go to the home page.
+- The site's content is generated from the catalog and skill folders with `npm run content`, and CI fails when it is out of date.
+
 ## 2.1.0 - 2026-12-31
 
 ### Guidance

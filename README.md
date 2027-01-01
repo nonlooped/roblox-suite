@@ -7,15 +7,17 @@
 
 <p align="center">
   <a href="https://www.skills.sh/nonlooped/roblox-suite"><img src="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Froblox.nonlooped.xyz%2Fapi%2Fstats%2F&query=%24.installsLabel&label=installs&color=1A1714&logo=vercel&variant=branded" alt="Total skills.sh installs across all 17 skills"></a>
-  <a href="https://roblox.nonlooped.xyz/skills/"><img src="https://shieldcn.dev/badge/Sources-77_official_docs-1A1714.svg?logo=ri:GoBook&variant=branded" alt="77 official docs"></a>
+  <a href="#verified-against-official-docs"><img src="https://shieldcn.dev/badge/Sources-77_official_docs-1A1714.svg?logo=ri:GoBook&variant=branded" alt="77 official docs"></a>
   <a href="https://create.roblox.com/docs/luau"><img src="https://shieldcn.dev/badge/Luau-Vanilla_Engine-1A1714.svg?logo=luau&variant=branded" alt="Vanilla Roblox Engine Luau"></a>
   <a href="LICENSE"><img src="https://shieldcn.dev/badge/License-MIT-1A1714.svg?logo=ri:GoLaw&variant=branded" alt="MIT License"></a>
 </p>
 
 <p align="center">
-  <a href="https://roblox.nonlooped.xyz/skills/"><strong>Browse all 17 skills</strong></a>
+  <a href="https://roblox.nonlooped.xyz/"><strong>Website</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://roblox.nonlooped.xyz/install/">Install guide</a>
+  <a href="#all-17-skills">All 17 skills</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#install-in-one-command">Install</a>
   &nbsp;&middot;&nbsp;
   <a href="https://www.skills.sh/nonlooped/roblox-suite">skills.sh</a>
   &nbsp;&middot;&nbsp;
@@ -185,8 +187,6 @@ edit   ServerScriptService/PlayerData.server.luau
 
 ## All 17 skills
 
-Browse interactive search, example prompts, and dated official sources at [roblox.nonlooped.xyz/skills](https://roblox.nonlooped.xyz/skills/).
-
 | Area | Skill | What it covers |
 | --- | --- | --- |
 | **Core** | [`roblox`](roblox/SKILL.md) | Routing hub: server authority, architecture, and automatic specialist selection |
@@ -209,7 +209,7 @@ Browse interactive search, example prompts, and dated official sources at [roblo
 
 ## Verified against official docs
 
-- **77 official sources with check dates:** Every [skill page](https://roblox.nonlooped.xyz/skills/) cites the Roblox Creator Hub, Engine API Reference, or Rojo v7 docs used to review it. A weekly GitHub Actions monitor tracks `Roblox/creator-docs` for upstream changes and opens a review issue instead of auto-rewriting guidance.
+- **77 official sources with check dates:** Every skill in [`catalog.json`](catalog.json) cites the Roblox Creator Hub, Engine API Reference, or Rojo v7 docs used to review it. A weekly GitHub Actions monitor tracks `Roblox/creator-docs` for upstream changes and opens a review issue instead of auto-rewriting guidance.
 - **5 reviewed `--!strict` Luau helper modules:** The high-risk domains ship starter modules ([`SafeDataStore.luau`](roblox-datastores/scripts/SafeDataStore.luau), [`RateLimiter.luau`](roblox-networking/scripts/RateLimiter.luau), [`PassPurchaseHelper.luau`](roblox-gamepasses/scripts/PassPurchaseHelper.luau), [`TeleportHelper.luau`](roblox-teleport/scripts/TeleportHelper.luau), [`OpenCloudRequest.luau`](roblox-open-cloud/scripts/OpenCloudRequest.luau)) checked in CI with `stylua`, `selene`, `rojo build`, `luau-lsp` against vendored Roblox engine types, and headless Lune behavioral tests. Adapt and test them in a dedicated test experience before production use.
 - **Explicit caveats, not hype:** Skills keep agents off deprecated APIs and common failure modes, and `roblox-audit` flags high-risk bugs across Rojo repos or live Studio MCP places, but they do not replace reviewing and playtesting server code before publishing.
 

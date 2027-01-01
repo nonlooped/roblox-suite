@@ -1,0 +1,1938 @@
+{
+  "license": "MIT License",
+  "counts": {
+    "skills": 17,
+    "groups": 6,
+    "references": 60,
+    "modules": 5,
+    "testCases": 40,
+    "sources": 63
+  },
+  "groups": [
+    {
+      "id": "core",
+      "title": "Core",
+      "description": "Architecture, Luau fundamentals, and client-server communication.",
+      "skills": [
+        "roblox",
+        "roblox-core",
+        "roblox-networking"
+      ]
+    },
+    {
+      "id": "gameplay",
+      "title": "Gameplay",
+      "description": "Physics, NPC behavior, and player transfers between places.",
+      "skills": [
+        "roblox-physics",
+        "roblox-npcs",
+        "roblox-teleport"
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Presentation",
+      "description": "Interfaces, animation, visual effects, and audio.",
+      "skills": [
+        "roblox-user-interfaces",
+        "roblox-animation",
+        "roblox-vfx",
+        "roblox-audio"
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Systems",
+      "description": "Player data, purchases, and external automation.",
+      "skills": [
+        "roblox-datastores",
+        "roblox-gamepasses",
+        "roblox-open-cloud"
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Quality",
+      "description": "Testing, auditing, debugging, and performance profiling.",
+      "skills": [
+        "roblox-testing",
+        "roblox-audit"
+      ]
+    },
+    {
+      "id": "agent-workflows",
+      "title": "Agent Workflows",
+      "description": "Rojo projects and agent connections to Roblox Studio.",
+      "skills": [
+        "roblox-rojo",
+        "roblox-mcp"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "slug": "roblox",
+      "group": "core",
+      "hub": true,
+      "summary": "Plan architecture and choose specialist skills",
+      "title": "Roblox development hub: architecture and skill routing",
+      "overview": "Start here for architecture decisions and tasks that span several Roblox systems.",
+      "description": "Route Roblox Luau tasks to specialist skills. Use for multi-system architecture or broad Roblox requests spanning more than one domain.",
+      "covers": [
+        {
+          "text": "Architecture and server authority across Roblox systems.",
+          "sources": [
+            "https://create.roblox.com/docs/reference/engine"
+          ]
+        },
+        {
+          "text": "Routing to specialist skills by task.",
+          "sources": [
+            "https://create.roblox.com/docs/llms.txt"
+          ]
+        },
+        {
+          "text": "Cross-skill workflows for data, UI, animation, monetization, and networking.",
+          "sources": [
+            "https://create.roblox.com/docs/llms.txt",
+            "https://create.roblox.com/docs/reference/engine/llms.txt"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Docs index for agents (llms.txt)",
+          "url": "https://create.roblox.com/docs/llms.txt",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Engine API index for agents",
+          "url": "https://create.roblox.com/docs/reference/engine/llms.txt",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox/references/architecture-principles.md",
+          "title": "Roblox architecture principles",
+          "readWhen": "Choose authority boundaries, data flow, or project structure across systems",
+          "reviewedAt": "2026-12-31",
+          "lines": 65
+        },
+        {
+          "file": "roblox/references/cross-skill-integration.md",
+          "title": "Cross-skill integration patterns",
+          "readWhen": "Combine purchases with persistence, or animation with effects and UI",
+          "reviewedAt": "2026-12-31",
+          "lines": 37
+        }
+      ],
+      "modules": [],
+      "risk": "lower",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-core",
+      "group": "core",
+      "hub": false,
+      "summary": "Choose services, types, serialization, and script locations",
+      "title": "Roblox core services, Luau types, and RunContext",
+      "overview": "Choose services, serialize Luau data, and decide where scripts run in the client-server data model.",
+      "description": "Choose Roblox services, script locations, RunContext, Input Action System, ConfigService, Parallel Luau, and serialization rules. Use for core Luau runtime, streaming, or data-model questions.",
+      "covers": [
+        {
+          "text": "Service access with `game:GetService`, Luau types, and serialization rules.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/luau",
+            "https://create.roblox.com/docs/en-us/scripting/services"
+          ]
+        },
+        {
+          "text": "Script locations and execution contexts, including modern `BaseScript.RunContext`.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/scripting/locations"
+          ]
+        },
+        {
+          "text": "The client-server data model and alternatives to filesystem I/O at runtime.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/projects/client-server"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Luau",
+          "url": "https://create.roblox.com/docs/en-us/luau",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Script locations & contexts",
+          "url": "https://create.roblox.com/docs/en-us/scripting/locations",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Services",
+          "url": "https://create.roblox.com/docs/en-us/scripting/services",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Client-server model",
+          "url": "https://create.roblox.com/docs/en-us/projects/client-server",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-core/references/luau-data-types-and-serialization.md",
+          "title": "Luau data types and serialization rules",
+          "readWhen": "Choose data types or diagnose serialization failures",
+          "reviewedAt": "2026-12-31",
+          "lines": 103
+        },
+        {
+          "file": "roblox-core/references/script-locations-contexts-and-architecture.md",
+          "title": "Script locations, execution contexts, and architecture",
+          "readWhen": "Decide where scripts run or debug loading and replication",
+          "reviewedAt": "2026-12-31",
+          "lines": 90
+        },
+        {
+          "file": "roblox-core/references/services-catalog-and-usage.md",
+          "title": "Services catalog and usage patterns",
+          "readWhen": "Choose a service or load services and modules",
+          "reviewedAt": "2026-12-31",
+          "lines": 83
+        }
+      ],
+      "modules": [],
+      "risk": "medium",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-networking",
+      "group": "core",
+      "hub": false,
+      "summary": "Design remotes, validate client requests, and control replication",
+      "title": "Roblox networking: remotes, server authority, security",
+      "overview": "Define remotes, validate client requests, and keep shared gameplay decisions on the server.",
+      "description": "Design or audit Roblox client-server remotes, replication, network ownership, and Server Authority. Use when adding remotes, validating client input, limiting remote rates, or preventing client exploits.",
+      "covers": [
+        {
+          "text": "`RemoteEvent` and `RemoteFunction` vs bindable equivalents, plus `RunService` execution contexts.",
+          "sources": [
+            "https://create.roblox.com/docs/projects/client-server",
+            "https://create.roblox.com/docs/reference/engine"
+          ]
+        },
+        {
+          "text": "Server authority as the foundation: validation and rate limiting on every request.",
+          "sources": [
+            "https://create.roblox.com/docs/scripting/security/security-tactics"
+          ]
+        },
+        {
+          "text": "Common exploit vectors and capability-based access control.",
+          "sources": [
+            "https://create.roblox.com/docs/scripting/security/security-tactics"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Client-server model",
+          "url": "https://create.roblox.com/docs/projects/client-server",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Security tactics",
+          "url": "https://create.roblox.com/docs/scripting/security/security-tactics",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-networking/references/exploits-and-defenses.md",
+          "title": "Common exploits and defenses",
+          "readWhen": "Review movement exploits, remote abuse, asset backdoors, or data exposure",
+          "reviewedAt": "2026-12-10",
+          "lines": 51
+        },
+        {
+          "file": "roblox-networking/references/remote-and-bindable-patterns.md",
+          "title": "Remote and bindable patterns",
+          "readWhen": "Choose events versus functions or define communication payloads",
+          "reviewedAt": "2026-12-10",
+          "lines": 107
+        },
+        {
+          "file": "roblox-networking/references/server-authority-and-validation.md",
+          "title": "Server authority and validation",
+          "readWhen": "Validate remote arguments, enforce cooldowns, or review client prediction",
+          "reviewedAt": "2026-12-10",
+          "lines": 108
+        }
+      ],
+      "modules": [
+        {
+          "name": "RateLimiter",
+          "file": "roblox-networking/scripts/RateLimiter.luau",
+          "lines": 213,
+          "strict": true,
+          "testCases": 6
+        }
+      ],
+      "risk": "critical",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-physics",
+      "group": "gameplay",
+      "hub": false,
+      "summary": "Build mechanisms, choose constraints, and assign physics ownership",
+      "title": "Roblox physics: assemblies, constraints, network ownership",
+      "overview": "Build assemblies and mechanisms with mechanical or mover constraints. Configure collisions, ownership, and simulation performance.",
+      "description": "Build or debug Roblox mechanisms, vehicles, assemblies, constraints, spatial queries, and physics ownership. Use for constraints, ControllerManager, shapecasts, collisions, and simulation performance.",
+      "covers": [
+        {
+          "text": "Assemblies, root parts, anchoring, and `WeldConstraint` vs `RigidConstraint`.",
+          "sources": [
+            "https://create.roblox.com/docs/physics",
+            "https://create.roblox.com/docs/reference/engine"
+          ]
+        },
+        {
+          "text": "Mechanical and mover constraints, the modern replacements for deprecated BodyMovers.",
+          "sources": [
+            "https://create.roblox.com/docs/physics/mechanical-constraints",
+            "https://create.roblox.com/docs/physics/mover-constraints"
+          ]
+        },
+        {
+          "text": "Network ownership for vehicles, the sleep system, and adaptive timestepping.",
+          "sources": [
+            "https://create.roblox.com/docs/physics",
+            "https://create.roblox.com/docs/physics/network-ownership"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Physics",
+          "url": "https://create.roblox.com/docs/physics",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Mechanical constraints",
+          "url": "https://create.roblox.com/docs/physics/mechanical-constraints",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Mover constraints",
+          "url": "https://create.roblox.com/docs/physics/mover-constraints",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Network ownership",
+          "url": "https://create.roblox.com/docs/physics/network-ownership",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Per-world collision groups",
+          "url": "https://create.roblox.com/docs/reference/engine/classes/WorldRoot",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-physics/references/collisions-and-filtering.md",
+          "title": "Collisions and filtering",
+          "readWhen": "Configure collision groups, touch events, or spatial query filters",
+          "reviewedAt": "2026-09-19",
+          "lines": 74
+        },
+        {
+          "file": "roblox-physics/references/mechanical-constraints.md",
+          "title": "Mechanical constraints",
+          "readWhen": "Connect parts with hinges, springs, ropes, or other mechanical constraints",
+          "reviewedAt": "2026-12-31",
+          "lines": 142
+        },
+        {
+          "file": "roblox-physics/references/mover-constraints.md",
+          "title": "Mover constraints",
+          "readWhen": "Apply forces or velocity targets, or migrate BodyMover code",
+          "reviewedAt": "2026-12-31",
+          "lines": 126
+        },
+        {
+          "file": "roblox-physics/references/network-ownership.md",
+          "title": "Network ownership",
+          "readWhen": "Assign physics simulation to the server or a player and debug ownership",
+          "reviewedAt": "2026-12-31",
+          "lines": 82
+        },
+        {
+          "file": "roblox-physics/references/units-and-physical-properties.md",
+          "title": "Units and physical properties",
+          "readWhen": "Tune mass, density, friction, force, or simulation stepping",
+          "reviewedAt": "2026-12-31",
+          "lines": 64
+        }
+      ],
+      "modules": [],
+      "risk": "medium",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-npcs",
+      "group": "gameplay",
+      "hub": false,
+      "summary": "Navigate NPCs, handle blocked paths, and build patrol or chase behavior",
+      "title": "Roblox NPCs: PathfindingService, AI patterns, patrol",
+      "overview": "Configure PathfindingService, modifiers, and links. Build patrol or chase behavior and manage the cost of many NPCs.",
+      "description": "Build or debug Roblox NPC navigation, PathfindingService, modifiers, links, and patrol or chase behavior. Use when NPCs navigate obstacles, stall on doors, or need scalable AI.",
+      "covers": [
+        {
+          "text": "`PathfindingService`, agent parameters, and blocked-path handling.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/characters/pathfinding"
+          ]
+        },
+        {
+          "text": "`PathfindingModifier` and `PathfindingLink`, with material and region costs.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/characters/pathfinding"
+          ]
+        },
+        {
+          "text": "State machines, behavior trees, and patrol or chase patterns at scale.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/characters/pathfinding",
+            "https://create.roblox.com/docs/en-us/workspace/streaming"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Pathfinding (characters)",
+          "url": "https://create.roblox.com/docs/en-us/characters/pathfinding",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Streaming (workspace)",
+          "url": "https://create.roblox.com/docs/en-us/workspace/streaming",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-npcs/references/modifiers-links-and-streaming.md",
+          "title": "Modifiers, links, and streaming",
+          "readWhen": "Route NPCs through special regions or handle streamed geometry",
+          "reviewedAt": "2026-12-31",
+          "lines": 112
+        },
+        {
+          "file": "roblox-npcs/references/npc-behavior-patterns.md",
+          "title": "NPC behavior patterns",
+          "readWhen": "Implement patrol, chase, combat, or state transitions",
+          "reviewedAt": "2026-12-31",
+          "lines": 144
+        },
+        {
+          "file": "roblox-npcs/references/pathfinding-service-details.md",
+          "title": "Pathfinding service details",
+          "readWhen": "Configure agents, compute paths, or handle blocked waypoints",
+          "reviewedAt": "2026-12-31",
+          "lines": 148
+        },
+        {
+          "file": "roblox-npcs/references/performance-and-scaling.md",
+          "title": "Performance and scaling",
+          "readWhen": "Reduce pathfinding and simulation cost as NPC counts grow",
+          "reviewedAt": "2026-12-31",
+          "lines": 72
+        }
+      ],
+      "modules": [],
+      "risk": "medium",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-teleport",
+      "group": "gameplay",
+      "hub": false,
+      "summary": "Move players between places, coordinate matchmaking, and hand off data",
+      "title": "Roblox TeleportService: TeleportAsync, reserved servers",
+      "overview": "Use TeleportAsync for player transfers, reserved servers, and matchmaking. Handle failures and keep authoritative data out of teleport payloads.",
+      "description": "Move Roblox players between places, public servers, or reserved servers. Use for TeleportAsync, GUID reserved-server routing, matchmaking, custom teleport loading screens, failure retries, and cross-place data handoff.",
+      "covers": [
+        {
+          "text": "The unified `TeleportAsync` API that replaces the deprecated teleport methods.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/projects/teleport",
+            "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportService"
+          ]
+        },
+        {
+          "text": "`TeleportOptions`, reserved servers, and `TeleportAsyncResult` error handling.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportService",
+            "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportOptions",
+            "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportAsyncResult"
+          ]
+        },
+        {
+          "text": "Multi-place architecture, DataStore handoffs, and matchmaking patterns.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/projects/teleport"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Teleport",
+          "url": "https://create.roblox.com/docs/en-us/projects/teleport",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "TeleportService",
+          "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportService",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "TeleportOptions",
+          "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportOptions",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "TeleportAsyncResult",
+          "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TeleportAsyncResult",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-teleport/references/matchmaking.md",
+          "title": "Matchmaking patterns",
+          "readWhen": "Coordinate lobbies, reserved servers, allocation races, or player-data handoff",
+          "reviewedAt": "2026-11-16",
+          "lines": 197
+        },
+        {
+          "file": "roblox-teleport/references/teleport-options.md",
+          "title": "TeleportOptions and TeleportAsyncResult",
+          "readWhen": "Select a destination server or inspect a teleport result",
+          "reviewedAt": "2026-11-16",
+          "lines": 85
+        }
+      ],
+      "modules": [
+        {
+          "name": "TeleportHelper",
+          "file": "roblox-teleport/scripts/TeleportHelper.luau",
+          "lines": 299,
+          "strict": true,
+          "testCases": 8
+        }
+      ],
+      "risk": "critical",
+      "changedAt": "2026-12-10",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-user-interfaces",
+      "group": "presentation",
+      "hub": false,
+      "summary": "Build responsive GUIs, handle input, and add UI effects",
+      "title": "Roblox UI: containers, responsive layouts, interaction",
+      "overview": "Choose GUI containers, build responsive layouts, handle input, and create particle effects in 2D UI.",
+      "description": "Build or debug Roblox HUDs, menus, UI StyleSheets/StyleQueries, and world-space GUIs. Use for GUI containers, responsive flex layouts, cross-device interaction, ViewportFrames, and 2D UI particles.",
+      "covers": [
+        {
+          "text": "GUI containers (`ScreenGui`, `SurfaceGui`, `BillboardGui`) and core UI building blocks.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/ui/in-experience-containers",
+            "https://create.roblox.com/docs/en-us/ui/on-screen-containers"
+          ]
+        },
+        {
+          "text": "Scale and offset responsive layouts tested across target screen sizes.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/ui/on-screen-containers"
+          ]
+        },
+        {
+          "text": "Native beta and scripted 2D particles, since 3D emitters do not render in `ViewportFrame`.",
+          "sources": [
+            "https://create.roblox.com/docs/reference/engine",
+            "https://create.roblox.com/docs/en-us/ui/2D-particle-emitters"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "In-experience containers",
+          "url": "https://create.roblox.com/docs/en-us/ui/in-experience-containers",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "On-screen containers",
+          "url": "https://create.roblox.com/docs/en-us/ui/on-screen-containers",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "UIGradient",
+          "url": "https://create.roblox.com/docs/reference/engine/classes/UIGradient",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "2D particle emitters (beta)",
+          "url": "https://create.roblox.com/docs/en-us/ui/2D-particle-emitters",
+          "checkedAt": "2026-12-31"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-user-interfaces/references/gui-containers.md",
+          "title": "GUI containers (ScreenGui, CanvasGroup, SurfaceGui, BillboardGui, ScrollingFrame, ViewportFrame)",
+          "readWhen": "Choose screen or world-space containers and configure layout behavior",
+          "reviewedAt": "2026-12-31",
+          "lines": 91
+        },
+        {
+          "file": "roblox-user-interfaces/references/particles-in-ui.md",
+          "title": "Particles and effects inside UI",
+          "readWhen": "Build 2D particle effects or combine UI with 3D previews",
+          "reviewedAt": "2026-12-31",
+          "lines": 77
+        }
+      ],
+      "modules": [],
+      "risk": "lower",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-animation",
+      "group": "presentation",
+      "hub": false,
+      "summary": "Animate rigs, configure IK, tween properties, and time marker events",
+      "title": "Roblox animation: Animator, IK, TweenService, markers",
+      "overview": "Play and blend animation tracks, configure IK, and synchronize UI or world effects with animation markers.",
+      "description": "Animate Roblox rigs, configure IKControl, tween UI/3D properties, and sync animation markers. Use for Animator tracks, priorities, blending, CurveAnimation, IK, or TweenService.",
+      "covers": [
+        {
+          "text": "`Animator`-based loading with proper track lifecycles and marker-driven gameplay.",
+          "sources": [
+            "https://create.roblox.com/docs/animation"
+          ]
+        },
+        {
+          "text": "`IKControl` for procedural posing, plus `CurveAnimation` vs `KeyframeSequence`.",
+          "sources": [
+            "https://create.roblox.com/docs/animation/inverse-kinematics",
+            "https://create.roblox.com/docs/reference/engine"
+          ]
+        },
+        {
+          "text": "`TweenService` for UI and 3D motion, sequences, chaining, and typewriter effects.",
+          "sources": [
+            "https://create.roblox.com/docs/ui/animation"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Animation",
+          "url": "https://create.roblox.com/docs/animation",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Inverse kinematics",
+          "url": "https://create.roblox.com/docs/animation/inverse-kinematics",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "UI animation",
+          "url": "https://create.roblox.com/docs/ui/animation",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-animation/references/3d-animations.md",
+          "title": "3D animations (rigs, animator, tracks, IK, editor)",
+          "readWhen": "Author or load rig animations, blend tracks, or configure IK",
+          "reviewedAt": "2026-12-31",
+          "lines": 221
+        },
+        {
+          "file": "roblox-animation/references/integration-and-events.md",
+          "title": "Integration, events, priorities, and cross-system patterns",
+          "readWhen": "Synchronize animation markers with gameplay, effects, audio, or UI",
+          "reviewedAt": "2026-12-31",
+          "lines": 93
+        },
+        {
+          "file": "roblox-animation/references/ui-tweens-and-sequences.md",
+          "title": "UI tweens and animation sequences",
+          "readWhen": "Tween UI properties, chain transitions, or reveal text",
+          "reviewedAt": "2026-12-31",
+          "lines": 163
+        }
+      ],
+      "modules": [],
+      "risk": "lower",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-vfx",
+      "group": "presentation",
+      "hub": false,
+      "summary": "Build particles, flipbooks, beams, trails, and highlights",
+      "title": "Roblox VFX: ParticleEmitter, Beam, Trail, performance",
+      "overview": "Tune emitters, animated textures, beams, and trails while managing overdraw and device limits.",
+      "description": "Build and optimize Roblox 3D visual effects. Use for ParticleEmitter, flipbooks, Beam, Trail, Highlight, one-shot bursts, and mobile fill-rate budgets.",
+      "covers": [
+        {
+          "text": "`ParticleEmitter` properties, sequences, shapes, and flipbooks.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/effects/particle-emitters"
+          ]
+        },
+        {
+          "text": "`Beam`, `Trail`, and `Highlight`, plus one-shot vs continuous emission.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/effects/particle-emitters",
+            "https://create.roblox.com/docs/reference/engine"
+          ]
+        },
+        {
+          "text": "LOD-aware patterns that degrade gracefully on low-end devices.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/effects/particle-emitters"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Particle emitters",
+          "url": "https://create.roblox.com/docs/en-us/effects/particle-emitters",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-vfx/references/particle-emitter-properties.md",
+          "title": "Particle emitter properties reference",
+          "readWhen": "Tune particle appearance, motion, emission, or rendering cost",
+          "reviewedAt": "2026-12-31",
+          "lines": 105
+        },
+        {
+          "file": "roblox-vfx/references/shapes-flipbooks-and-advanced.md",
+          "title": "Shapes, flipbooks, and advanced particle techniques",
+          "readWhen": "Configure emitter shapes, animated textures, bursts, or distance culling",
+          "reviewedAt": "2026-12-31",
+          "lines": 109
+        }
+      ],
+      "modules": [],
+      "risk": "lower",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-audio",
+      "group": "presentation",
+      "hub": false,
+      "summary": "Build audio graphs, mix effects, and migrate legacy Sound code",
+      "title": "Roblox audio: modern graph, legacy Sound, 3D, effects",
+      "overview": "Build audio graphs for music, spatial sound, and voice. Includes effects, asset permissions, and legacy Sound migration.",
+      "description": "Build or debug Roblox audio graphs, 3D spatial audio, effects, TTS/STT, and legacy Sound migration. Use for AudioPlayer, AudioEmitter, AudioListener, Wire, AudioFader, or asset permissions.",
+      "covers": [
+        {
+          "text": "The modular audio graph: `AudioPlayer`, `AudioEmitter`, `Wire`, text-to-speech, and speech-to-text.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/audio/objects"
+          ]
+        },
+        {
+          "text": "Legacy `Sound` and `SoundGroup`: discouraged for new work, and when to keep them.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/audio/objects",
+            "https://create.roblox.com/docs/en-us/reference/engine/classes/Sound"
+          ]
+        },
+        {
+          "text": "2D vs 3D audio, effect chains, and mobile performance caps.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/audio/objects",
+            "https://create.roblox.com/docs/en-us/audio/effects"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Audio objects",
+          "url": "https://create.roblox.com/docs/en-us/audio/objects",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Audio effects",
+          "url": "https://create.roblox.com/docs/en-us/audio/effects",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Sound (legacy) class",
+          "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/Sound",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/en-us/reference/engine",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-audio/references/audio-effects.md",
+          "title": "Audio effects reference",
+          "readWhen": "Route effects, mix audio buses, duck music, or tune attenuation",
+          "reviewedAt": "2026-12-10",
+          "lines": 142
+        },
+        {
+          "file": "roblox-audio/references/audio-graph-vs-sound.md",
+          "title": "Audio graph vs legacy Sound",
+          "readWhen": "Choose an audio system or migrate legacy Sound code",
+          "reviewedAt": "2026-12-10",
+          "lines": 84
+        }
+      ],
+      "modules": [],
+      "risk": "lower",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-datastores",
+      "group": "systems",
+      "hub": false,
+      "summary": "Save player data, handle concurrent writes, and recover versions",
+      "title": "Roblox DataStores: safe saves, versioning, quotas",
+      "overview": "Save player data with guidance on concurrent writes, uncertain outcomes, version recovery, and request budgets.",
+      "description": "Implement or debug Roblox persistence and cross-server ephemeral state. Use for DataStoreService, MemoryStoreService, OrderedDataStore, UpdateAsync concurrency, session locking, version recovery, and quotas.",
+      "covers": [
+        {
+          "text": "Decision tree for `DataStore`, `OrderedDataStore`, and `MemoryStoreService`.",
+          "sources": [
+            "https://create.roblox.com/docs/cloud-services/data-stores"
+          ]
+        },
+        {
+          "text": "`UpdateAsync` with a pure transform for contended values, plus hourly versioning for recovery.",
+          "sources": [
+            "https://create.roblox.com/docs/cloud-services/data-stores",
+            "https://create.roblox.com/docs/cloud-services/data-stores/versioning-listing-and-caching"
+          ]
+        },
+        {
+          "text": "Error codes, quotas, and throttling strategies that prevent data loss.",
+          "sources": [
+            "https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits",
+            "https://create.roblox.com/docs/cloud-services/data-stores/best-practices"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Data stores",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Versioning, listing & caching",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores/versioning-listing-and-caching",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Error codes & limits",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Best practices",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-datastores/references/best-practices-and-gotchas.md",
+          "title": "Best practices and common gotchas",
+          "readWhen": "Design player profiles, session locking, saves, or deletion workflows",
+          "reviewedAt": "2026-10-17",
+          "lines": 110
+        },
+        {
+          "file": "roblox-datastores/references/core-operations-and-patterns.md",
+          "title": "Core operations and patterns",
+          "readWhen": "Implement reads, writes, transforms, or error recovery",
+          "reviewedAt": "2026-12-31",
+          "lines": 127
+        },
+        {
+          "file": "roblox-datastores/references/limits-quotas-throttling-error-codes.md",
+          "title": "Limits, quotas, throttling, and error codes",
+          "readWhen": "Diagnose throttling, inspect budgets, or plan request and storage usage",
+          "reviewedAt": "2026-10-17",
+          "lines": 234
+        },
+        {
+          "file": "roblox-datastores/references/types-of-datastores.md",
+          "title": "Types of data stores",
+          "readWhen": "Choose standard, ordered, or temporary storage and organize keys",
+          "reviewedAt": "2026-12-31",
+          "lines": 90
+        },
+        {
+          "file": "roblox-datastores/references/versioning-metadata-recovery.md",
+          "title": "Versioning, metadata, and recovery",
+          "readWhen": "Inspect versions, preserve metadata, or recover data after an incident",
+          "reviewedAt": "2026-10-21",
+          "lines": 155
+        }
+      ],
+      "modules": [
+        {
+          "name": "SafeDataStore",
+          "file": "roblox-datastores/scripts/SafeDataStore.luau",
+          "lines": 509,
+          "strict": true,
+          "testCases": 9
+        }
+      ],
+      "risk": "critical",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-gamepasses",
+      "group": "systems",
+      "hub": false,
+      "summary": "Handle passes, products, subscriptions, transfers, and purchase policy",
+      "title": "Roblox monetization: game passes, products, subscriptions",
+      "overview": "Prompt purchases, verify ownership, and grant benefits on the server. Includes receipt handling, subscriptions, and dated policy guidance.",
+      "description": "Implement Roblox game passes, developer products, subscriptions, Robux transfers, and PolicyService checks. Use for purchase prompts, ProcessReceipt idempotency, free-trial ownership checks, or monetization policy.",
+      "covers": [
+        {
+          "text": "Game passes, developer products (`ProcessReceipt`), and subscriptions.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/production/monetization/passes"
+          ]
+        },
+        {
+          "text": "Server-authoritative pass granting that separates trial access from paid ownership.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/production/monetization/passes"
+          ]
+        },
+        {
+          "text": "Policy changes, including cross-experience sales restrictions and the move to Creator Rewards.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/creator-rewards",
+            "https://create.roblox.com/docs/en-us/production/monetization/robux-transfers"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Passes (monetization)",
+          "url": "https://create.roblox.com/docs/en-us/production/monetization/passes",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Creator Rewards",
+          "url": "https://create.roblox.com/docs/en-us/creator-rewards",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Robux transfers",
+          "url": "https://create.roblox.com/docs/en-us/production/monetization/robux-transfers",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-gamepasses/references/creation-and-setup.md",
+          "title": "Creation and setup of game passes",
+          "readWhen": "Create a pass, find its asset ID, or configure sales and test access",
+          "reviewedAt": "2026-12-10",
+          "lines": 78
+        },
+        {
+          "file": "roblox-gamepasses/references/policyservice.md",
+          "title": "PolicyService reference",
+          "readWhen": "Gate a feature using per-player monetization or content restrictions",
+          "reviewedAt": "2026-12-10",
+          "lines": 156
+        },
+        {
+          "file": "roblox-gamepasses/references/purchase-flow-and-granting.md",
+          "title": "Purchase flow and server granting",
+          "readWhen": "Implement pass purchase prompts, ownership checks, and server grants",
+          "reviewedAt": "2026-11-20",
+          "lines": 56
+        },
+        {
+          "file": "roblox-gamepasses/references/rules-policies-and-security.md",
+          "title": "Rules, policies, and security for game passes",
+          "readWhen": "Review monetization restrictions, paid random items, or purchase security",
+          "reviewedAt": "2026-10-17",
+          "lines": 81
+        },
+        {
+          "file": "roblox-gamepasses/references/subscriptions.md",
+          "title": "Subscriptions",
+          "readWhen": "Create recurring benefits or handle subscription status and renewals",
+          "reviewedAt": "2026-12-10",
+          "lines": 229
+        }
+      ],
+      "modules": [
+        {
+          "name": "PassPurchaseHelper",
+          "file": "roblox-gamepasses/scripts/PassPurchaseHelper.luau",
+          "lines": 263,
+          "strict": true,
+          "testCases": 9
+        }
+      ],
+      "risk": "critical",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-open-cloud",
+      "group": "systems",
+      "hub": false,
+      "summary": "Automate Roblox resources through REST APIs or supported HttpService calls",
+      "title": "Roblox Open Cloud: REST APIs, keys, in-experience calls",
+      "overview": "Use REST APIs for external automation or supported in-experience calls. Covers authentication, scopes, secrets, and retries.",
+      "description": "Use Roblox Open Cloud REST APIs externally or via in-experience HttpService. Use for API keys, OAuth 2.0, Secrets Store, webhooks, rate limits, and choosing REST versus engine APIs.",
+      "covers": [
+        {
+          "text": "REST APIs for data stores, assets, universes, and more, from external services or in-experience via `HttpService`.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/cloud",
+            "https://create.roblox.com/docs/en-us/cloud-services/http-service"
+          ]
+        },
+        {
+          "text": "API keys, OAuth 2.0, least-privilege scopes, and the 60-day key auto-expiry rule.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/cloud/auth/api-keys",
+            "https://create.roblox.com/docs/cloud/auth/oauth2-overview"
+          ]
+        },
+        {
+          "text": "Secrets Store and `HttpService:GetSecret` so keys never sit in scripts.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/cloud-services/secrets"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Open Cloud",
+          "url": "https://create.roblox.com/docs/en-us/cloud",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "API keys",
+          "url": "https://create.roblox.com/docs/en-us/cloud/auth/api-keys",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "OAuth 2.0 overview",
+          "url": "https://create.roblox.com/docs/cloud/auth/oauth2-overview",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "HttpService (in-experience)",
+          "url": "https://create.roblox.com/docs/en-us/cloud-services/http-service",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Secrets",
+          "url": "https://create.roblox.com/docs/en-us/cloud-services/secrets",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Rate limits",
+          "url": "https://create.roblox.com/docs/en-us/cloud/reference/rate-limits",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Data store error codes & limits (v2 shared budgets)",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Open Cloud Data Stores throttling (legacy v1)",
+          "url": "https://create.roblox.com/docs/cloud/guides/data-stores/throttling",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-open-cloud/references/auth-and-keys.md",
+          "title": "Open Cloud authentication and keys",
+          "readWhen": "Configure API keys, OAuth, scopes, or key rotation",
+          "reviewedAt": "2026-12-10",
+          "lines": 123
+        },
+        {
+          "file": "roblox-open-cloud/references/calling-from-in-experience.md",
+          "title": "Calling Open Cloud from in-experience",
+          "readWhen": "Call supported Open Cloud endpoints through HttpService and handle retries",
+          "reviewedAt": "2026-12-10",
+          "lines": 105
+        }
+      ],
+      "modules": [
+        {
+          "name": "OpenCloudRequest",
+          "file": "roblox-open-cloud/scripts/OpenCloudRequest.luau",
+          "lines": 203,
+          "strict": true,
+          "testCases": 8
+        }
+      ],
+      "risk": "critical",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-testing",
+      "group": "quality",
+      "hub": false,
+      "summary": "Reproduce bugs, write tests, and profile performance",
+      "title": "Roblox testing: TestService, MicroProfiler, debugging",
+      "overview": "Reproduce failures, inspect runtime state, and profile CPU, GPU, and memory costs with Roblox debugging tools.",
+      "description": "Test, debug, or profile Roblox experiences. Use for TestService, Studio debugging, network simulation, MicroProfiler, Scene Analysis, Script Profiler, memory leaks, or optional Lune/Jest-Lua CI.",
+      "covers": [
+        {
+          "text": "Developer Console, Team Test collaborator logs, and Output discipline.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/studio/developer-console",
+            "https://create.roblox.com/docs/en-us/studio/testing-modes"
+          ]
+        },
+        {
+          "text": "MicroProfiler, Scene Analysis, and the Script Profiler.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/performance-optimization/microprofiler",
+            "https://create.roblox.com/docs/en-us/performance-optimization/scene-analysis",
+            "https://create.roblox.com/docs/en-us/studio/optimization/scriptprofiler"
+          ]
+        },
+        {
+          "text": "Studio `TestService` patterns, memory diagnostics, and optional Jest-Lua or Lune CI.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/studio/developer-console",
+            "https://create.roblox.com/docs/en-us/reference/engine/classes/TestService"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "MicroProfiler",
+          "url": "https://create.roblox.com/docs/en-us/performance-optimization/microprofiler",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Scene Analysis",
+          "url": "https://create.roblox.com/docs/en-us/performance-optimization/scene-analysis",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Developer Console",
+          "url": "https://create.roblox.com/docs/en-us/studio/developer-console",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Script Profiler",
+          "url": "https://create.roblox.com/docs/en-us/studio/optimization/scriptprofiler",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Studio Network Simulator",
+          "url": "https://create.roblox.com/docs/studio/network-simulator",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Studio testing modes",
+          "url": "https://create.roblox.com/docs/en-us/studio/testing-modes",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "TestService",
+          "url": "https://create.roblox.com/docs/en-us/reference/engine/classes/TestService",
+          "checkedAt": "2026-12-10"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-testing/references/common-bugs-and-fixes.md",
+          "title": "Common bugs and fixes",
+          "readWhen": "Trace a symptom to likely causes and a focused fix",
+          "reviewedAt": "2026-12-31",
+          "lines": 182
+        },
+        {
+          "file": "roblox-testing/references/debugging-tools.md",
+          "title": "Debugging tools",
+          "readWhen": "Inspect logs, breakpoints, stack traces, or runtime state",
+          "reviewedAt": "2026-12-31",
+          "lines": 137
+        },
+        {
+          "file": "roblox-testing/references/network-simulation.md",
+          "title": "Studio network simulation",
+          "readWhen": "Reproduce latency, jitter, or packet-loss problems in Studio",
+          "reviewedAt": "2026-09-19",
+          "lines": 21
+        },
+        {
+          "file": "roblox-testing/references/performance-profiling.md",
+          "title": "Performance profiling",
+          "readWhen": "Find CPU, GPU, memory, or load-time bottlenecks",
+          "reviewedAt": "2026-12-31",
+          "lines": 96
+        },
+        {
+          "file": "roblox-testing/references/testing-patterns.md",
+          "title": "Testing patterns",
+          "readWhen": "Write unit tests, mock dependencies, or test client-server flows",
+          "reviewedAt": "2026-12-10",
+          "lines": 67
+        }
+      ],
+      "modules": [],
+      "risk": "medium",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-audit",
+      "group": "quality",
+      "hub": false,
+      "summary": "Audit places and repos for exploits, data loss, leaks, and bad APIs",
+      "title": "Roblox audit: security, monetization, persistence, and leaks",
+      "overview": "Run structured security, monetization, DataStore, teleport, leak, and Engine API audits across Rojo repositories or live Studio MCP places.",
+      "description": "Audit vanilla Roblox projects (Rojo repos or live Studio places over MCP) for security exploits, monetization bugs, DataStore or teleport races, leaks, and bad Engine APIs. Use for security reviews, pre-launch audits, or exploit investigations.",
+      "covers": [
+        {
+          "text": "Remote trust, backdoor detection, secrets hygiene, and monetization exploit audits.",
+          "sources": [
+            "https://create.roblox.com/docs/scripting/security/security-tactics",
+            "https://create.roblox.com/docs/en-us/production/monetization/developer-products"
+          ]
+        },
+        {
+          "text": "DataStore lifecycles, session locking, teleport handoffs, and cross-server race audits.",
+          "sources": [
+            "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+            "https://create.roblox.com/docs/en-us/projects/teleport"
+          ]
+        },
+        {
+          "text": "Memory and connection leak detection, plus deprecated or nonexistent Engine API scans.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/performance-optimization/identify",
+            "https://create.roblox.com/docs/reference/engine"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Security tactics",
+          "url": "https://create.roblox.com/docs/scripting/security/security-tactics",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Developer products",
+          "url": "https://create.roblox.com/docs/en-us/production/monetization/developer-products",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Data stores best practices",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Teleport",
+          "url": "https://create.roblox.com/docs/en-us/projects/teleport",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Identify performance issues",
+          "url": "https://create.roblox.com/docs/en-us/performance-optimization/identify",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Engine API Reference",
+          "url": "https://create.roblox.com/docs/reference/engine",
+          "checkedAt": "2026-12-10"
+        },
+        {
+          "label": "Studio MCP",
+          "url": "https://create.roblox.com/docs/en-us/studio/mcp",
+          "checkedAt": "2026-12-31"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-audit/references/datastore-and-session-bugs.md",
+          "title": "DataStore, session, and concurrency bugs",
+          "readWhen": "Audit player data loading and saving, session locking, item duplication, or shutdown saves",
+          "reviewedAt": "2026-12-10",
+          "lines": 83
+        },
+        {
+          "file": "roblox-audit/references/deprecated-and-hallucinated-apis.md",
+          "title": "Deprecated and hallucinated Engine APIs",
+          "readWhen": "Check code for deprecated, legacy, or nonexistent Engine APIs",
+          "reviewedAt": "2026-12-10",
+          "lines": 127
+        },
+        {
+          "file": "roblox-audit/references/inventory-and-scoping.md",
+          "title": "Inventory and scoping",
+          "readWhen": "Map a Rojo repository or live Studio place before auditing it",
+          "reviewedAt": "2026-12-10",
+          "lines": 79
+        },
+        {
+          "file": "roblox-audit/references/monetization-exploits.md",
+          "title": "Monetization exploits and purchase bugs",
+          "readWhen": "Audit ProcessReceipt, pass and subscription checks, purchase remotes, or paid random items",
+          "reviewedAt": "2026-12-10",
+          "lines": 87
+        },
+        {
+          "file": "roblox-audit/references/performance-and-memory.md",
+          "title": "Performance and memory leaks",
+          "readWhen": "Audit connection leaks, per-frame work, replication load, or memory growth",
+          "reviewedAt": "2026-12-10",
+          "lines": 79
+        },
+        {
+          "file": "roblox-audit/references/remote-and-backdoor-security.md",
+          "title": "Remote, trust, and backdoor security",
+          "readWhen": "Audit remotes, client trust, admin commands, secrets, or backdoors in third-party code",
+          "reviewedAt": "2026-12-10",
+          "lines": 106
+        },
+        {
+          "file": "roblox-audit/references/teleport-and-cross-server.md",
+          "title": "Teleport and cross-server bugs",
+          "readWhen": "Audit teleports, reserved servers, teleport or join data, or cross-server messaging",
+          "reviewedAt": "2026-12-10",
+          "lines": 56
+        }
+      ],
+      "modules": [],
+      "risk": "critical",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-rojo",
+      "group": "agent-workflows",
+      "hub": false,
+      "summary": "Set up filesystem projects, sync with Studio, build, and export places",
+      "title": "Rojo: filesystem projects, live sync, build",
+      "overview": "Set up Rojo 7 projects, map files to instances, sync with Studio, and export places with syncback.",
+      "description": "Set up or troubleshoot Rojo 7 filesystem projects, live sync, builds, sourcemaps, and syncback. Use when working with default.project.json, rojo CLI commands, or external editor sync.",
+      "covers": [
+        {
+          "text": "Installing the CLI and Studio plugin (Rokit, GitHub, or Cargo) and connecting with `rojo serve`.",
+          "sources": [
+            "https://rojo.space/docs/v7/",
+            "https://rojo.space/docs/v7/getting-started/installation/"
+          ]
+        },
+        {
+          "text": "Project format, file-to-instance mapping (`.server.luau`, `.client.luau`, and modules), and meta files.",
+          "sources": [
+            "https://rojo.space/docs/v7/project-format/"
+          ]
+        },
+        {
+          "text": "Using `rojo build`, `upload`, `sourcemap`, and `syncback`, plus live-sync limits and two-way sync caveats.",
+          "sources": [
+            "https://rojo.space/docs/v7/",
+            "https://rojo.space/docs/v7/sync-details/",
+            "https://github.com/rojo-rbx/rojo/releases"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rojo docs (v7)",
+          "url": "https://rojo.space/docs/v7/",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Installation",
+          "url": "https://rojo.space/docs/v7/getting-started/installation/",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Project format",
+          "url": "https://rojo.space/docs/v7/project-format/",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Sync details",
+          "url": "https://rojo.space/docs/v7/sync-details/",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Rojo releases",
+          "url": "https://github.com/rojo-rbx/rojo/releases",
+          "checkedAt": "2026-12-31"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-rojo/references/installation-and-cli.md",
+          "title": "Installation and CLI",
+          "readWhen": "Install Rojo or choose CLI commands and flags",
+          "reviewedAt": "2026-12-31",
+          "lines": 144
+        },
+        {
+          "file": "roblox-rojo/references/project-format.md",
+          "title": "Project format",
+          "readWhen": "Write project trees, properties, paths, or nested projects",
+          "reviewedAt": "2026-12-31",
+          "lines": 186
+        },
+        {
+          "file": "roblox-rojo/references/sync-details.md",
+          "title": "Sync details",
+          "readWhen": "Map files to instances or diagnose changes that live sync cannot apply",
+          "reviewedAt": "2026-12-31",
+          "lines": 141
+        },
+        {
+          "file": "roblox-rojo/references/workflows-and-syncback.md",
+          "title": "Workflows and syncback",
+          "readWhen": "Port an existing place, export Studio changes, or build in CI",
+          "reviewedAt": "2026-12-31",
+          "lines": 137
+        }
+      ],
+      "modules": [],
+      "risk": "medium",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    },
+    {
+      "slug": "roblox-mcp",
+      "group": "agent-workflows",
+      "hub": false,
+      "summary": "Connect agents to Studio, inspect instances, edit scripts, and playtest",
+      "title": "Roblox Studio MCP: connect AI agents to Studio",
+      "overview": "Connect an AI client to Studio MCP to inspect instances, edit scripts, run Luau, and playtest. Includes Script Sync integration.",
+      "description": "Connect an AI client to Roblox Studio via the official Studio MCP server. Use for MCP setup, multi-Studio targeting, opening/saving places, execute_luau, playtesting, or Script Sync integration.",
+      "covers": [
+        {
+          "text": "Connecting AI agents to Roblox Studio via the official MCP server.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/studio/mcp"
+          ]
+        },
+        {
+          "text": "Reading and writing scripts, exploring the data model, running Luau, and capturing the viewport.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/studio/mcp"
+          ]
+        },
+        {
+          "text": "Combining Studio MCP with Script Sync for a file-based workflow.",
+          "sources": [
+            "https://create.roblox.com/docs/en-us/ai/coding-harness",
+            "https://create.roblox.com/docs/en-us/scripting/sync"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Studio MCP",
+          "url": "https://create.roblox.com/docs/en-us/studio/mcp",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Build with a coding harness",
+          "url": "https://create.roblox.com/docs/en-us/ai/coding-harness",
+          "checkedAt": "2026-12-31"
+        },
+        {
+          "label": "Script Sync",
+          "url": "https://create.roblox.com/docs/en-us/scripting/sync",
+          "checkedAt": "2026-12-31"
+        }
+      ],
+      "references": [
+        {
+          "file": "roblox-mcp/references/script-sync-integration.md",
+          "title": "Script Sync integration",
+          "readWhen": "Combine files on disk with Studio MCP edits and playtests",
+          "reviewedAt": "2026-12-31",
+          "lines": 118
+        },
+        {
+          "file": "roblox-mcp/references/security-and-troubleshooting.md",
+          "title": "Security and troubleshooting",
+          "readWhen": "Investigate MCP connection failures or review Studio access",
+          "reviewedAt": "2026-12-10",
+          "lines": 97
+        },
+        {
+          "file": "roblox-mcp/references/setup-and-connection.md",
+          "title": "Setup and connection",
+          "readWhen": "Enable Studio MCP and connect a client on Windows or macOS",
+          "reviewedAt": "2026-12-31",
+          "lines": 115
+        },
+        {
+          "file": "roblox-mcp/references/tool-reference.md",
+          "title": "MCP tool reference",
+          "readWhen": "Choose a Studio MCP tool and identify the target Studio instance",
+          "reviewedAt": "2026-12-10",
+          "lines": 86
+        }
+      ],
+      "modules": [],
+      "risk": "medium",
+      "changedAt": "2026-12-31",
+      "reviewedAt": "2026-12-10"
+    }
+  ],
+  "examples": [
+    {
+      "id": "game-pass",
+      "title": "A free trial is not a purchase",
+      "mistake": "UserOwnsGamePassAsync returns true during free trials too, so trial players get a permanent reward.",
+      "fix": "GetPassOwnershipAsync checks real ownership, so the reward is granted only when ownership.Owned is true.",
+      "skill": "roblox-gamepasses",
+      "file": "ServerScriptService/Passes.server.luau",
+      "sources": [
+        {
+          "label": "Passes",
+          "url": "https://create.roblox.com/docs/production/monetization/passes",
+          "checkedAt": "2027-01-02"
+        }
+      ],
+      "readme": "same",
+      "before": "local function onJoin(player: Player)\n    local ok, owns = pcall(function()\n        return MarketplaceService:UserOwnsGamePassAsync(player.UserId, PASS_ID)\n    end)\n    if ok and owns then\n        grantFounderBonus(player) -- kept forever\n    end\nend",
+      "after": "local function onJoin(player: Player)\n    local ok, ownership = pcall(function()\n        return MarketplaceService:GetPassOwnershipAsync(player, PASS_ID)\n    end)\n    if ok and ownership.Owned then\n        grantFounderBonus(player) -- kept forever\n    end\nend",
+      "diff": [
+        {
+          "kind": "same",
+          "text": "local function onJoin(player: Player)"
+        },
+        {
+          "kind": "removed",
+          "text": "    local ok, owns = pcall(function()"
+        },
+        {
+          "kind": "removed",
+          "text": "        return MarketplaceService:UserOwnsGamePassAsync(player.UserId, PASS_ID)"
+        },
+        {
+          "kind": "added",
+          "text": "    local ok, ownership = pcall(function()"
+        },
+        {
+          "kind": "added",
+          "text": "        return MarketplaceService:GetPassOwnershipAsync(player, PASS_ID)"
+        },
+        {
+          "kind": "same",
+          "text": "    end)"
+        },
+        {
+          "kind": "removed",
+          "text": "    if ok and owns then"
+        },
+        {
+          "kind": "added",
+          "text": "    if ok and ownership.Owned then"
+        },
+        {
+          "kind": "same",
+          "text": "        grantFounderBonus(player) -- kept forever"
+        },
+        {
+          "kind": "same",
+          "text": "    end"
+        },
+        {
+          "kind": "same",
+          "text": "end"
+        }
+      ]
+    },
+    {
+      "id": "shop-price",
+      "title": "The player picks the price",
+      "mistake": "The server trusts the price sent by the player's client, so a cheater can pass 0 or a negative number.",
+      "fix": "The server accepts only the item ID from the client and looks up the real price itself.",
+      "skill": "roblox-networking",
+      "file": "ServerScriptService/Shop.server.luau",
+      "sources": [
+        {
+          "label": "Client and server boundary",
+          "url": "https://create.roblox.com/docs/scripting/security/client-server-boundary",
+          "checkedAt": "2027-01-02"
+        }
+      ],
+      "readme": "same",
+      "before": "local function onBuy(player: Player, itemId, price)\n    if coins[player] >= price then\n        coins[player] -= price\n        giveItem(player, itemId)\n    end\nend\nBuyRemote.OnServerEvent:Connect(onBuy)",
+      "after": "local function onBuy(player: Player, itemId)\n    local item = Shop[itemId]\n    if not item then\n        return\n    end\n    if coins[player] >= item.price then\n        coins[player] -= item.price\n        giveItem(player, itemId)\n    end\nend\nBuyRemote.OnServerEvent:Connect(onBuy)",
+      "diff": [
+        {
+          "kind": "removed",
+          "text": "local function onBuy(player: Player, itemId, price)"
+        },
+        {
+          "kind": "removed",
+          "text": "    if coins[player] >= price then"
+        },
+        {
+          "kind": "removed",
+          "text": "        coins[player] -= price"
+        },
+        {
+          "kind": "added",
+          "text": "local function onBuy(player: Player, itemId)"
+        },
+        {
+          "kind": "added",
+          "text": "    local item = Shop[itemId]"
+        },
+        {
+          "kind": "added",
+          "text": "    if not item then"
+        },
+        {
+          "kind": "added",
+          "text": "        return"
+        },
+        {
+          "kind": "added",
+          "text": "    end"
+        },
+        {
+          "kind": "added",
+          "text": "    if coins[player] >= item.price then"
+        },
+        {
+          "kind": "added",
+          "text": "        coins[player] -= item.price"
+        },
+        {
+          "kind": "same",
+          "text": "        giveItem(player, itemId)"
+        },
+        {
+          "kind": "same",
+          "text": "    end"
+        },
+        {
+          "kind": "same",
+          "text": "end"
+        },
+        {
+          "kind": "same",
+          "text": "BuyRemote.OnServerEvent:Connect(onBuy)"
+        }
+      ]
+    },
+    {
+      "id": "save-coins",
+      "title": "Two servers save at once",
+      "mistake": "GetAsync and SetAsync run separately, so one server can overwrite what another just saved.",
+      "fix": "UpdateAsync updates the latest saved value in one step, wrapped in pcall in case the save fails.",
+      "skill": "roblox-datastores",
+      "file": "ServerScriptService/PlayerData.server.luau",
+      "sources": [
+        {
+          "label": "Data stores best practices",
+          "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+          "checkedAt": "2027-01-02"
+        }
+      ],
+      "readme": "corrected",
+      "before": "local function addCoins(player: Player, amount: number)\n    local key = \"player_\" .. player.UserId\n    local data = store:GetAsync(key) or {}\n    data.coins = (data.coins or 0) + amount\n    store:SetAsync(key, data)\nend",
+      "after": "local function addCoins(player: Player, amount: number)\n    local key = \"player_\" .. player.UserId\n    local ok, err = pcall(function()\n        store:UpdateAsync(key, function(data, keyInfo)\n            data = data or {}\n            data.coins = (data.coins or 0) + amount\n            return data, { player.UserId }, keyInfo and keyInfo:GetMetadata()\n        end)\n    end)\n    if not ok then\n        warn(\"Could not save coins:\", err)\n    end\nend",
+      "diff": [
+        {
+          "kind": "same",
+          "text": "local function addCoins(player: Player, amount: number)"
+        },
+        {
+          "kind": "same",
+          "text": "    local key = \"player_\" .. player.UserId"
+        },
+        {
+          "kind": "removed",
+          "text": "    local data = store:GetAsync(key) or {}"
+        },
+        {
+          "kind": "removed",
+          "text": "    data.coins = (data.coins or 0) + amount"
+        },
+        {
+          "kind": "removed",
+          "text": "    store:SetAsync(key, data)"
+        },
+        {
+          "kind": "added",
+          "text": "    local ok, err = pcall(function()"
+        },
+        {
+          "kind": "added",
+          "text": "        store:UpdateAsync(key, function(data, keyInfo)"
+        },
+        {
+          "kind": "added",
+          "text": "            data = data or {}"
+        },
+        {
+          "kind": "added",
+          "text": "            data.coins = (data.coins or 0) + amount"
+        },
+        {
+          "kind": "added",
+          "text": "            return data, { player.UserId }, keyInfo and keyInfo:GetMetadata()"
+        },
+        {
+          "kind": "added",
+          "text": "        end)"
+        },
+        {
+          "kind": "added",
+          "text": "    end)"
+        },
+        {
+          "kind": "added",
+          "text": "    if not ok then"
+        },
+        {
+          "kind": "added",
+          "text": "        warn(\"Could not save coins:\", err)"
+        },
+        {
+          "kind": "added",
+          "text": "    end"
+        },
+        {
+          "kind": "same",
+          "text": "end"
+        }
+      ]
+    },
+    {
+      "id": "reserved-server",
+      "title": "Old private server calls",
+      "mistake": "Calls ReserveServer and TeleportToPrivateServer, which Roblox deprecated, with no pcall for failed teleports.",
+      "fix": "Generates a server ID for TeleportOptions.ReservedServerId and calls TeleportAsync inside pcall.",
+      "skill": "roblox-teleport",
+      "file": "ServerScriptService/Matchmaking.server.luau",
+      "sources": [
+        {
+          "label": "TeleportOptions",
+          "url": "https://create.roblox.com/docs/reference/engine/classes/TeleportOptions",
+          "checkedAt": "2027-01-02"
+        }
+      ],
+      "readme": "corrected",
+      "before": "local TeleportService = game:GetService(\"TeleportService\")\n\nlocal function startMatch(party: { Player })\n    local code = TeleportService:ReserveServer(MATCH_PLACE_ID)\n    TeleportService:TeleportToPrivateServer(MATCH_PLACE_ID, code, party)\nend",
+      "after": "local HttpService = game:GetService(\"HttpService\")\nlocal TeleportService = game:GetService(\"TeleportService\")\n\nlocal function startMatch(party: { Player })\n    local options = Instance.new(\"TeleportOptions\")\n    options.ReservedServerId = HttpService:GenerateGUID(false)\n    local ok, err = pcall(function()\n        TeleportService:TeleportAsync(MATCH_PLACE_ID, party, options)\n    end)\n    if not ok then\n        warn(\"Could not teleport:\", err)\n    end\nend",
+      "diff": [
+        {
+          "kind": "added",
+          "text": "local HttpService = game:GetService(\"HttpService\")"
+        },
+        {
+          "kind": "same",
+          "text": "local TeleportService = game:GetService(\"TeleportService\")"
+        },
+        {
+          "kind": "same",
+          "text": ""
+        },
+        {
+          "kind": "same",
+          "text": "local function startMatch(party: { Player })"
+        },
+        {
+          "kind": "removed",
+          "text": "    local code = TeleportService:ReserveServer(MATCH_PLACE_ID)"
+        },
+        {
+          "kind": "removed",
+          "text": "    TeleportService:TeleportToPrivateServer(MATCH_PLACE_ID, code, party)"
+        },
+        {
+          "kind": "added",
+          "text": "    local options = Instance.new(\"TeleportOptions\")"
+        },
+        {
+          "kind": "added",
+          "text": "    options.ReservedServerId = HttpService:GenerateGUID(false)"
+        },
+        {
+          "kind": "added",
+          "text": "    local ok, err = pcall(function()"
+        },
+        {
+          "kind": "added",
+          "text": "        TeleportService:TeleportAsync(MATCH_PLACE_ID, party, options)"
+        },
+        {
+          "kind": "added",
+          "text": "    end)"
+        },
+        {
+          "kind": "added",
+          "text": "    if not ok then"
+        },
+        {
+          "kind": "added",
+          "text": "        warn(\"Could not teleport:\", err)"
+        },
+        {
+          "kind": "added",
+          "text": "    end"
+        },
+        {
+          "kind": "same",
+          "text": "end"
+        }
+      ]
+    },
+    {
+      "id": "animation",
+      "title": "Guessing when the sword lands",
+      "mistake": "Calls the deprecated Humanoid:LoadAnimation and guesses hit timing with a fixed task.wait.",
+      "fix": "Loads the track through Animator and listens for an animation marker named Hit.",
+      "skill": "roblox-animation",
+      "file": "StarterPlayerScripts/Sword.client.luau",
+      "sources": [
+        {
+          "label": "Animation events",
+          "url": "https://create.roblox.com/docs/animation/events",
+          "checkedAt": "2027-01-02"
+        }
+      ],
+      "readme": "corrected",
+      "before": "local humanoid = character:WaitForChild(\"Humanoid\")\nlocal track = humanoid:LoadAnimation(SWING)\ntrack:Play()\ntask.wait(0.35) -- the blade lands about now\nshowHit()",
+      "after": "local humanoid = character:WaitForChild(\"Humanoid\")\nlocal animator = humanoid:WaitForChild(\"Animator\")\nlocal track = animator:LoadAnimation(SWING)\ntrack:GetMarkerReachedSignal(\"Hit\"):Once(showHit)\ntrack:Play()",
+      "diff": [
+        {
+          "kind": "same",
+          "text": "local humanoid = character:WaitForChild(\"Humanoid\")"
+        },
+        {
+          "kind": "removed",
+          "text": "local track = humanoid:LoadAnimation(SWING)"
+        },
+        {
+          "kind": "added",
+          "text": "local animator = humanoid:WaitForChild(\"Animator\")"
+        },
+        {
+          "kind": "added",
+          "text": "local track = animator:LoadAnimation(SWING)"
+        },
+        {
+          "kind": "added",
+          "text": "track:GetMarkerReachedSignal(\"Hit\"):Once(showHit)"
+        },
+        {
+          "kind": "same",
+          "text": "track:Play()"
+        },
+        {
+          "kind": "removed",
+          "text": "task.wait(0.35) -- the blade lands about now"
+        },
+        {
+          "kind": "removed",
+          "text": "showHit()"
+        }
+      ]
+    }
+  ]
+}

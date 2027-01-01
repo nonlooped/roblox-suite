@@ -1,0 +1,103 @@
+[
+  {
+    "id": "game-pass",
+    "title": "A free trial is not a purchase",
+    "mistake": "UserOwnsGamePassAsync returns true during free trials too, so trial players get a permanent reward.",
+    "fix": "GetPassOwnershipAsync checks real ownership, so the reward is granted only when ownership.Owned is true.",
+    "skill": "roblox-gamepasses",
+    "file": "ServerScriptService/Passes.server.luau",
+    "sources": [
+      {
+        "label": "Passes",
+        "url": "https://create.roblox.com/docs/production/monetization/passes",
+        "checkedAt": "2027-01-02"
+      }
+    ],
+    "readme": "same",
+    "proof": [
+      "GetPassOwnershipAsync",
+      "UserOwnsGamePassAsync",
+      ".Owned"
+    ]
+  },
+  {
+    "id": "shop-price",
+    "title": "The player picks the price",
+    "mistake": "The server trusts the price sent by the player's client, so a cheater can pass 0 or a negative number.",
+    "fix": "The server accepts only the item ID from the client and looks up the real price itself.",
+    "skill": "roblox-networking",
+    "file": "ServerScriptService/Shop.server.luau",
+    "sources": [
+      {
+        "label": "Client and server boundary",
+        "url": "https://create.roblox.com/docs/scripting/security/client-server-boundary",
+        "checkedAt": "2027-01-02"
+      }
+    ],
+    "readme": "same",
+    "proof": [
+      "OnServerEvent"
+    ]
+  },
+  {
+    "id": "save-coins",
+    "title": "Two servers save at once",
+    "mistake": "GetAsync and SetAsync run separately, so one server can overwrite what another just saved.",
+    "fix": "UpdateAsync updates the latest saved value in one step, wrapped in pcall in case the save fails.",
+    "skill": "roblox-datastores",
+    "file": "ServerScriptService/PlayerData.server.luau",
+    "sources": [
+      {
+        "label": "Data stores best practices",
+        "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+        "checkedAt": "2027-01-02"
+      }
+    ],
+    "readme": "corrected",
+    "proof": [
+      "UpdateAsync",
+      "GetMetadata"
+    ]
+  },
+  {
+    "id": "reserved-server",
+    "title": "Old private server calls",
+    "mistake": "Calls ReserveServer and TeleportToPrivateServer, which Roblox deprecated, with no pcall for failed teleports.",
+    "fix": "Generates a server ID for TeleportOptions.ReservedServerId and calls TeleportAsync inside pcall.",
+    "skill": "roblox-teleport",
+    "file": "ServerScriptService/Matchmaking.server.luau",
+    "sources": [
+      {
+        "label": "TeleportOptions",
+        "url": "https://create.roblox.com/docs/reference/engine/classes/TeleportOptions",
+        "checkedAt": "2027-01-02"
+      }
+    ],
+    "readme": "corrected",
+    "proof": [
+      "ReservedServerId",
+      "GenerateGUID",
+      "TeleportAsync"
+    ]
+  },
+  {
+    "id": "animation",
+    "title": "Guessing when the sword lands",
+    "mistake": "Calls the deprecated Humanoid:LoadAnimation and guesses hit timing with a fixed task.wait.",
+    "fix": "Loads the track through Animator and listens for an animation marker named Hit.",
+    "skill": "roblox-animation",
+    "file": "StarterPlayerScripts/Sword.client.luau",
+    "sources": [
+      {
+        "label": "Animation events",
+        "url": "https://create.roblox.com/docs/animation/events",
+        "checkedAt": "2027-01-02"
+      }
+    ],
+    "readme": "corrected",
+    "proof": [
+      "Animator:LoadAnimation",
+      "GetMarkerReachedSignal"
+    ]
+  }
+]

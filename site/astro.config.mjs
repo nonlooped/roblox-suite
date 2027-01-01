@@ -1,20 +1,13 @@
-// @ts-check
+import react from "@astrojs/react";
 import { defineConfig } from "astro/config";
-import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://roblox.nonlooped.xyz",
-  base: "/",
   trailingSlash: "always",
-  build: {
-    format: "directory",
+  integrations: [react()],
+  devToolbar: { enabled: false },
+  vite: {
+    resolve: { dedupe: ["react", "react-dom", "motion"] },
+    build: { cssTarget: ["chrome123", "safari17.5", "firefox120"] },
   },
-  devToolbar: {
-    enabled: false,
-  },
-  integrations: [
-    sitemap({
-      filter: (page) => !page.endsWith("/404/"),
-    }),
-  ],
 });
