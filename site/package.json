@@ -32,5 +32,9 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": ">=8.1.0"
   }
 }
